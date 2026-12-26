@@ -1,0 +1,1 @@
+{"event":"init","origin":"16faa5f","start":"2026-12-26T14:12:00Z","deadline":"2026-12-27T14:12:00Z","hardware":"i5-10300H 4C/8T, 15 GiB RAM, GTX1650 4 GiB CUDA available","protocol":"docs/cc/PROTOCOL.md","gpu_queue":".cache/cc/gpu.lock","observed_splits":[]}
