@@ -1,0 +1,188 @@
+{
+  "argv": [
+    "--task-name",
+    "go2",
+    "--experiment-name",
+    "cc_stress01_cts100_flat_0.7",
+    "--stress-benchmark",
+    "--stress-terrain-names",
+    "flat",
+    "--num-processes",
+    "1",
+    "--seeds",
+    "0",
+    "1",
+    "2",
+    "--search-seeds",
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "--frictions",
+    "0.7",
+    "--headless"
+  ],
+  "wall_seconds": 195.37493255498703,
+  "cpu_seconds": 192.32000000000005,
+  "result": {
+    "model_path": "{ROBOGAUGE_ROOT_DIR}/resources/models/go2/go2_cts_max2_100k.pt",
+    "summary": {
+      "ang_vel_err": {
+        "mean": "0.7131 ± 0.0000",
+        "mean@25": "0.4798 ± 0.0000",
+        "mean@50": "0.5819 ± 0.0000"
+      },
+      "dof_limits": {
+        "mean": "0.9649 ± 0.0000",
+        "mean@25": "0.9422 ± 0.0000",
+        "mean@50": "0.9525 ± 0.0000"
+      },
+      "dof_power": {
+        "mean": "0.9015 ± 0.0000",
+        "mean@25": "0.8114 ± 0.0000",
+        "mean@50": "0.8516 ± 0.0000"
+      },
+      "friction_margin": {
+        "mean": "0.6849 ± 0.0000",
+        "mean@25": "0.4510 ± 0.0000",
+        "mean@50": "0.5600 ± 0.0000"
+      },
+      "lin_vel_err": {
+        "mean": "0.8142 ± 0.0000",
+        "mean@25": "0.6097 ± 0.0000",
+        "mean@50": "0.7172 ± 0.0000"
+      },
+      "orientation_stability": {
+        "mean": "0.9718 ± 0.0000",
+        "mean@25": "0.9394 ± 0.0000",
+        "mean@50": "0.9546 ± 0.0000"
+      },
+      "torque_smoothness": {
+        "mean": "0.8284 ± 0.0000",
+        "mean@25": "0.7406 ± 0.0000",
+        "mean@50": "0.7742 ± 0.0000"
+      },
+      "zmp_margin": {
+        "mean": "0.9013 ± 0.0000",
+        "mean@25": "0.7758 ± 0.0000",
+        "mean@50": "0.8360 ± 0.0000"
+      }
+    },
+    "robust_score": {
+      "flat": {
+        "mean": "0.7984 ± 0.0000",
+        "mean@25": "0.6366 ± 0.0000",
+        "mean@50": "0.7230 ± 0.0000"
+      }
+    },
+    "benchmark_score": 0.723,
+    "scores": {
+      "flat": 0.723,
+      "benchmark": 0.723
+    },
+    "flat_None_baseMass0_friction0.7": {
+      "success": {
+        "Seed_0_BaseMass_0_Friction_0.7": true,
+        "Seed_1_BaseMass_0_Friction_0.7": true,
+        "Seed_2_BaseMass_0_Friction_0.7": true
+      },
+      "terrain_name": "flat",
+      "terrain_level": 0,
+      "summary": {
+        "quality_score": {
+          "mean": "0.7984 ± 0.0022",
+          "mean@25": "0.6366 ± 0.0046",
+          "mean@50": "0.7230 ± 0.0033"
+        },
+        "terrain_quality_score": {
+          "mean": "0.7984 ± 0.0022",
+          "mean@25": "0.6366 ± 0.0046",
+          "mean@50": "0.7230 ± 0.0033"
+        },
+        "ang_vel_err": {
+          "mean": "0.7131 ± 0.0048",
+          "mean@25": "0.4798 ± 0.0103",
+          "mean@50": "0.5819 ± 0.0074"
+        },
+        "dof_limits": {
+          "mean": "0.9649 ± 0.0009",
+          "mean@25": "0.9422 ± 0.0024",
+          "mean@50": "0.9525 ± 0.0015"
+        },
+        "dof_power": {
+          "mean": "0.9015 ± 0.0022",
+          "mean@25": "0.8114 ± 0.0051",
+          "mean@50": "0.8516 ± 0.0028"
+        },
+        "friction_margin": {
+          "mean": "0.6849 ± 0.0021",
+          "mean@25": "0.4510 ± 0.0034",
+          "mean@50": "0.5600 ± 0.0018"
+        },
+        "lin_vel_err": {
+          "mean": "0.8142 ± 0.0032",
+          "mean@25": "0.6097 ± 0.0075",
+          "mean@50": "0.7172 ± 0.0044"
+        },
+        "orientation_stability": {
+          "mean": "0.9718 ± 0.0016",
+          "mean@25": "0.9394 ± 0.0043",
+          "mean@50": "0.9546 ± 0.0027"
+        },
+        "torque_smoothness": {
+          "mean": "0.8284 ± 0.0026",
+          "mean@25": "0.7406 ± 0.0054",
+          "mean@50": "0.7742 ± 0.0036"
+        },
+        "zmp_margin": {
+          "mean": "0.9013 ± 0.0015",
+          "mean@25": "0.7758 ± 0.0057",
+          "mean@50": "0.8360 ± 0.0020"
+        }
+      },
+      "terrain_weighted_summary": {
+        "ang_vel_err": {
+          "mean": "0.7131 ± 0.0048",
+          "mean@25": "0.4798 ± 0.0103",
+          "mean@50": "0.5819 ± 0.0074"
+        },
+        "dof_limits": {
+          "mean": "0.9649 ± 0.0009",
+          "mean@25": "0.9422 ± 0.0024",
+          "mean@50": "0.9525 ± 0.0015"
+        },
+        "dof_power": {
+          "mean": "0.9015 ± 0.0022",
+          "mean@25": "0.8114 ± 0.0051",
+          "mean@50": "0.8516 ± 0.0028"
+        },
+        "friction_margin": {
+          "mean": "0.6849 ± 0.0021",
+          "mean@25": "0.4510 ± 0.0034",
+          "mean@50": "0.5600 ± 0.0018"
+        },
+        "lin_vel_err": {
+          "mean": "0.8142 ± 0.0032",
+          "mean@25": "0.6097 ± 0.0075",
+          "mean@50": "0.7172 ± 0.0044"
+        },
+        "orientation_stability": {
+          "mean": "0.9718 ± 0.0016",
+          "mean@25": "0.9394 ± 0.0043",
+          "mean@50": "0.9546 ± 0.0027"
+        },
+        "torque_smoothness": {
+          "mean": "0.8284 ± 0.0026",
+          "mean@25": "0.7406 ± 0.0054",
+          "mean@50": "0.7742 ± 0.0036"
+        },
+        "zmp_margin": {
+          "mean": "0.9013 ± 0.0015",
+          "mean@25": "0.7758 ± 0.0057",
+          "mean@50": "0.8360 ± 0.0020"
+        }
+      }
+    }
+  }
+}

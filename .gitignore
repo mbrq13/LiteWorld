@@ -31,3 +31,6 @@ runs/recovery/*.last.pt
 !runs/skills/*.pt
 runs/skills/*.last.pt
 MUJOCO_LOG.TXT
+
+/results/cc/gauge/experiments/*/*/logs/
+/results/cc/gauge/experiments/*/*/.lock

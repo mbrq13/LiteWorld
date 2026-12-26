@@ -1,0 +1,10 @@
+{
+  "upstream": "add2c7ee0185ea8fd93d242f86e1c8cac6e9913b",
+  "tree_sha256": "d4342ec49886224ccea796b8226fe929d8a1e336a4f6c9230605647587baf126",
+  "policy": "moe137",
+  "experiment": "cc_stress01_moe137",
+  "mujoco": "3.2.3",
+  "torch": "2.5.1+cu121",
+  "scope": "full",
+  "reuse_profile_sha256": "bc9901faa47749cf7f1e248e747057aed2ed9ee6503ab65481b1ebfe9a3a046d"
+}

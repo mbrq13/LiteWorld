@@ -134,7 +134,7 @@ GLFW import also warned about the absent display. No renderer or GPU was used.
 The [run record](../../results/cc/gauge/profile.json) contains timings,
 checksums and search pass rates. Each linked YAML has its full raw upstream
 output, including the field named `benchmark_score`, which here covers only
-these two cells. No full score has been measured for either pinned policy.
+these two cells. The subsequent [full Stress verification](STRESS.md) covers all 63 cells for each policy.
 
 | Official profile | Flat | Wave | Two-cell mean | Wall s | CPU s | Evidence |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
@@ -190,9 +190,9 @@ the following commands. Omit `--reuse-profile` on both commands to rerun all
 63 cells under a new name.
 
 ```bash
-taskset -c 6 "$py" scripts/cc_gauge.py full --name stress01 --policy cts100 --reuse-profile &
+taskset -c 6 "$py" scripts/cc_gauge.py full --name fresh63 --policy cts100 --reuse-profile &
 cts=$!
-taskset -c 7 "$py" scripts/cc_gauge.py full --name stress01 --policy moe137 --reuse-profile &
+taskset -c 7 "$py" scripts/cc_gauge.py full --name fresh63 --policy moe137 --reuse-profile &
 moe=$!
 wait "$cts"
 wait "$moe"

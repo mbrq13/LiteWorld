@@ -1,0 +1,41 @@
+{
+  "argv": [
+    "--task-name",
+    "go2_moe",
+    "--experiment-name",
+    "cc_stress01_moe137_slope_bd_0.2",
+    "--stress-benchmark",
+    "--stress-terrain-names",
+    "slope_bd",
+    "--num-processes",
+    "1",
+    "--seeds",
+    "0",
+    "1",
+    "2",
+    "--search-seeds",
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "--frictions",
+    "0.2",
+    "--headless"
+  ],
+  "wall_seconds": 182.91454300901387,
+  "cpu_seconds": 182.88000000000102,
+  "result": {
+    "model_path": "{ROBOGAUGE_ROOT_DIR}/resources/models/go2/go2_moe_cts_137k_0.6739.pt",
+    "summary": {},
+    "robust_score": {
+      "slope_bd": null
+    },
+    "benchmark_score": 0.0,
+    "scores": {
+      "slope_bd": 0.0,
+      "benchmark": 0.0
+    },
+    "slope_bd_0_baseMass0_friction0.2": null
+  }
+}

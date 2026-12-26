@@ -108,6 +108,9 @@ profiles. See [the benchmark instructions](CONTROLLERS.md) for fresh
 63-cell commands. Only the top-level validated YAML per policy is a full
 score. Local perturbation results, upstream Single, and Stress have
 different denominators.
+See [Stress verification](STRESS.md) to reaggregate the archived native logs.
+Check both full-run archives with
+`(cd results/cc/gauge/experiments/stress01 && sha256sum -c logs.sha256)`.
 
 ## Inference and scope
 
