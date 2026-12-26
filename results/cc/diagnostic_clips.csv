@@ -1,0 +1,9 @@
+controller,kind,key,action,frozen,oracle,eligible,saves
+cts,impulse,3000008,left,0.0,1.0,48,1
+cts,force,3010000,right,0.0,1.0,48,15
+cts,actuator,3040000,crouch,0.0,1.0,48,25
+cts,payload,3030000,catch,0.0,1.0,48,19
+moe,impulse,3000025,switch,0.0,1.0,48,1
+moe,force,3010005,crouch,0.0,1.0,48,23
+moe,actuator,3040000,noop,1.0,1.0,48,0
+moe,payload,3030000,noop,1.0,1.0,48,0

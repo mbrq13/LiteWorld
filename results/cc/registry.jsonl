@@ -15,3 +15,4 @@
 {"event": "discrimination", "utc": "2026-12-26T14:58:10Z", "passed": true, "early": 0.0}
 {"event": "oracle_gate", "utc": "2026-12-26T14:58:14Z", "passed": true, "bank": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]}
 {"event":"pi_authorization","scope":"FITS.md","basis":"authority.json","accepted":["command","joint","feedback"],"discarded":["switch"],"held_out_open":false}
+{"event": "oracle_gate", "utc": "2026-12-26T14:58:38Z", "passed": true, "bank": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]}
