@@ -44,6 +44,16 @@ python scripts/cc_verify_fit.py
 python scripts/cc_replay.py verify
 ```
 
+To regenerate the tables and the paired figure without simulation, run
+the following in a separate checkout after unpacking. Keep the original
+results as a reference for comparison.
+
+```bash
+python -m liteworld.cc.report
+python -m liteworld.cc.diagnose
+MPLCONFIGDIR="$PWD/.cache/mpl" python -m liteworld.cc.effects
+```
+
 The unpacker accepts identical existing files and refuses to overwrite
 different ones. The verifier recomputes the gate, loads frozen weights and
 replays selections against every reached branch. The fit verifier binds

@@ -167,6 +167,10 @@ endpoint ticks 160–184.
 - `fall` records the first tick with any post-step base clearance below
   0.16 m or body-up cosine below 0.5, or −1. `survival` is one only if
   no such failure occurred. Every rollout continues through its endpoint.
+  Under the [post-failure amendment](AMENDMENTS.md), validation and later
+  trials zero torque from the next substep after failure. Earlier
+  calibration trials retain active control. The internal policy history
+  still updates while motor output is disconnected.
 - At each tick end rotate the free base's world linear velocity into the
   body frame. The planar error is the Euclidean distance between its first
   two components and (original speed, 0). `error` reports its **raw**
@@ -181,8 +185,9 @@ endpoint ticks 160–184.
 - `energy` is cumulative absolute mechanical work in joules, summing
   `abs(actual joint torque × joint displacement)` across motors and
   substeps. Semi-implicit Euler uses the updated hinge velocity times
-  0.002 s for displacement. `tilt` is maximum body inclination in radians
-  across all substeps. Both include motion after failure.
+  0.002 s for displacement. Passive substeps contribute zero motor work.
+  `tilt` is maximum body inclination in radians across all substeps,
+  including motion after failure.
 - `onset` is the sampled shift tick. `steps` counts all physics steps
   since trial reset, including the prefix shared by restored branches.
   A full rollout has 1,850 steps and a continuation from 85 to 185 adds
