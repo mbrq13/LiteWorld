@@ -69,3 +69,5 @@
 {"event":"worker_done","run":"run_0fab708448ce","dispatch":"ctx_c7ee0fd1ab62","commit":"8cc118b","runtime":"gpt-6.3-astra ultra","evidence":"42 verified checkpoints; scaling caveat documented in FIT_AUDIT.md"}
 {"event": "id1", "utc": "2026-12-26T19:00:24Z", "seconds": 1851.1006064910034, "executed_steps": 14803200, "steps_per_sec": 7996.972151644069, "total_steps": 14803200, "rows": 1152, "manifest": "452af42f0ba4ba5989efd0860ffbc3bb22006ae0a0d005b060f30939e47e7024"}
 {"event":"worker_done","run":"run_0fab708448ce","dispatch":"ctx_e4ad65861548","commit":"f8934c9","runtime":"gpt-6.3-astra ultra","evidence":"2381 seed records verified, 126 Stress cells","cts":0.5539349206349206,"moe":0.6734317460317462,"archive":"gauge/experiments/stress01/logs.sha256"}
+{"event": "id2", "utc": "2026-12-26T22:09:14Z", "seconds": 11328.960838211002, "executed_steps": 99992850, "steps_per_sec": 8826.303791494987, "total_steps": 99992850, "rows": 9389, "manifest": "0101b0d550b11f77b445f7799232fa8cfc0d06c92f706951186168ae679386ea"}
+{"event": "evaluated", "utc": "2026-12-26T22:09:18Z", "split": "id", "episodes": 1152, "unique_second_states": 9389}

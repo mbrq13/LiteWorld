@@ -17,3 +17,18 @@ def test_first_failure_partition():
         survived_missed=1,
         success=1,
     )
+
+
+def test_available_saves_use_reachable_same_state_outcomes():
+    from liteworld.cc.opportunity import partition
+
+    y = np.array([[0, 1, 0], [0, 1, 0], [0, 1, 0], [1, 0, 0], [0, 0, 0]])
+    assert partition(y, np.array([0, 1, 2, 2, 1])) == dict(
+        n=5,
+        available=3,
+        saved=1,
+        skipped=1,
+        unsuccessful_action=1,
+        lost=1,
+        no_success_in_bank=1,
+    )
