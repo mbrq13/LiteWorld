@@ -1,0 +1,50 @@
+{
+  "stage": "pilot",
+  "cfg": {
+    "hours": 8,
+    "workers": 3,
+    "history": 10,
+    "horizon": 6,
+    "epochs": 55,
+    "patience": 8,
+    "batch": 512,
+    "learning_rate": 0.0015,
+    "seeds": [
+      71,
+      151,
+      271
+    ],
+    "candidates": 64,
+    "iterations": 2,
+    "elite": 8,
+    "intervention": 0.15,
+    "smooth": 0.09,
+    "uncertainty": 0.6,
+    "evaluation_seeds": 20
+  },
+  "methods": [
+    "B0",
+    "B1",
+    "B2",
+    "B3"
+  ],
+  "cases": [
+    "nominal",
+    "id",
+    "mild",
+    "ood",
+    "hard"
+  ],
+  "seeds": [
+    70000,
+    70001,
+    70002,
+    70003,
+    70004,
+    70005
+  ],
+  "weights": {
+    "plain": "3c888622f447858d73db2aeddde4c2bcfa35d5a543d60522c51856869ffc3c2a",
+    "ctx0": "2f6afe6ab8f10c95896b8b6d960f82e93262499efa905de6c882118cacaa05e4"
+  }
+}

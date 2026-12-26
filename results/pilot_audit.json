@@ -1,0 +1,21 @@
+{
+  "train": {
+    "episodes": 50,
+    "steps": 5000,
+    "falls": 0,
+    "switches": 50,
+    "pushes": 50
+  },
+  "val": {
+    "episodes": 10,
+    "steps": 1000,
+    "falls": 0,
+    "switches": 10,
+    "pushes": 10
+  },
+  "wall_s": 14.948851259017829,
+  "workers": 3,
+  "peak_worker_mib": 610.46484375,
+  "cpu_s": 48.905801000000004,
+  "bytes": 17039027
+}

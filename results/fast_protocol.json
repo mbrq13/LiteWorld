@@ -1,0 +1,50 @@
+{
+  "stage": "full",
+  "cfg": {
+    "hours": 8,
+    "workers": 3,
+    "history": 10,
+    "horizon": 6,
+    "epochs": 55,
+    "patience": 8,
+    "batch": 512,
+    "learning_rate": 0.0015,
+    "seeds": [
+      71,
+      151,
+      271
+    ],
+    "candidates": 32,
+    "iterations": 2,
+    "elite": 4,
+    "intervention": 0.15,
+    "smooth": 0.09,
+    "uncertainty": 0.6,
+    "evaluation_seeds": 30
+  },
+  "methods": [
+    "B0",
+    "B1",
+    "B2",
+    "B3",
+    "B4",
+    "Single"
+  ],
+  "cases": [
+    "id",
+    "shift"
+  ],
+  "seeds": [
+    80000,
+    80001,
+    80002,
+    80003
+  ],
+  "weights": {
+    "plain": "eacb2e84775acd9c66b8aadc28b981b8e75a9a0ccfa99f7721a597a6b232242e",
+    "ctx0": "cabb014bc0510f966f1ed5045543861d1eb6ae8a304525518d408d46d6c954f1",
+    "ctx1": "ae9e7268442e340e1bb305bf8ab8e42fbd7fa058e219e125b243b3ef5912a416",
+    "ctx2": "cb7354fa8c9515824adbc36f3e016108911298ab97bea7756034db730b1f819a",
+    "single": "c9ce7a3e7d1164f7babd0632a52b26733baf423eb8796d4340425d42a05e9af3"
+  }
+}

@@ -1,0 +1,17 @@
+.venv/
+.cache/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+*.egg-info/
+assets/
+datasets/
+runs/*
+!runs/full/
+!runs/pilot/
+runs/*/*
+!runs/full/*.pt
+!runs/pilot/*.pt
+*.last.pt
+*.tmp
+*.pyc

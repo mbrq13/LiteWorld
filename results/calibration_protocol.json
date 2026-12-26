@@ -1,0 +1,49 @@
+{
+  "stage": "pilot",
+  "cfg": {
+    "hours": 8,
+    "workers": 3,
+    "history": 10,
+    "horizon": 6,
+    "epochs": 55,
+    "patience": 8,
+    "batch": 512,
+    "learning_rate": 0.0015,
+    "seeds": [
+      71,
+      151,
+      271
+    ],
+    "candidates": 64,
+    "iterations": 2,
+    "elite": 8,
+    "intervention": 0.15,
+    "smooth": 0.09,
+    "uncertainty": 0.6,
+    "evaluation_seeds": 20
+  },
+  "methods": [
+    "B0",
+    "B3"
+  ],
+  "cases": [
+    "shift",
+    "slip",
+    "load"
+  ],
+  "seeds": [
+    71000,
+    71001,
+    71002,
+    71003,
+    71004,
+    71005,
+    71006,
+    71007,
+    71008,
+    71009
+  ],
+  "weights": {
+    "ctx0": "2f6afe6ab8f10c95896b8b6d960f82e93262499efa905de6c882118cacaa05e4"
+  }
+}
