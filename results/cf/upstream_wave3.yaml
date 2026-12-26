@@ -1,0 +1,84 @@
+target_pos_velocity:
+  ang_vel_err:
+    mean: 0.643011672980346
+    mean@25: 0.36152074601298523
+    mean@50: 0.48628515886275797
+  dof_limits:
+    mean: 0.9528690396335284
+    mean@25: 0.9356180260740918
+    mean@50: 0.9417973304252037
+  dof_power:
+    mean: 0.8835383741231537
+    mean@25: 0.8056559748519753
+    mean@50: 0.8411083881966962
+  friction_margin:
+    mean: 0.5903276589376227
+    mean@25: 0.19764524249836585
+    mean@50: 0.384086476226057
+  lin_vel_err:
+    mean: 0.8426613261054313
+    mean@25: 0.7330884922533089
+    mean@50: 0.7878887628957438
+  orientation_stability:
+    mean: 0.9615403491400347
+    mean@25: 0.9187257154627481
+    mean@50: 0.9384094853949412
+  torque_smoothness:
+    mean: 0.8055999402876023
+    mean@25: 0.7175733616477564
+    mean@50: 0.7534936340231644
+  zmp_margin:
+    mean: 0.8532425765109243
+    mean@25: 0.648539226185705
+    mean@50: 0.7476248635558126
+  quality_score:
+    mean: 0.7578958502457027
+    mean@25: 0.5817855850124314
+    mean@50: 0.6686458407510176
+  success:
+    mean: 1.0
+summary:
+  quality_score:
+    mean: 0.7579 ± 0.0000
+    mean@25: 0.5818 ± 0.0000
+    mean@50: 0.6686 ± 0.0000
+  terrain_quality_score:
+    mean: 0.3240 ± 0.0000
+    mean@25: 0.2905 ± 0.0000
+    mean@50: 0.3070 ± 0.0000
+  ang_vel_err:
+    mean: 0.6430 ± 0.0000
+    mean@25: 0.3615 ± 0.0000
+    mean@50: 0.4863 ± 0.0000
+  dof_limits:
+    mean: 0.9529 ± 0.0000
+    mean@25: 0.9356 ± 0.0000
+    mean@50: 0.9418 ± 0.0000
+  dof_power:
+    mean: 0.8835 ± 0.0000
+    mean@25: 0.8057 ± 0.0000
+    mean@50: 0.8411 ± 0.0000
+  friction_margin:
+    mean: 0.5903 ± 0.0000
+    mean@25: 0.1976 ± 0.0000
+    mean@50: 0.3841 ± 0.0000
+  lin_vel_err:
+    mean: 0.8427 ± 0.0000
+    mean@25: 0.7331 ± 0.0000
+    mean@50: 0.7879 ± 0.0000
+  orientation_stability:
+    mean: 0.9615 ± 0.0000
+    mean@25: 0.9187 ± 0.0000
+    mean@50: 0.9384 ± 0.0000
+  torque_smoothness:
+    mean: 0.8056 ± 0.0000
+    mean@25: 0.7176 ± 0.0000
+    mean@50: 0.7535 ± 0.0000
+  zmp_margin:
+    mean: 0.8532 ± 0.0000
+    mean@25: 0.6485 ± 0.0000
+    mean@50: 0.7476 ± 0.0000
+  success:
+    mean: 1.0000 ± 0.0000
+terrain_name: wave
+terrain_level: 3

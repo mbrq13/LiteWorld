@@ -1,0 +1,3 @@
+# Secondary simulator budget check
+
+The ranking result changed direction after matching simulated transitions. Before running an additional closed-loop test, fix the following analysis. Use the same costCF and costObs checkpoints, three paired fits, command bank, selected mean risk policy and the full six-course generator. Reserve new seeds 860000–860019. Evaluate every attempt. Compute the mean paired difference over fits and families and a 95% percentile interval on the 20 scene seeds for success, falls, contacts, effective progress and tracking. This analysis is exploratory. No changes to the primary study or additional tuning.

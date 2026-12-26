@@ -1,0 +1,34 @@
+{
+  "train": {
+    "episodes": 63,
+    "anchors": 504,
+    "bytes": 3690071,
+    "prefix_ticks": 2953,
+    "branch_ticks": 17353,
+    "uniform": {
+      "event_rates": [
+        0.18320105969905853,
+        0.07870370149612427,
+        0.07208994776010513
+      ],
+      "mixed": 32,
+      "nominal_fail": 33,
+      "oracle_fail": 24,
+      "unavoidable_in_bank": 24
+    },
+    "focused": {
+      "event_rates": [
+        0.26256614923477173,
+        0.11243386566638947,
+        0.1091269850730896
+      ],
+      "mixed": 25,
+      "nominal_fail": 51,
+      "oracle_fail": 42,
+      "unavoidable_in_bank": 42
+    }
+  },
+  "wall": 35.3262727179972,
+  "cpu": 137.692193,
+  "workers": 4
+}

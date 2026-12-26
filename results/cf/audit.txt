@@ -1,0 +1,7 @@
+20c3f13 Extend LiteWorld with egocentric depth, recurrent prediction and paired risk-aware Go2 trials
+8536eb7 Implement and evaluate context-conditioned Go2 world models and receding-horizon control
+Verified 900 episodes, 5 model files and all paired means.
+All scores, pair identities, primary means, bootstrap intervals and V1/V2 control weights verified. 1080
+.......................                                                  [100%]
+23 passed in 5.94s
+tensor(16., device='cuda:0') 2.5.1+cu121

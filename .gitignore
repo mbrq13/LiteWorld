@@ -18,3 +18,7 @@ runs/*/*
 !runs/v2/
 !runs/v2/*.pt
 runs/v2/*.last.pt
+
+!runs/cf/
+!runs/cf/*.pt
+runs/cf/*.last.pt
