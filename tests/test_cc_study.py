@@ -66,6 +66,31 @@ def test_roll_in_reuse_and_indices(monkeypatch):
         np.testing.assert_array_equal(rows[idx[m]], np.column_stack([[42, 43], a]))
 
 
+def test_bank_is_ordered():
+    manifest = {"actions": ["noop", "extend", "switch"], "bank": [0, 5, 12]}
+    study.require_bank(manifest, (0, 5, 12))
+    with pytest.raises(ValueError):
+        study.require_bank(manifest, (0, 12, 5))
+
+
+@pytest.mark.skipif(not Path(".cache/cf/RoboGauge").is_dir(), reason="assets")
+@pytest.mark.parametrize("c", [0, 1])
+def test_subset_noop_tail_with_induced_history(c):
+    bank = (0, 4, 12)
+    job = (0, "force", 65, 7, c, bank)
+    a = study.decision((job, -1))
+    b = study.decision((job, 1))
+    np.testing.assert_array_equal(b["x"][:4, 7], np.full(4, -1.3, "f"))
+    np.testing.assert_array_equal(b["x"][4:, 7], 0)
+    np.testing.assert_array_equal(a["full"][1], b["full"][0])
+    sim = screen.simulator(c)
+    sim.reset("force", 65, screen.key(0, "force", 7))
+    sim.run(85)
+    sim.run(105, 4)
+    rev, _ = screen.branches(sim, 105, bank[::-1])
+    np.testing.assert_array_equal(rev[::-1], b["full"])
+
+
 @pytest.mark.skipif(not Path(".cache/cf/RoboGauge").is_dir(), reason="assets")
 def test_induced_state_with_nominal_tail_and_passive_failure():
     # Diagnostic key 7, outside the scheduled split namespace.

@@ -1,0 +1,12 @@
+{
+  "rows": 96,
+  "branches": 1248,
+  "exact_both_horizons": [
+    "success",
+    "survival",
+    "return",
+    "fall",
+    "onset"
+  ],
+  "survivors_all_fields_exact": true
+}

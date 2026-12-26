@@ -2,6 +2,7 @@
 
 import csv
 import hashlib
+import inspect
 import json
 import multiprocessing as mp
 import os
@@ -124,6 +125,13 @@ def collect(pool, name, tasks, fn=sample, chunk=16):
         n=len(tasks),
         sim=hashlib.sha256(Path(__file__).with_name("sim.py").read_bytes()).hexdigest(),
     )
+    if fn.__name__ in ("decision", "prefix_only"):
+        # First/second-probe tasks contain column indices local to a gated bank.
+        job = tasks[0] if fn.__name__ == "prefix_only" else tasks[0][0]
+        manifest["bank"] = list(job[5])
+        manifest["columns"] = [ACTIONS[i] for i in job[5]]
+        source = "".join(inspect.getsource(f) for f in (fn, branches, metric, key))
+        manifest["collector"] = hashlib.sha256(source.encode()).hexdigest()
     path = folder / "manifest.json"
     if path.exists():
         old = json.loads(path.read_text())

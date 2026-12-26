@@ -2,6 +2,7 @@
 
 import fcntl
 import hashlib
+import inspect
 import json
 import multiprocessing as mp
 import os
@@ -157,13 +158,25 @@ def realized(d, a):
 
 
 def authority():
+    from .audit import verify_amendment
     from .stats import authority as analyze
 
     levels = read(OUT / "levels.json")
     if not (OUT / "validation.csv").exists():
         raise RuntimeError("Complete the independent screen first")
     d = collect(None, "validation", jobs(3, levels, 48, ALL), chunk=8)
+    verify_amendment()
+    for field in ("key", "kind", "c", "level"):
+        idx = {"kind": 1, "level": 2, "c": 4}
+        expected = [
+            key(j[0], j[1], j[3]) if field == "key" else j[idx[field]]
+            for j in jobs(3, levels, 48, ALL)
+        ]
+        np.testing.assert_array_equal(d[field], expected)
     result = analyze(d)
+    result["levels"] = levels
+    result["actions"] = [ACTIONS[a] for a in result["bank"]]
+    result["validation_digest"] = hashlib.sha256(d["full"].tobytes()).hexdigest()
     locked(OUT / "authority.json", result)
     log("oracle_gate", passed=result["passed"], bank=result["bank"])
     return levels, tuple(result["bank"]) if result["passed"] else (0,)
@@ -209,6 +222,19 @@ def train(pool, levels, bank):
     rolls = {"static": np.zeros(len(next_jobs), int)}
     for seed, model in policies.items():
         rolls[seed] = pick(prefix, score(model, prefix))
+    locked(
+        OUT / "rollins.json",
+        dict(
+            kind=kind,
+            bank=bank,
+            rule=inspect.getsource(pick),
+            first_actions={str(k): v.tolist() for k, v in rolls.items()},
+            sha256=[
+                hashlib.sha256((WEIGHTS / f"pilot_{kind}_{s}.pt").read_bytes()).hexdigest()
+                for s in SEEDS
+            ],
+        ),
+    )
     second, indices = probes(pool, "train2", next_jobs, rolls)
     margin_jobs = [
         (j, -1 if j[3] % 4 < 2 else 0) for j in jobs(6, levels, 96, bank) if j[4] == j[3] % 2
@@ -256,6 +282,7 @@ def train(pool, levels, bank):
             actions=[ACTIONS[a] for a in bank],
             kind=kind,
             seeds=SEEDS,
+            selector=hashlib.sha256(inspect.getsource(select).encode()).hexdigest(),
             calibration=calibration,
             weights={
                 p.name: hashlib.sha256(p.read_bytes()).hexdigest()
@@ -311,7 +338,9 @@ def select(d, deploy):
 def evaluate(pool, levels):
     deploy = read(OUT / "deployment.json")
     bank = tuple(deploy["bank"])
-    assert deploy["actions"] == [ACTIONS[a] for a in bank]
+    require_bank(deploy, read(OUT / "authority.json")["bank"])
+    if deploy["selector"] != hashlib.sha256(inspect.getsource(select).encode()).hexdigest():
+        raise ValueError("Selector changed after freeze")
     for name, digest in deploy["weights"].items():
         if hashlib.sha256((WEIGHTS / name).read_bytes()).hexdigest() != digest:
             raise ValueError(f"Changed checkpoint {name}")
@@ -331,6 +360,13 @@ def evaluate(pool, levels):
             out[label] = np.column_stack([u, q[label][j], j])
         locked(OUT / (name + "_choices.json"), {k: v.tolist() for k, v in out.items()})
         log("evaluated", split=name, episodes=len(base), unique_second_states=len(b["c"]))
+
+
+def require_bank(deploy, expected):
+    if list(deploy["bank"]) != list(expected) or deploy["actions"] != [
+        ACTIONS[a] for a in expected
+    ]:
+        raise ValueError("Ordered bank mismatch")
 
 
 def main():
