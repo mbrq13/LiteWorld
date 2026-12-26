@@ -1,40 +1,39 @@
-# LiteWorld | Recoverability-Aware Active Counterfactual Learning for Quadrupedal Locomotion
+# LiteWorld | Learning When and How to Recover
 
-**When can a different command still save the robot?** This study uses a frozen Go2 gait, MuJoCo and an existing action-conditioned risk predictor to measure how much intervention time matters and which simulated branches are worth collecting.
+**Can a Go2 learn to intervene while recovery is still physically possible?** We study short feedback maneuvers over a frozen gait in MuJoCo. The experiment separates availability of a rescue action, selection of that action and activation during locomotion.
 
-[Working paper](docs/recovery/PAPER.md) · [Protocol](docs/recovery/PROTOCOL.md) · [Reproduce](docs/recovery/REPRODUCE.md) · [RoboGauge by terrain](docs/recovery/ROBOGAUGE.md) · [Study log](docs/recovery/STATUS.md)
+[Working paper](docs/skills/PAPER.md) · [Research review](docs/skills/RESEARCH.md) · [Primary protocol](docs/skills/PROTOCOL.md) · [Physical audit](docs/skills/PHYSICS.md) · [Reproduction guide](docs/skills/REPRODUCE.md) · [Study log](docs/skills/STATUS.md)
 
-## Main result
+## What happened
 
-At identical incremental physics and optimization budgets, model-guided acquisition found **164 states with contrasting outcomes**, versus 62 with uniform sampling and 138 with event-focused sampling. Only 65 of those 164 offered a way to rescue a failing Guard plan. Event-focused sampling found 69 such opportunities. The active method did not improve action ranking or closed-loop success.
+**The predictive intervention did not beat Guard or V2-R.** On 80 new paired courses, the recoverability curriculum selected five times as many usable rescues as uniform sampling at equal simulation cost. It also triggered on every unperturbed course. Against V2-R, the difference in success was −5.42 percentage points (paired 95% interval −12.50 to +0.42). The intervention retained 83.1% of V2-R's effective progress, below the required 95%.
 
-| System | Goals / attempts | Success | Falls | Effective progress |
+| Controller | Goals | Success | Falls | Effective progress |
 |---|---:|---:|---:|---:|
-| Guard | 22/60 | 36.7% | 35 | 1.639 m |
-| V2-R | 23/60 | 38.3% | 34 | 1.708 m |
-| Frozen V3 direct model in Guard CEM | 58/180 | 32.2% | 114 | 1.435 m |
-| Uniform acquisition | 53/180 | 29.4% | 117 | 1.409 m |
-| Event-focused acquisition | 52/180 | 28.9% | 112 | 1.460 m |
-| Active acquisition | 51/180 | 28.3% | 116 | 1.401 m |
+| Frozen gait | 22/80 | 27.5% | 57.5% | 1.448 m |
+| Guard | 26/80 | 32.5% | 66.3% | 1.333 m |
+| V2-R | 30/80 | 37.5% | 60.0% | 1.640 m |
+| Fixed feedback | 30/80 | 37.5% | 62.5% | 1.538 m |
+| Uniform initialization | 74/240 | 30.8% | 67.5% | 1.328 m |
+| Failure-focused | 77/240 | 32.1% | 65.8% | 1.348 m |
+| Recoverability curriculum | 77/240 | 32.1% | 65.8% | 1.362 m |
 
-Every system encountered 60 fresh tasks. Each learned overlay used three fitted models. Active minus V2-R success was −10.0 percentage points (paired 95% interval −21.7 to +1.1). [Full results](results/recovery/summary.csv) and [paired contrasts](results/recovery/paired.csv) report the three terrain families separately. Unsuccessful attempts cost the full horizon. Contact and fall zero effective progress.
+Each learned curriculum repeats the same courses with three independently trained models. [All systems and terrain families](results/skills/summary.csv) · [Paired comparisons](results/skills/paired.csv) · [Timing of failures](results/skills/timing.csv) · [Crossed push test](results/skills/impulse_summary.csv) · [CTS100 transfer](results/skills/transfer_summary.csv) · [RoboGauge subset](docs/skills/EXTERNAL.md)
 
-## Replaying the failures
+![Effects relative to other controllers](results/skills/effects.png)
 
-Of 123 nominal V3 incident windows, 67 came after a previous barrier contact. Of the 56 remaining windows, a simulated search found one progress-preserving save with 100 ms warning and 40 at one second. The shaded interval resamples entire source episodes. The right panel fixes the same 19 sources at all leads.
+## Why it matters
 
-![Recoverability versus lead time for three intervention strategies](results/recovery/lead.png)
+- Of 123 historical windows, 67 had already hit a barrier. Only 5 of 33 first clearance failures showed sustained, supported progress within the next 1.5 seconds. [Inspect the replays](results/skills/history.mp4).
+- A first diagnostic search found no unique saves from joint corrections. A second library of command maneuvers found 5/24 sustained saves with one second of lead and none at 100 ms. The subset retained for learning covered four of the five. [Feasibility study](results/skills/feasibility.png).
+- The [student](src/liteworld/skills/learn.py) learns which feedback option and duration to choose and estimates its advantage over continuing. The [supervisor](src/liteworld/skills/run.py) uses sensor history, estimated obstacle geometry and current commands at 10 Hz. The motor controller stays frozen at 50 Hz. Only diagnostic search uses future simulation.
+- An [independent replay](results/skills/shift.csv) replaced the training guide with Guard throughout 2,304 held-out branches. The best action agreed only 29.5% of the time. A successful recovery label depends on what the controller will do next.
 
-- [Replay and incident audit](results/recovery/incidents.csv) distinguishes threshold crossings from irreversible falls. All 33 first falls crossed the height threshold. Seven ended a one-second continuation with three stable ticks and no barrier contact.
-- [Independent feasibility gate](results/recovery/gate.json) found 31 local saves in 46 development incidents. Only this gate informed the decision to pursue command-level acquisition.
-- [Whole-route search](results/recovery/envelope.csv) found at least one successful trajectory in 37/60 tasks across 20 sampled policies and fits per task. All sampled options fell on 16/20 support-loss scenes. This is a finite hindsight envelope.
-- A [separate low-level experiment](docs/recovery/RESIDUAL.md) tested bounded joint target corrections. Guard and the residual each achieved 17/60 goals on fresh seeds. The residual increased barrier contacts from two to six.
+[Watch Guard and the predictive policy side by side](results/skills/comparison.mp4). Both scenes were selected before scoring. Telemetry continues after historical termination to show whether the robot regains its footing. All results are simulated.
 
-## Implementation and reproduction
+## Reproduce locally
 
-The [recovery package](src/liteworld/recovery/) reuses the V3 direct network and loss. Each data policy selects five decisions per source and four six-tick proposals per decision. Full acquisition costs 1,573,050 MuJoCo steps per arm, including the shared roll-in. [Stored fits](runs/recovery/) and [prediction metrics](results/recovery/predict.csv) cover partial and full budgets. [Independent refits](results/recovery/repeat.csv) matched all 18 selected model states and calibration parameters on the original GTX 1650.
-
-Use Linux, Python 3.10, uv and the locked PyTorch environment. Verification runs on CPU from the released evidence.
+Use Linux, Python 3.10 and uv. Verify the released evidence on CPU with the locked environment.
 
 ```bash
 export UV_CACHE_DIR="$PWD/.cache/uv"
@@ -42,16 +41,20 @@ uv venv --python /usr/bin/python3 .venv
 source .venv/bin/activate
 uv pip install -r requirements.lock --extra-index-url https://download.pytorch.org/whl/cu121 --index-strategy unsafe-best-match
 uv pip install --no-deps -e .
-python -m liteworld.recovery verify
+python -m liteworld.skills verify
 ```
 
-For simulation, fetch the pinned [upstream gait and meshes](docs/UPSTREAM_LICENSE.txt). The separate [data ZIP](results/recovery/data_archive.sha256) contains both the historical V3 branches and all 320 recovery sources. Extract it at the repository root or generate the data locally. Use the isolated runner to retrain on CUDA and execute every experiment.
+Fetch [pinned Go2 assets](docs/UPSTREAM_LICENSE.txt) and the separate benchmark checkout for simulation. The [data archive](results/skills/data_archive.sha256) can be extracted at the repository root. Skip V3 generation when the archive is present. A fresh fit requires CUDA. The last command runs all study stages in an isolated directory with a 24-hour limit, resuming completed work on subsequent invocations.
 
 ```bash
 python scripts/fetch.py
+bash scripts/fetch_gauge.sh
 python -m liteworld.cf generate
-bash scripts/refit_recovery.sh 24
-pytest -q tests/test_recovery.py
+bash scripts/refit_skills.sh 24
 ```
 
-See the [stage guide and dataset schema](docs/recovery/REPRODUCE.md). The [prior study](README_V3.md) contains the counterfactual training methods and external benchmark instructions. [V2](README_V2.md) and [V1](README_V1.md) retain the visual and adaptive locomotion experiments. All results concern simulation.
+[Selected models](runs/skills/) · [Matched acquisition costs](results/skills/curricula.csv) · [Independent refits](results/skills/repeat.csv) · [Tests](tests/test_skills.py) · [Resource measurements](results/skills/profile.json)
+
+## Earlier studies
+
+[V4 recoverability and acquisition](README_V4.md) · [V3 counterfactual risk](README_V3.md) · [V2 visual prediction](README_V2.md) · [V1 adaptive dynamics](README_V1.md). Each retains its own evaluation contract and evidence.

@@ -1,0 +1,4 @@
+lead,n,hold,constant,feedback,joint,commands,additional,unique_joint,mpc3,mpc8
+1,23,0,0,0,0,0,0,0,0,0
+6,23,0,2,1,0,3,3,0,0,3
+10,23,0,2,0,0,2,2,0,0,1

@@ -1,0 +1,5 @@
+# Exploratory impulse diagnostic | fixed after primary analysis
+
+In primary CTS150 trials the historical detector had already fired before the scheduled push on 137 of 158 fall runs for the recoverability policy. Those tasks cannot identify the standalone effect of a push.
+
+Use new independent seeds 1070000–1070011. Cross every seed with 0, ±110 and ±190 N over tick 30 (100 ms), with a level unobstructed floor, coefficient 0.65, payload 1.5 kg, inertia multiplier 1.0 and gain 0.90 from tick 14. Preserve all strict and complementary rules. Evaluate Guard, V2-R, fixed catch/brake and the locked recoverability student with all three fits. Include the zero-force control in the same comparison. Record any pre-push losses. Report success, falls, supported endpoint, progress, triggered recovery and paired differences to the no-push counterpart under the same policy. Cluster on the 12 seeds. Differences in conditional recovery denominators are descriptive. This supplemental design cannot replace the primary test. No retraining, selection or parameter changes.

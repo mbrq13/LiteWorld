@@ -26,3 +26,8 @@ runs/cf/*.last.pt
 !runs/recovery/
 !runs/recovery/*.pt
 runs/recovery/*.last.pt
+
+!runs/skills/
+!runs/skills/*.pt
+runs/skills/*.last.pt
+MUJOCO_LOG.TXT
