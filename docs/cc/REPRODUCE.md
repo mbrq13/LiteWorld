@@ -97,6 +97,7 @@ python -m liteworld.cc.diagnose
 python -m liteworld.cc.audit
 python -m liteworld.cc.deploy
 MPLCONFIGDIR="$PWD/.cache/mpl" python -m liteworld.cc.figures
+MPLCONFIGDIR="$PWD/.cache/mpl" python -m liteworld.cc.effects
 MUJOCO_GL=egl python -m liteworld.cc.film
 MUJOCO_GL=egl python -m liteworld.cc.film learned
 wait "$stress"
