@@ -320,3 +320,57 @@ median across seeds and at most 3.42 ms at the 95th percentile over
 384 warm batch-one calls per seed on one CPU thread. This excludes
 sensing, base inference and simulation. See [latency](../../results/cc/latency.csv)
 and [budgets](../../results/cc/budget.csv).
+
+### 3.4 Held-out primary contrast
+
+The selective static rule raised sustained recovery from **77.34% to
+82.52%** in distribution. The estimated gain was **5.18 pp** (paired
+95% interval 3.94 to 6.39). The data support a positive pooled effect.
+The lower bound falls below the practical target. The seed-specific gains
+were 5.21, 4.95 and 5.38 pp. The direction differed by controller.
+
+| Controller | Frozen | Selective static | Change in pp [95% interval] | Actions per eligible probe |
+|---|---:|---:|---:|---:|
+| CTS100 | 68.23% | 78.88% | +10.65 [8.22, 13.02] | 17.13% |
+| MoE-CTS137 | 86.46% | 86.17% | −0.29 [−0.87, 0.29] | 2.24% |
+| Both | 77.34% | 82.52% | +5.18 [3.94, 6.39] | 9.68% |
+
+The negative MoE point estimate violates the prespecified requirement
+that both controller means be nonnegative. Its interval includes zero.
+**The joint improvement criterion failed.** We keep the primary method
+and decision rule unchanged throughout the analysis.
+
+All 1,152 ID trials reached the first decision. Across the three repeated
+fits, the selector saved 221 CTS outcomes and lost 37. On MoE it saved
+six and lost eleven. Halving motor gains on CTS accounted for 134 of the
+179 net additional successes. Adding payload on CTS contributed another
+38. These are repeated outcomes on the same scenarios across seeds.
+The two cells together explain most of the pooled estimate, making it
+sensitive to the assumed frequencies of disturbances and controllers.
+
+The first action alone gained 0.05629 utility versus −0.00033 for
+independent allocation at the same within-controller action frequencies.
+The average second gain was −0.00003. The first correction therefore
+accounts for nearly all of the utility change. This is an average over
+histories induced by the first action. Individual second decisions could
+help or hurt.
+
+### 3.5 Measurement and model diagnostics
+
+An independent [audit](FIT_AUDIT.md) reconstructed the checkpoint bindings,
+pilot decision and 19,008 calibration choices. It also found a problem in
+the locked normalization. Ten of 2,736 distinct second training histories
+had extreme previous-action channels, all on already failed MoE impulse
+trajectories. Motors were passive but the networks kept producing outputs.
+The static training standard deviations on these channels were 181–3,870
+versus 0.71–1.86 on reachable rows. Computing moments on absorbing rows
+before clipping compressed the ordinary previous-action signal.
+
+In a post hoc [input sensitivity check](../../results/cc/memory.csv) on
+selection histories, replacing previous-action inputs with their training
+means changed 16 of 1,152 raw choices for static fits and 43 for aggregate
+fits, versus 741 for the first-round GRU pilots. Replacing joint angles
+changed 706, 725 and 729 respectively. This is evidence of low sensitivity
+to those action channels in the final predictors. It cannot quantify how
+a different normalization would affect recovery. We did not refit after
+test access.
