@@ -174,8 +174,8 @@ def authority():
         ]
         np.testing.assert_array_equal(d[field], expected)
     result = analyze(d)
-    result["levels"] = levels
-    result["actions"] = [ACTIONS[a] for a in result["bank"]]
+    result["level_lock"] = levels
+    result["authorized_actions"] = [ACTIONS[a] for a in result["bank"]]
     result["validation_digest"] = hashlib.sha256(d["full"].tobytes()).hexdigest()
     locked(OUT / "authority.json", result)
     log("oracle_gate", passed=result["passed"], bank=result["bank"])

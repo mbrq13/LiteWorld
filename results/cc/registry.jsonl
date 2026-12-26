@@ -10,3 +10,4 @@
 {"event":"validation_interrupted","commit":"3c2f7f9","saved_rows":96,"saved_physics_steps":1329600,"resets_traced":11,"archive":"datasets/cc/validation_original","reason":"post-fall numerical resets","amendment":"docs/cc/AMENDMENTS.md"}
 {"event": "physical_trace", "utc": "2026-12-26T14:42:26Z", "rows": 112, "steps": 207200, "split": "preflight and calibration"}
 {"event":"worker_done","run":"run_0fab708448ce","dispatch":"ctx_81298fe29761","commit":"d05144c","evidence":"25 synthetic/bank checks, blinded audit of 106c239","disposition":"docs/cc/RESPONSE.md"}
+{"event":"worker_done","run":"run_0fab708448ce","dispatch":"ctx_eb017ddfeb52","commit":"7deb59c","evidence":"42 synthetic tests; 1.20 s gate median"}
