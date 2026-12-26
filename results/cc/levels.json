@@ -1,0 +1,20 @@
+{
+  "impulse": [
+    48.0
+  ],
+  "force": [
+    165.0
+  ],
+  "friction": [
+    0.5
+  ],
+  "payload": [
+    15.0
+  ],
+  "actuator": [
+    0.5
+  ],
+  "support": [
+    0.04
+  ]
+}
