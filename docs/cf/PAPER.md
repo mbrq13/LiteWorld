@@ -2,6 +2,8 @@
 
 *LiteWorld · empirical study · working paper, December 2026*
 
+The [recovery study](../recovery/PAPER.md) extends this draft with first-event replay, active acquisition and a separate low-level test.
+
 ## Abstract
 
 We investigate whether alternative outcomes from a shared physical state improve risk-based command selection for a frozen Unitree Go2 gait. We collect 30,000 six-step branches from 5,000 training states, train direct and recurrent estimators with three independent initializations and compare them to conventional supervision. At equal window count, the direct counterfactual estimator ranks discordant action pairs more accurately than the conventional estimator (64.3% versus 57.1%). When we also match simulator costs, the ordering reverses (49.0% versus 59.1%). Across 2,760 primary closed-loop trials the direct method scores 79.7% success against 80.6% for the conventional baseline. The paired difference is −0.83 percentage points (95% interval −2.50 to +0.83). Both have 43 falls in 360 trials. Follow-up tests with matched simulation costs, a stronger planner and two external policies do not establish improved robustness. The results show why action ranking, attainable headroom and closed-loop outcomes require separate tests.
@@ -79,7 +81,7 @@ M1 improved concordance over conventional training by 7.19 percentage points [1.
 
 The primary comparison found **287/360** direct successes versus **290/360** conventional, with 43 falls and eight contacts each. The paired fall difference was 0.00 points [−3.06, 2.78]. Effective progress changed by +0.025 m [−0.073, 0.125]. The success criterion was not met. Relative to the identical unranked architecture, direct success changed by −1.11 points [−3.89, 1.39]. The recurrent model scored 284/360. The hybrid matched conventional success, with two fewer falls and two more contacts.
 
-The [full table](../../README.md) includes all 13 methods. On the mixed course, M1 achieved 5/60 and fell 42 times. V2-R achieved 8/20 and fell ten times. On slip, M1 achieved 42/60 versus 45/60 conventional. On ID, mass, weak and noisy, both achieved 60/60 each. These ceiling effects reduce power. The direct filter changed Depth's command by more than 0.02 on 5.7% of decisions averaged per episode. Its predicted fall risk exceeded or equaled 0.20 at least 300 ms before 32/43 actual falls, compared with 38/43 for conventional training. Lead is measured to the end of the incident tick with a six-tick lookback. The observed response to a warning includes subsequent replanning.
+The [full table](../../README_V3.md) includes all 13 methods. On the mixed course, M1 achieved 5/60 and fell 42 times. V2-R achieved 8/20 and fell ten times. On slip, M1 achieved 42/60 versus 45/60 conventional. On ID, mass, weak and noisy, both achieved 60/60 each. These ceiling effects reduce power. The direct filter changed Depth's command by more than 0.02 on 5.7% of decisions averaged per episode. Its predicted fall risk exceeded or equaled 0.20 at least 300 ms before 32/43 actual falls, compared with 38/43 for conventional training. Lead is measured to the end of the incident tick with a six-tick lookback. The observed response to a warning includes subsequent replanning.
 
 ![Empirical progress and fall frontier](../../results/cf/frontier.png)
 

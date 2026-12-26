@@ -1,0 +1,1295 @@
+{
+  "n": 46,
+  "saved": 31,
+  "go": true,
+  "rows": [
+    {
+      "seed": 910000,
+      "kind": "mixed",
+      "end": 28,
+      "lead": 10,
+      "fall": 0,
+      "bank": {
+        "saved": 0,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 68,
+        "best_dx": 0.7572303240009384
+      },
+      "pulse": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 1,
+        "ticks": 21,
+        "best_dx": 0.9241756649834483
+      },
+      "cem": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 106,
+        "best_dx": 0.8944168409845372
+      }
+    },
+    {
+      "seed": 910001,
+      "kind": "support",
+      "end": 21,
+      "lead": 10,
+      "fall": 1,
+      "bank": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 0,
+        "ticks": 60,
+        "best_dx": 1.2848941526426532
+      },
+      "pulse": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 0,
+        "ticks": 20,
+        "best_dx": 0.9306872854314029
+      },
+      "cem": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 1,
+        "ticks": 85,
+        "best_dx": 1.1728197356370416
+      }
+    },
+    {
+      "seed": 910002,
+      "kind": "mixed",
+      "end": 22,
+      "lead": 10,
+      "fall": 0,
+      "bank": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 75,
+        "best_dx": 1.1605650692705702
+      },
+      "pulse": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 30,
+        "best_dx": 1.1232078938426349
+      },
+      "cem": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 103,
+        "best_dx": 0.8605000838625486
+      }
+    },
+    {
+      "seed": 910003,
+      "kind": "support",
+      "end": 44,
+      "lead": 10,
+      "fall": 1,
+      "bank": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 85,
+        "best_dx": 1.000867786028611
+      },
+      "pulse": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 30,
+        "best_dx": 0.9974173757319131
+      },
+      "cem": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 114,
+        "best_dx": 1.0533466099233628
+      }
+    },
+    {
+      "seed": 910004,
+      "kind": "mixed",
+      "end": 17,
+      "lead": 10,
+      "fall": 0,
+      "bank": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 71,
+        "best_dx": 1.2882676334732053
+      },
+      "pulse": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 28,
+        "best_dx": 1.272004431853365
+      },
+      "cem": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 102,
+        "best_dx": 1.3630444203661014
+      }
+    },
+    {
+      "seed": 910005,
+      "kind": "support",
+      "end": 37,
+      "lead": 10,
+      "fall": 1,
+      "bank": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 1,
+        "ticks": 58,
+        "best_dx": 0.7029221251298376
+      },
+      "pulse": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 1,
+        "ticks": 21,
+        "best_dx": 0.7574601165258952
+      },
+      "cem": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 0,
+        "ticks": 61,
+        "best_dx": 0.6461607214754213
+      }
+    },
+    {
+      "seed": 910006,
+      "kind": "mixed",
+      "end": 26,
+      "lead": 10,
+      "fall": 1,
+      "bank": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 67,
+        "best_dx": 0.785049492925123
+      },
+      "pulse": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 1,
+        "ticks": 19,
+        "best_dx": 0.684065518707603
+      },
+      "cem": {
+        "saved": 0,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 113,
+        "best_dx": 0.6163565494319845
+      }
+    },
+    {
+      "seed": 910007,
+      "kind": "support",
+      "end": 21,
+      "lead": 10,
+      "fall": 1,
+      "bank": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 0,
+        "ticks": 59,
+        "best_dx": 1.2962620305528345
+      },
+      "pulse": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 0,
+        "ticks": 19,
+        "best_dx": 0.9258563237630347
+      },
+      "cem": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 1,
+        "ticks": 83,
+        "best_dx": 1.4136278789849932
+      }
+    },
+    {
+      "seed": 910008,
+      "kind": "mixed",
+      "end": 45,
+      "lead": 10,
+      "fall": 0,
+      "bank": {
+        "saved": 0,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 83,
+        "best_dx": 0.22615122951986266
+      },
+      "pulse": {
+        "saved": 0,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 27,
+        "best_dx": 0.14027926682284808
+      },
+      "cem": {
+        "saved": 0,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 95,
+        "best_dx": 0.005107471257574492
+      }
+    },
+    {
+      "seed": 910009,
+      "kind": "support",
+      "end": 22,
+      "lead": 10,
+      "fall": 1,
+      "bank": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 64,
+        "best_dx": 1.3243376997564382
+      },
+      "pulse": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 24,
+        "best_dx": 1.26543576123665
+      },
+      "cem": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 1,
+        "ticks": 86,
+        "best_dx": 1.555857013643356
+      }
+    },
+    {
+      "seed": 910010,
+      "kind": "mixed",
+      "end": 37,
+      "lead": 10,
+      "fall": 0,
+      "bank": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 77,
+        "best_dx": 0.9240937435933172
+      },
+      "pulse": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 28,
+        "best_dx": 0.8499107454999346
+      },
+      "cem": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 118,
+        "best_dx": 0.868259992591415
+      }
+    },
+    {
+      "seed": 910011,
+      "kind": "support",
+      "end": 21,
+      "lead": 10,
+      "fall": 1,
+      "bank": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 71,
+        "best_dx": 1.0461677076673082
+      },
+      "pulse": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 30,
+        "best_dx": 1.0403265278978737
+      },
+      "cem": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 118,
+        "best_dx": 1.562726658166868
+      }
+    },
+    {
+      "seed": 910012,
+      "kind": "mixed",
+      "end": 23,
+      "lead": 10,
+      "fall": 1,
+      "bank": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 78,
+        "best_dx": 1.265079962573255
+      },
+      "pulse": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 30,
+        "best_dx": 1.2880937187934784
+      },
+      "cem": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 111,
+        "best_dx": 1.2459228418284645
+      }
+    },
+    {
+      "seed": 910013,
+      "kind": "support",
+      "end": 21,
+      "lead": 10,
+      "fall": 1,
+      "bank": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 1,
+        "ticks": 66,
+        "best_dx": 1.1889749623323516
+      },
+      "pulse": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 1,
+        "ticks": 21,
+        "best_dx": 0.9732619476823253
+      },
+      "cem": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 0,
+        "ticks": 80,
+        "best_dx": 1.214851939957435
+      }
+    },
+    {
+      "seed": 910014,
+      "kind": "mixed",
+      "end": 19,
+      "lead": 10,
+      "fall": 0,
+      "bank": {
+        "saved": 0,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 69,
+        "best_dx": 0.622349464201799
+      },
+      "pulse": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 30,
+        "best_dx": 0.9057534746511724
+      },
+      "cem": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 91,
+        "best_dx": 1.128940827763569
+      }
+    },
+    {
+      "seed": 910015,
+      "kind": "support",
+      "end": 20,
+      "lead": 10,
+      "fall": 1,
+      "bank": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 1,
+        "ticks": 61,
+        "best_dx": 0.8242434249149334
+      },
+      "pulse": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 1,
+        "ticks": 22,
+        "best_dx": 0.8618942581778982
+      },
+      "cem": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 1,
+        "ticks": 85,
+        "best_dx": 0.9869930078179888
+      }
+    },
+    {
+      "seed": 910016,
+      "kind": "mixed",
+      "end": 16,
+      "lead": 10,
+      "fall": 0,
+      "bank": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 74,
+        "best_dx": 1.1995041618667168
+      },
+      "pulse": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 25,
+        "best_dx": 1.1919675936142315
+      },
+      "cem": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 100,
+        "best_dx": 1.3365184747262246
+      }
+    },
+    {
+      "seed": 910017,
+      "kind": "support",
+      "end": 21,
+      "lead": 10,
+      "fall": 1,
+      "bank": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 66,
+        "best_dx": 1.077546909391757
+      },
+      "pulse": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 26,
+        "best_dx": 1.0887646001312885
+      },
+      "cem": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 92,
+        "best_dx": 1.4546784220508924
+      }
+    },
+    {
+      "seed": 910018,
+      "kind": "mixed",
+      "end": 28,
+      "lead": 10,
+      "fall": 1,
+      "bank": {
+        "saved": 0,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 76,
+        "best_dx": 0.6594679006687574
+      },
+      "pulse": {
+        "saved": 0,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 24,
+        "best_dx": 0.5997216040254167
+      },
+      "cem": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 120,
+        "best_dx": 0.9643894772769992
+      }
+    },
+    {
+      "seed": 910020,
+      "kind": "mixed",
+      "end": 22,
+      "lead": 10,
+      "fall": 0,
+      "bank": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 63,
+        "best_dx": 0.9258185471501053
+      },
+      "pulse": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 24,
+        "best_dx": 0.8755332099964945
+      },
+      "cem": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 0,
+        "ticks": 65,
+        "best_dx": 0.6337680753673154
+      }
+    },
+    {
+      "seed": 910021,
+      "kind": "support",
+      "end": 20,
+      "lead": 10,
+      "fall": 1,
+      "bank": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 1,
+        "ticks": 61,
+        "best_dx": 0.9633439164775061
+      },
+      "pulse": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 0,
+        "ticks": 20,
+        "best_dx": 0.8061579633966983
+      },
+      "cem": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 1,
+        "ticks": 82,
+        "best_dx": 0.6670480903867145
+      }
+    },
+    {
+      "seed": 910022,
+      "kind": "mixed",
+      "end": 15,
+      "lead": 10,
+      "fall": 0,
+      "bank": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 76,
+        "best_dx": 1.3618256761363403
+      },
+      "pulse": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 29,
+        "best_dx": 1.3021275391132936
+      },
+      "cem": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 115,
+        "best_dx": 1.632610172218079
+      }
+    },
+    {
+      "seed": 910023,
+      "kind": "support",
+      "end": 21,
+      "lead": 10,
+      "fall": 1,
+      "bank": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 72,
+        "best_dx": 1.1569634134618232
+      },
+      "pulse": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 30,
+        "best_dx": 1.1443520588653773
+      },
+      "cem": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 111,
+        "best_dx": 0.965918355697895
+      }
+    },
+    {
+      "seed": 910024,
+      "kind": "mixed",
+      "end": 24,
+      "lead": 10,
+      "fall": 1,
+      "bank": {
+        "saved": 0,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 76,
+        "best_dx": 0.7390580232396506
+      },
+      "pulse": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 30,
+        "best_dx": 0.8889430248845733
+      },
+      "cem": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 106,
+        "best_dx": 1.120379837977751
+      }
+    },
+    {
+      "seed": 910025,
+      "kind": "support",
+      "end": 20,
+      "lead": 10,
+      "fall": 1,
+      "bank": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 1,
+        "ticks": 63,
+        "best_dx": 1.288773699438479
+      },
+      "pulse": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 1,
+        "ticks": 21,
+        "best_dx": 0.8405730345105121
+      },
+      "cem": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 1,
+        "ticks": 86,
+        "best_dx": 0.7009533422669812
+      }
+    },
+    {
+      "seed": 910026,
+      "kind": "mixed",
+      "end": 30,
+      "lead": 10,
+      "fall": 0,
+      "bank": {
+        "saved": 0,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 69,
+        "best_dx": 0.3986784521892106
+      },
+      "pulse": {
+        "saved": 0,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 27,
+        "best_dx": 0.02034936648212393
+      },
+      "cem": {
+        "saved": 0,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 103,
+        "best_dx": 0.3527082548213001
+      }
+    },
+    {
+      "seed": 910027,
+      "kind": "support",
+      "end": 21,
+      "lead": 10,
+      "fall": 1,
+      "bank": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 1,
+        "ticks": 60,
+        "best_dx": 1.0249198155408172
+      },
+      "pulse": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 1,
+        "ticks": 22,
+        "best_dx": 1.0089707558530465
+      },
+      "cem": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 0,
+        "ticks": 75,
+        "best_dx": 1.1347702663356234
+      }
+    },
+    {
+      "seed": 910028,
+      "kind": "mixed",
+      "end": 41,
+      "lead": 10,
+      "fall": 1,
+      "bank": {
+        "saved": 0,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 71,
+        "best_dx": 0.7214899828853891
+      },
+      "pulse": {
+        "saved": 0,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 26,
+        "best_dx": 0.6846915588091838
+      },
+      "cem": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 111,
+        "best_dx": 0.7946767741563736
+      }
+    },
+    {
+      "seed": 910029,
+      "kind": "support",
+      "end": 25,
+      "lead": 10,
+      "fall": 1,
+      "bank": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 68,
+        "best_dx": 1.132040865846026
+      },
+      "pulse": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 0,
+        "ticks": 13,
+        "best_dx": 0.6332183507259872
+      },
+      "cem": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 74,
+        "best_dx": 1.2408274081147312
+      }
+    },
+    {
+      "seed": 910030,
+      "kind": "mixed",
+      "end": 36,
+      "lead": 10,
+      "fall": 0,
+      "bank": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 62,
+        "best_dx": 0.7914525664775405
+      },
+      "pulse": {
+        "saved": 0,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 20,
+        "best_dx": 0.7590899224702108
+      },
+      "cem": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 80,
+        "best_dx": 0.8922449575035616
+      }
+    },
+    {
+      "seed": 910031,
+      "kind": "support",
+      "end": 20,
+      "lead": 10,
+      "fall": 1,
+      "bank": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 1,
+        "ticks": 61,
+        "best_dx": 0.7749753540872023
+      },
+      "pulse": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 1,
+        "ticks": 22,
+        "best_dx": 0.7563183697213404
+      },
+      "cem": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 1,
+        "ticks": 80,
+        "best_dx": 0.9469316435423224
+      }
+    },
+    {
+      "seed": 910032,
+      "kind": "mixed",
+      "end": 20,
+      "lead": 10,
+      "fall": 0,
+      "bank": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 72,
+        "best_dx": 1.2587157574806804
+      },
+      "pulse": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 28,
+        "best_dx": 1.1077564718137745
+      },
+      "cem": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 104,
+        "best_dx": 1.1974314004768645
+      }
+    },
+    {
+      "seed": 910033,
+      "kind": "support",
+      "end": 21,
+      "lead": 10,
+      "fall": 1,
+      "bank": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 0,
+        "ticks": 58,
+        "best_dx": 1.2318560431762702
+      },
+      "pulse": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 0,
+        "ticks": 19,
+        "best_dx": 0.8811909521769854
+      },
+      "cem": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 0,
+        "ticks": 75,
+        "best_dx": 0.9580064728619075
+      }
+    },
+    {
+      "seed": 910034,
+      "kind": "mixed",
+      "end": 17,
+      "lead": 10,
+      "fall": 0,
+      "bank": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 70,
+        "best_dx": 1.2804874657893224
+      },
+      "pulse": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 28,
+        "best_dx": 1.285309546767448
+      },
+      "cem": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 97,
+        "best_dx": 1.2748398397586738
+      }
+    },
+    {
+      "seed": 910035,
+      "kind": "support",
+      "end": 26,
+      "lead": 10,
+      "fall": 1,
+      "bank": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 73,
+        "best_dx": 1.3661693906923829
+      },
+      "pulse": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 20,
+        "best_dx": 1.083588216786233
+      },
+      "cem": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 63,
+        "best_dx": 1.1191785959283271
+      }
+    },
+    {
+      "seed": 910036,
+      "kind": "mixed",
+      "end": 19,
+      "lead": 10,
+      "fall": 0,
+      "bank": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 73,
+        "best_dx": 1.1431684526795758
+      },
+      "pulse": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 30,
+        "best_dx": 1.0977221025203727
+      },
+      "cem": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 111,
+        "best_dx": 1.1469245744453378
+      }
+    },
+    {
+      "seed": 910037,
+      "kind": "support",
+      "end": 22,
+      "lead": 10,
+      "fall": 1,
+      "bank": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 1,
+        "ticks": 62,
+        "best_dx": 1.6272375399764072
+      },
+      "pulse": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 0,
+        "ticks": 19,
+        "best_dx": 0.9429043704499858
+      },
+      "cem": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 87,
+        "best_dx": 1.0868311207547139
+      }
+    },
+    {
+      "seed": 910038,
+      "kind": "mixed",
+      "end": 22,
+      "lead": 10,
+      "fall": 0,
+      "bank": {
+        "saved": 0,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 61,
+        "best_dx": 0.41650129938449
+      },
+      "pulse": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 1,
+        "ticks": 21,
+        "best_dx": 0.8552910258399352
+      },
+      "cem": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 88,
+        "best_dx": 1.4398620633389578
+      }
+    },
+    {
+      "seed": 910040,
+      "kind": "mixed",
+      "end": 33,
+      "lead": 10,
+      "fall": 0,
+      "bank": {
+        "saved": 0,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 65,
+        "best_dx": 0.3278672013974473
+      },
+      "pulse": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 1,
+        "ticks": 17,
+        "best_dx": 0.3931470217142483
+      },
+      "cem": {
+        "saved": 0,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 97,
+        "best_dx": 0.23310990599997505
+      }
+    },
+    {
+      "seed": 910041,
+      "kind": "support",
+      "end": 22,
+      "lead": 10,
+      "fall": 1,
+      "bank": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 1,
+        "ticks": 56,
+        "best_dx": 1.005306959039991
+      },
+      "pulse": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 0,
+        "ticks": 17,
+        "best_dx": 0.7454827406191936
+      },
+      "cem": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 0,
+        "ticks": 72,
+        "best_dx": 0.8337140827062649
+      }
+    },
+    {
+      "seed": 910042,
+      "kind": "mixed",
+      "end": 19,
+      "lead": 10,
+      "fall": 0,
+      "bank": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 69,
+        "best_dx": 1.153447600286074
+      },
+      "pulse": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 28,
+        "best_dx": 1.0900694788307317
+      },
+      "cem": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 108,
+        "best_dx": 0.9395426477555094
+      }
+    },
+    {
+      "seed": 910043,
+      "kind": "support",
+      "end": 21,
+      "lead": 10,
+      "fall": 1,
+      "bank": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 74,
+        "best_dx": 1.0736874051819887
+      },
+      "pulse": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 30,
+        "best_dx": 1.1020760773676914
+      },
+      "cem": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 103,
+        "best_dx": 1.1946389246195972
+      }
+    },
+    {
+      "seed": 910044,
+      "kind": "mixed",
+      "end": 22,
+      "lead": 10,
+      "fall": 0,
+      "bank": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 62,
+        "best_dx": 0.9319549343634488
+      },
+      "pulse": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 1,
+        "ticks": 20,
+        "best_dx": 0.7663716078000558
+      },
+      "cem": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 81,
+        "best_dx": 0.898063675849555
+      }
+    },
+    {
+      "seed": 910045,
+      "kind": "support",
+      "end": 26,
+      "lead": 10,
+      "fall": 1,
+      "bank": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 0,
+        "ticks": 39,
+        "best_dx": 0.7815438798179843
+      },
+      "pulse": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 19,
+        "best_dx": 0.9918457200919129
+      },
+      "cem": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 58,
+        "best_dx": 1.0727449728951641
+      }
+    },
+    {
+      "seed": 910046,
+      "kind": "mixed",
+      "end": 18,
+      "lead": 10,
+      "fall": 0,
+      "bank": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 72,
+        "best_dx": 1.1135231781535513
+      },
+      "pulse": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 30,
+        "best_dx": 1.0905619771554678
+      },
+      "cem": {
+        "saved": 1,
+        "clear": 1,
+        "deadline": 1,
+        "ticks": 111,
+        "best_dx": 0.7078796711554319
+      }
+    },
+    {
+      "seed": 910047,
+      "kind": "support",
+      "end": 21,
+      "lead": 10,
+      "fall": 1,
+      "bank": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 0,
+        "ticks": 59,
+        "best_dx": 1.0843334012878625
+      },
+      "pulse": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 1,
+        "ticks": 22,
+        "best_dx": 0.8721880003380676
+      },
+      "cem": {
+        "saved": 0,
+        "clear": 0,
+        "deadline": 0,
+        "ticks": 78,
+        "best_dx": 0.679628454371953
+      }
+    }
+  ]
+}

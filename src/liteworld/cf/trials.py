@@ -55,10 +55,10 @@ def simulator(robot):
     return s
 
 
-def trial(job, capture=None):
+def trial(job, capture=None, *, scenario=None, controller=None):
     robot, kind, seed, method, fit, mode = job
     sim = simulator(robot)
-    c = task(kind, seed)
+    c = task(kind, seed) if scenario is None else scenario
     ref = np.array([c.speed, 0.0, 0.0])
     rng = np.random.default_rng(seed + 888)
     s = sim.begin(c)
@@ -67,7 +67,7 @@ def trial(job, capture=None):
     hist = deque(maxlen=10)
     images = deque(maxlen=10)
     tracker = Tracker()
-    planner = (
+    planner = controller if controller is not None else (
         factory(method, seed, 0.45, 0.25)
         if method in ["B3", "B4", "V2-V", "V2-R", "Guard"]
         else None

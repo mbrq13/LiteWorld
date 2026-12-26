@@ -97,6 +97,8 @@ class Go2:
             self.action = self.actor(torch.from_numpy(obs)[None])[0].numpy()
             actions[i] = self.action
             target = HOME + 0.25 * self.action
+            if getattr(self, "target_residual", None) is not None:
+                target = target + self.target_residual()
             for j in range(10):
                 tau = 20 * (target - q[7:]) - 0.5 * v[6:]
                 d.ctrl[:] = np.minimum(np.maximum(tau, -self.bound), self.bound) * self.gain

@@ -1,0 +1,7 @@
+# Exploratory support residual
+
+The primary trial and diagnostic route library are closed. All 20 sampled strategies fell in 16/20 support scenes. This identifies a practical limitation of the sampled velocity controllers despite the local gate passing. Historical clearance failures suggest testing direct support at the joint level. The result cannot establish command-space impossibility.
+
+Keep Guard, its sensors, gait network and torque limits. Modify only its PD target at 50 Hz based on the most recent 10 Hz clearance. Below 0.26 m, ramp an extension bias linearly to full magnitude at 0.16 m. Each leg receives minus half the bias at the thigh and positive bias at the calf to straighten it while approximately preserving leg angle. No change to the raw CTS recurrent action, command space, torque clipping or motor derating. No oracle or true mass, friction or gain input.
+
+Use 960000–960007 support and traction for development. Compare fixed positive peak biases of 0.15 and 0.30 radians. Select by mean success minus 0.5 times falls minus 0.25 times contact plus 0.12 times effective progress divided by 4.1 minus 0.1 times tracking error. Break ties by smaller amplitude. Always report zero-bias Guard separately. Evaluate the chosen positive residual and zero on fresh 970000–970019 support, traction and mixed with the same shifted test schedule. Compare paired seed means and report work, tracking and progress alongside falls. This is a secondary question about low-level authority. No results enter acquisition design or primary scoring.

@@ -22,3 +22,7 @@ runs/v2/*.last.pt
 !runs/cf/
 !runs/cf/*.pt
 runs/cf/*.last.pt
+
+!runs/recovery/
+!runs/recovery/*.pt
+runs/recovery/*.last.pt
