@@ -142,7 +142,8 @@ def _feedback(obs, maneuver):
 class Sim:
     """One reusable, serial CPU simulator. Reset before the first run."""
 
-    def __init__(self, controller):
+    def __init__(self, controller, *, passive_after_fall=True):
+        self.passive_after_fall = passive_after_fall
         if controller not in _EXPORTS:
             raise ValueError(f"Unknown controller: {controller}")
         self.controller = controller
@@ -279,7 +280,10 @@ class Sim:
         low = 1.0
         work = 0.0
         for _ in range(_SKIP):
-            d.ctrl[:] = 20.0 * (target - pos) - 0.5 * vel
+            if self.passive_after_fall and t.fall >= 0:
+                d.ctrl.fill(0)
+            else:
+                d.ctrl[:] = 20.0 * (target - pos) - 0.5 * vel
             mj.mj_step(m, d)
             # Semi-implicit Euler advances each hinge by dt * its new velocity.
             work += np.abs(d.qfrc_actuator[6:] * vel).sum()
@@ -287,6 +291,8 @@ class Sim:
             low = min(low, up)
             if t.fall < 0 and (q[2] - floor_z < 0.16 or up < 0.5):
                 t.fall = t.tick
+        if abs(d.time - (t.tick + 1) * _SKIP * _DT) > 1e-8 or not math.isfinite(work):
+            raise FloatingPointError(f"Invalid integration at tick {t.tick}")
         t.energy += float(work * _DT)
         t.min_cos = min(t.min_cos, float(low))
         mj.mju_quat2Mat(self._rotation, q[3:7])

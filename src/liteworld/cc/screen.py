@@ -53,8 +53,8 @@ def log(event, **data):
 
 
 @lru_cache(None)
-def simulator(c):
-    return Sim(BASES[c])
+def simulator(c, passive=True):
+    return Sim(BASES[c], passive_after_fall=passive)
 
 
 def metric(s):
@@ -81,7 +81,7 @@ def branches(s, tick, bank):
 def sample(job):
     split, kind, level, i, c, bank = job
     seed = key(split, kind, i)
-    s = simulator(c)
+    s = simulator(c, split > 2)
     s.reset(kind, level, seed, ood=split == 8)
     s.run(85)
     hist = s.history()
@@ -125,8 +125,16 @@ def collect(pool, name, tasks, fn=sample, chunk=16):
         sim=hashlib.sha256(Path(__file__).with_name("sim.py").read_bytes()).hexdigest(),
     )
     path = folder / "manifest.json"
-    if path.exists() and json.loads(path.read_text()) != manifest:
-        raise ValueError(f"Replay conflict at {folder}. Use a fresh LW_CC_ROOT")
+    if path.exists():
+        old = json.loads(path.read_text())
+        # Pre-amendment curves used active motors after the absorbing event.
+        original = "c2542fe67595eedef8f27f1557b871a8e4165c73d3073d3c20d3163ba34f67b3"
+        if name in ("preflight", "calibration", "expansion") and old["sim"] == original:
+            if not all((folder / f"{i:06}.npz").exists() for i in range(0, len(tasks), chunk)):
+                raise ValueError("Incomplete historical calibration")
+            manifest["sim"] = original
+        if old != manifest:
+            raise ValueError(f"Replay conflict at {folder}. Use a fresh LW_CC_ROOT")
     if not path.exists():
         write(path, manifest)
     blocks = []
