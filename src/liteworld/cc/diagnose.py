@@ -62,6 +62,39 @@ def latency():
     table(OUT / "latency.csv", rows)
 
 
+def ablate_memory():
+    """Read-only post hoc input sensitivity on selection rows. No refitting."""
+    val = load_data("selection")
+    rows = []
+    for seed in SEEDS:
+        for arm in ("static", "aggregate", "pilot_gru"):
+            m = model(arm, seed)
+            original = score(m, val)
+            for start, stop in [(33, 45), (9, 21), (0, 6)]:
+                x = val["x"].copy()
+                x[:, :, start:stop] = m.mu.numpy()[start:stop]
+                ablated = score(m, dict(val, x=x))
+                for c, base in enumerate(BASES):
+                    keep = val["c"] == c
+                    scores = original[keep]
+                    other = ablated[keep]
+                    sd = m.sd.numpy()[start:stop]
+                    ratio = val["x"][keep, :, start:stop].std(axis=(0, 1)) / sd
+                    rows.append(
+                        dict(
+                            arm=arm,
+                            seed=seed,
+                            controller=base,
+                            channels=f"{start}-{stop}",
+                            n=int(keep.sum()),
+                            mean_normalized_sd=ratio.mean(),
+                            mean_abs_change=np.abs(scores[:, 1:] - other[:, 1:]).mean(),
+                            raw_argmax_changes=int((scores.argmax(1) != other.argmax(1)).sum()),
+                        )
+                    )
+    table(OUT / "memory.csv", rows)
+
+
 def predictions():
     """Assess decision-time errors on all reachable matched candidate sets."""
     rows = []
@@ -134,5 +167,7 @@ if __name__ == "__main__":
 
     if "latency" in sys.argv:
         latency()
+    elif "memory" in sys.argv:
+        ablate_memory()
     else:
         predictions()

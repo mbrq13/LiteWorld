@@ -66,3 +66,4 @@
 {"event": "frozen", "utc": "2026-12-26T16:40:55Z", "kind": "gru", "margins": {"static_11": 0.4, "aggregate_11": 0.4, "static_29": 0.4, "aggregate_29": 0.4, "static_47": 0.2, "aggregate_47": 0.4}}
 {"event":"pi_pretest_check","result":"PASS","utc":"2026-12-26T18:29:27Z","verifier_sha256":"e850dca74d88bd6f162c16e11fec72261dc187b7c2faabfcd09217158f570e79","fits":42,"selector_decisions":19008,"log":"prefreeze_check.log"}
 {"event": "oracle_gate", "utc": "2026-12-26T18:29:33Z", "passed": true, "bank": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]}
+{"event":"worker_done","run":"run_0fab708448ce","dispatch":"ctx_c7ee0fd1ab62","commit":"8cc118b","runtime":"gpt-6.3-astra ultra","evidence":"42 verified checkpoints; scaling caveat documented in FIT_AUDIT.md"}
