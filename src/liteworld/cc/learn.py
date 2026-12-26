@@ -104,7 +104,7 @@ def _batches(n, seed, steps, device):
                 return
 
 
-def fit(data, kind, seed, steps, device):
+def fit(data, kind, seed, steps, device, *, use_id=None):
     """Train one predictor for exactly `steps` updates on training rows only."""
     x, c = _inputs(data["x"], data["c"])
     y, success = np.asarray(data["y"], dtype=np.float32), np.asarray(data["success"])
@@ -118,6 +118,8 @@ def fit(data, kind, seed, steps, device):
     with torch.random.fork_rng(devices=[]):
         torch.default_generator.manual_seed(int(seed))
         model = _Model(kind, y.shape[1])
+    if use_id is not None:
+        model.use_id.fill_(float(use_id))
     if c.min() == c.max():
         model.use_id.zero_()  # A single training controller cannot identify an ID effect.
     model.to(device)
