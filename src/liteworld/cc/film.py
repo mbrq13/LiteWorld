@@ -245,5 +245,63 @@ def diagnostic():
     table(OUT / "diagnostic_clips.csv", records)
 
 
+def learned():
+    from .study import read
+
+    a, b = load_data("id1"), load_data("id2")
+    bank = read(OUT / "deployment.json")["bank"]
+    choices = read(OUT / "id_choices.json")
+    u, v, j = np.asarray(choices["static-conservative_11"]).T
+    reference = a["full"][:, 0]
+    result = b["full"][j, v]
+    diff = result[:, 0] - reference[:, 0]
+    scenes = []
+    rows = []
+    for c, name in enumerate(BASES):
+        for group, mask in [
+            ("save", diff > 0),
+            ("harm", diff < 0),
+            ("miss", (reference[:, 0] == 0) & (diff == 0)),
+            ("abstain", (u + v == 0) & (reference[:, 0] == 1)),
+        ]:
+            candidates = np.flatnonzero(mask & (a["c"] == c))
+            if not len(candidates):
+                continue
+            i = candidates[0]
+            k, seed = a["kind"][i], a["key"][i]
+            actions = {85: bank[u[i]], 105: bank[v[i]]}
+            rows.append(
+                dict(
+                    controller=name,
+                    key=seed,
+                    kind=k,
+                    group=group,
+                    available=len(candidates),
+                    first=ACTIONS[actions[85]],
+                    second=ACTIONS[actions[105]],
+                    frozen=reference[i, 0],
+                    learned=result[i, 0],
+                )
+            )
+            scenes.append(
+                (
+                    k,
+                    a["level"][i],
+                    seed,
+                    c,
+                    actions,
+                    [reference[i], result[i]],
+                    "Conservative GRU   /   seed 11",
+                )
+            )
+    movie(OUT / "learned.mp4", scenes)
+    table(OUT / "learned_clips.csv", rows)
+
+
 if __name__ == "__main__":
-    diagnostic()
+    import sys
+
+    if "learned" in sys.argv:
+        learned()
+    else:
+        diagnostic()
