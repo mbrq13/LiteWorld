@@ -1,0 +1,84 @@
+{
+  "scope": "profile_only",
+  "upstream": "add2c7ee0185ea8fd93d242f86e1c8cac6e9913b",
+  "upstream_tree_sha256": "d4342ec49886224ccea796b8226fe929d8a1e336a4f6c9230605647587baf126",
+  "date_utc": "2026-12-26",
+  "full_cells_per_policy": 63,
+  "completed_cells_per_policy": 2,
+  "remaining_cells_per_policy": 61,
+  "full_benchmark_score": null,
+  "base_mass_kg": 0,
+  "friction": 0.6,
+  "search_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "evaluation_seeds": [
+    0,
+    1,
+    2
+  ],
+  "processes_per_policy": 1,
+  "cpu_threads_total": 2,
+  "gpu": false,
+  "python": "3.10.12",
+  "torch": "2.5.1+cu121",
+  "mujoco": "3.2.3",
+  "policies": {
+    "cts100": {
+      "started_utc": "14:16:36",
+      "finished_utc": "14:27:12",
+      "wall_seconds": 635.67,
+      "cpu_seconds": 612.64,
+      "flat_seconds": 178,
+      "wave_search_seconds": 212,
+      "wave_evaluation_seconds": 242,
+      "projected_full_seconds": 26118,
+      "projected_remaining_seconds": 25486,
+      "base_pipeline_runs": 26,
+      "penetration_resets": 13,
+      "unmatched_contact_warnings": 2,
+      "wave_success_by_search_level": {
+        "5": 1.0,
+        "8": 0.0,
+        "6": 1.0,
+        "7": 1.0
+      },
+      "wave_selected_level": 7,
+      "flat_mean_at_50": 0.7177,
+      "wave_mean_at_50": 0.6045,
+      "profile_only_mean": 0.6611,
+      "profile_only_yaml_sha256": "03c81844b24ad8c8fb6f16dbd5175757187dc4466052a561df30ba788ab4d667",
+      "log_archive_sha256": "2703f7d8d42e6df9fa9496a46f1b83b216e1c16b4f4d84adbe06be949790d479"
+    },
+    "moe137": {
+      "started_utc": "14:17:01",
+      "finished_utc": "14:28:05",
+      "wall_seconds": 664.16,
+      "cpu_seconds": 659.47,
+      "flat_seconds": 192,
+      "wave_search_seconds": 209,
+      "wave_evaluation_seconds": 261,
+      "projected_full_seconds": 27108,
+      "projected_remaining_seconds": 26446,
+      "base_pipeline_runs": 26,
+      "penetration_resets": 5,
+      "unmatched_contact_warnings": 1,
+      "wave_success_by_search_level": {
+        "5": 1.0,
+        "8": 0.4,
+        "6": 1.0,
+        "7": 1.0
+      },
+      "wave_selected_level": 7,
+      "flat_mean_at_50": 0.7076,
+      "wave_mean_at_50": 0.6123,
+      "profile_only_mean": 0.65995,
+      "profile_only_yaml_sha256": "bc9901faa47749cf7f1e248e747057aed2ed9ee6503ab65481b1ebfe9a3a046d",
+      "log_archive_sha256": "0968b7127d725c6046a6224433c8ec4ecc96642eb7d1149fd54d0643e23890fa"
+    }
+  }
+}

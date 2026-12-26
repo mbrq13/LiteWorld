@@ -78,15 +78,19 @@ def arguments(policy, experiment, terrains=TERRAINS, frictions=FRICTIONS):
 
 
 def read_cells(summary, policy, expected=None):
+    model = "{ROBOGAUGE_ROOT_DIR}/resources/models/go2/" + MODELS[policy][1]
+    if not summary or summary["model_path"] != model:
+        raise ValueError(f"Missing Stress output or wrong {policy} model")
+    return unpack_cells(summary, expected)
+
+
+def unpack_cells(summary, expected=None):
     """Invert only the outer YAML packaging of native StressPipeline results.
 
     Upstream catches worker exceptions and can still write partial output. Require
     exact unique coverage and complete MultiPipeline summaries. A zero-level
     search contributes a real null row. Never turn a missing evaluation into one.
     """
-    model = "{ROBOGAUGE_ROOT_DIR}/resources/models/go2/" + MODELS[policy][1]
-    if not summary or summary["model_path"] != model:
-        raise ValueError(f"Missing Stress output or wrong {policy} model")
     rows = {}
     for key, result in summary.items():
         if key in {"model_path", "summary", "robust_score", "benchmark_score", "scores"}:
@@ -131,7 +135,7 @@ def read_cells(summary, policy, expected=None):
     return rows
 
 
-def _pipeline(argv):
+def pipeline_for(argv):
     from robogauge.tasks.pipeline import StressPipeline
     from robogauge.utils.helpers import parse_args
 
@@ -156,7 +160,7 @@ def aggregate(policy, experiment, shards, *, profile=False):
         if profile
         else arguments(policy, experiment)
     )
-    pipeline = _pipeline(argv)
+    pipeline = pipeline_for(argv)
     pipeline.add_static_info("model_path", shards[0]["model_path"])
     output = pipeline.aggregate_results(list(rows.values()))
     read_cells(output, policy, expected)
@@ -218,7 +222,7 @@ def run(out: Path, policy, experiment, *, profile=False, limit=None, reuse=None)
                 return
             start = time.monotonic()
             before = os.times()
-            summary = _pipeline(argv).run()
+            summary = pipeline_for(argv).run()
             after = os.times()
             read_cells(summary, policy, group)
             _write(
@@ -241,5 +245,7 @@ def run(out: Path, policy, experiment, *, profile=False, limit=None, reuse=None)
         if yaml.safe_load(dest.read_text()) != result:
             raise ValueError(f"Refusing to replace different results in {dest}")
     else:
-        dest.write_text(yaml.safe_dump(result, allow_unicode=True, sort_keys=False))
+        tmp = dest.with_suffix(".tmp")
+        tmp.write_text(yaml.safe_dump(result, allow_unicode=True, sort_keys=False))
+        tmp.replace(dest)
     print(spec["scope"], policy, dest, result["scores"], flush=True)

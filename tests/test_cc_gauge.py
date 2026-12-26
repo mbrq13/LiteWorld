@@ -1,9 +1,11 @@
 """Validate the official Stress grid, checkpoints and frozen controller inputs."""
 
+import hashlib
 import json
 import os
 import subprocess
 import sys
+import tarfile
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -40,6 +42,23 @@ def test_documented_stress_grid():
     assert argv[6:13] == "flat slope_fd slope_bd stairs_fd stairs_bd wave obstacle".split()
     assert argv[13:25] == "--num-processes 1 --seeds 0 1 2 --search-seeds 0 1 2 3 4".split()
     assert argv[25:] == "--frictions 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0 --headless".split()
+
+
+def test_archives_preserve_native_profiles():
+    root = FIXTURES.parent
+    record = json.loads((root / "profile.json").read_text())
+    assert record["full_benchmark_score"] is None
+    for policy, data in record["policies"].items():
+        directory = root / "profiles" / policy
+        archive = directory / "logs.tar.gz"
+        assert hashlib.sha256(archive.read_bytes()).hexdigest() == data["log_archive_sha256"]
+        with tarfile.open(archive) as logs:
+            names = logs.getnames()
+            assert sum(name.endswith("/results.yaml") for name in names) == 26
+            (native,) = [n for n in names if n.endswith("/stress_benchmark_results.yaml")]
+            result = logs.extractfile(native).read()
+            assert result == (directory / "profile_only.yaml").read_bytes()
+            assert hashlib.sha256(result).hexdigest() == data["profile_only_yaml_sha256"]
 
 
 def test_no_partial_or_mixed_benchmark():
@@ -85,7 +104,7 @@ def test_resume_and_level_zero(tmp_path, monkeypatch):
             run=run, add_static_info=lambda *args: None, aggregate_results=aggregate_results
         )
 
-    monkeypatch.setattr(gauge, "_pipeline", pipeline)
+    monkeypatch.setattr(gauge, "pipeline_for", pipeline)
     gauge.run(tmp_path, "cts100", "test", limit=2)
     assert len(launched) == 2 and not received
     assert not (tmp_path / "stress_benchmark_results.yaml").exists()
