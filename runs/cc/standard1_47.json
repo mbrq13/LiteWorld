@@ -1,0 +1,23 @@
+{
+  "kind": "standard",
+  "seed": 47,
+  "bank": [
+    "noop",
+    "stop",
+    "accelerate",
+    "left",
+    "right",
+    "extend",
+    "crouch",
+    "hips_left",
+    "hips_right",
+    "catch",
+    "level",
+    "brace"
+  ],
+  "steps": 480,
+  "use_id": true,
+  "n": 1920,
+  "replay": "0ad235aca0e52524a36c060db1b6c38c22b287607d1acbe95a36b161e76c0655",
+  "learner": "70579b74fd6d402442405c0e270347ce5db18d0a6d9c8529265891749a02ecf2"
+}

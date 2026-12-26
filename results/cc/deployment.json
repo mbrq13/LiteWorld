@@ -1,0 +1,437 @@
+{
+  "bank": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "actions": [
+    "noop",
+    "stop",
+    "accelerate",
+    "left",
+    "right",
+    "extend",
+    "crouch",
+    "hips_left",
+    "hips_right",
+    "catch",
+    "level",
+    "brace"
+  ],
+  "kind": "gru",
+  "seeds": [
+    11,
+    29,
+    47
+  ],
+  "selector": "1edc9141b5cfebc36119f3985e624765b27e1d22a3c2708302a67b7a5637519b",
+  "calibration": {
+    "static_11": {
+      "margin": 0.4,
+      "risk_cap": 0.5,
+      "actions": 12,
+      "n": 576,
+      "min_selected": 16,
+      "se_penalty": 2.5,
+      "grid": [
+        {
+          "margin": 0.8,
+          "selected": 32,
+          "mean": 0.04783000102519929,
+          "se": 0.009495045097098826,
+          "adjusted": 0.024092388282452228
+        },
+        {
+          "margin": 0.4,
+          "selected": 53,
+          "mean": 0.06057115363940224,
+          "se": 0.011116848160405736,
+          "adjusted": 0.032779033238387906
+        },
+        {
+          "margin": 0.2,
+          "selected": 71,
+          "mean": 0.06193151783520433,
+          "se": 0.011887460218358013,
+          "adjusted": 0.03221286728930929
+        },
+        {
+          "margin": 0.1,
+          "selected": 101,
+          "mean": 0.05883481266582272,
+          "se": 0.012525615119711642,
+          "adjusted": 0.027520774866543612
+        },
+        {
+          "margin": 0.05,
+          "selected": 130,
+          "mean": 0.05131434355271034,
+          "se": 0.01339664789006681,
+          "adjusted": 0.017822723827543317
+        },
+        {
+          "margin": 0.02,
+          "selected": 165,
+          "mean": 0.05198166433509732,
+          "se": 0.01351532422064841,
+          "adjusted": 0.0181933537834763
+        },
+        {
+          "margin": 0.0,
+          "selected": 198,
+          "mean": 0.05081382490400196,
+          "se": 0.013766257224698437,
+          "adjusted": 0.016398181842255867
+        }
+      ]
+    },
+    "aggregate_11": {
+      "margin": 0.4,
+      "risk_cap": 0.5,
+      "actions": 12,
+      "n": 576,
+      "min_selected": 16,
+      "se_penalty": 2.5,
+      "grid": [
+        {
+          "margin": 0.8,
+          "selected": 13,
+          "mean": 0.015491265745721263,
+          "se": 0.006062733047507769,
+          "adjusted": 0.00033443312695183997
+        },
+        {
+          "margin": 0.4,
+          "selected": 35,
+          "mean": 0.030052905319014483,
+          "se": 0.008910161938409985,
+          "adjusted": 0.007777500472989519
+        },
+        {
+          "margin": 0.2,
+          "selected": 56,
+          "mean": 0.031410952777319416,
+          "se": 0.010931534059748666,
+          "adjusted": 0.0040821176279477525
+        },
+        {
+          "margin": 0.1,
+          "selected": 88,
+          "mean": 0.033038434606159024,
+          "se": 0.011498149282142356,
+          "adjusted": 0.0042930614008031345
+        },
+        {
+          "margin": 0.05,
+          "selected": 133,
+          "mean": 0.02978088249762112,
+          "se": 0.011918758621294262,
+          "adjusted": -1.6014055614535505e-05
+        },
+        {
+          "margin": 0.02,
+          "selected": 166,
+          "mean": 0.03229337671804135,
+          "se": 0.012159922623429681,
+          "adjusted": 0.001893570159467145
+        },
+        {
+          "margin": 0.0,
+          "selected": 191,
+          "mean": 0.03324971544524294,
+          "se": 0.012290078731676693,
+          "adjusted": 0.0025245186160512065
+        }
+      ]
+    },
+    "static_29": {
+      "margin": 0.4,
+      "risk_cap": 0.5,
+      "actions": 12,
+      "n": 576,
+      "min_selected": 16,
+      "se_penalty": 2.5,
+      "grid": [
+        {
+          "margin": 0.8,
+          "selected": 34,
+          "mean": 0.053746893322195434,
+          "se": 0.009932665133784876,
+          "adjusted": 0.028915230487733243
+        },
+        {
+          "margin": 0.4,
+          "selected": 55,
+          "mean": 0.07341990074515051,
+          "se": 0.011845935648175744,
+          "adjusted": 0.04380506162471115
+        },
+        {
+          "margin": 0.2,
+          "selected": 80,
+          "mean": 0.07102249857556141,
+          "se": 0.012750564677072055,
+          "adjusted": 0.03914608688288127
+        },
+        {
+          "margin": 0.1,
+          "selected": 118,
+          "mean": 0.06959510077974657,
+          "se": 0.013008669994409958,
+          "adjusted": 0.03707342579372167
+        },
+        {
+          "margin": 0.05,
+          "selected": 173,
+          "mean": 0.06390690301275787,
+          "se": 0.013609414846550283,
+          "adjusted": 0.029883365896382158
+        },
+        {
+          "margin": 0.02,
+          "selected": 224,
+          "mean": 0.06219658348185039,
+          "se": 0.013625426018789142,
+          "adjusted": 0.02813301843487754
+        },
+        {
+          "margin": 0.0,
+          "selected": 274,
+          "mean": 0.06247795490035177,
+          "se": 0.01375547202428614,
+          "adjusted": 0.028089274839636413
+        }
+      ]
+    },
+    "aggregate_29": {
+      "margin": 0.4,
+      "risk_cap": 0.5,
+      "actions": 12,
+      "n": 576,
+      "min_selected": 16,
+      "se_penalty": 2.5,
+      "grid": [
+        {
+          "margin": 0.8,
+          "selected": 18,
+          "mean": 0.02528173734219681,
+          "se": 0.006973048275862138,
+          "adjusted": 0.007849116652541469
+        },
+        {
+          "margin": 0.4,
+          "selected": 39,
+          "mean": 0.03283001506212038,
+          "se": 0.008278793098610807,
+          "adjusted": 0.012133032315593366
+        },
+        {
+          "margin": 0.2,
+          "selected": 72,
+          "mean": 0.03689596306289583,
+          "se": 0.010274736965227361,
+          "adjusted": 0.011209120649827427
+        },
+        {
+          "margin": 0.1,
+          "selected": 143,
+          "mean": 0.03199594156184042,
+          "se": 0.010486152472634692,
+          "adjusted": 0.00578056038025369
+        },
+        {
+          "margin": 0.05,
+          "selected": 221,
+          "mean": 0.02686028128312622,
+          "se": 0.011091767823675507,
+          "adjusted": -0.0008691382760625463
+        },
+        {
+          "margin": 0.02,
+          "selected": 290,
+          "mean": 0.022835547643699064,
+          "se": 0.011253404278173907,
+          "adjusted": -0.005297963051735705
+        },
+        {
+          "margin": 0.0,
+          "selected": 331,
+          "mean": 0.01577397843841734,
+          "se": 0.011966834212825643,
+          "adjusted": -0.014143107093646766
+        }
+      ]
+    },
+    "static_47": {
+      "margin": 0.2,
+      "risk_cap": 0.5,
+      "actions": 12,
+      "n": 576,
+      "min_selected": 16,
+      "se_penalty": 2.5,
+      "grid": [
+        {
+          "margin": 0.8,
+          "selected": 29,
+          "mean": 0.044351954503045826,
+          "se": 0.009204210363732977,
+          "adjusted": 0.021341428593713383
+        },
+        {
+          "margin": 0.4,
+          "selected": 54,
+          "mean": 0.06291869725140754,
+          "se": 0.010799999927989681,
+          "adjusted": 0.03591869743143334
+        },
+        {
+          "margin": 0.2,
+          "selected": 84,
+          "mean": 0.06745253036069178,
+          "se": 0.012528617836950223,
+          "adjusted": 0.03613098576831622
+        },
+        {
+          "margin": 0.1,
+          "selected": 121,
+          "mean": 0.061724860786546695,
+          "se": 0.012978940301869106,
+          "adjusted": 0.029277510031873934
+        },
+        {
+          "margin": 0.05,
+          "selected": 178,
+          "mean": 0.05696620350512169,
+          "se": 0.013470279983525431,
+          "adjusted": 0.023290503546308107
+        },
+        {
+          "margin": 0.02,
+          "selected": 252,
+          "mean": 0.05645833508250701,
+          "se": 0.013608706765789855,
+          "adjusted": 0.02243656816803237
+        },
+        {
+          "margin": 0.0,
+          "selected": 307,
+          "mean": 0.05637011146275969,
+          "se": 0.013726293662662736,
+          "adjusted": 0.02205437730610285
+        }
+      ]
+    },
+    "aggregate_47": {
+      "margin": 0.4,
+      "risk_cap": 0.5,
+      "actions": 12,
+      "n": 576,
+      "min_selected": 16,
+      "se_penalty": 2.5,
+      "grid": [
+        {
+          "margin": 0.8,
+          "selected": 16,
+          "mean": 0.020295525006570364,
+          "se": 0.006070423725424492,
+          "adjusted": 0.005119465693009133
+        },
+        {
+          "margin": 0.4,
+          "selected": 38,
+          "mean": 0.03850464420415802,
+          "se": 0.008831484004233663,
+          "adjusted": 0.016425934193573865
+        },
+        {
+          "margin": 0.2,
+          "selected": 60,
+          "mean": 0.03726257954307448,
+          "se": 0.009805153935115524,
+          "adjusted": 0.012749694705285669
+        },
+        {
+          "margin": 0.1,
+          "selected": 110,
+          "mean": 0.02462264996049719,
+          "se": 0.011246954989303183,
+          "adjusted": -0.003494737512760769
+        },
+        {
+          "margin": 0.05,
+          "selected": 192,
+          "mean": 0.02483969509911505,
+          "se": 0.011567399965235063,
+          "adjusted": -0.0040788048139726064
+        },
+        {
+          "margin": 0.02,
+          "selected": 236,
+          "mean": 0.01831567355989646,
+          "se": 0.012127106424468993,
+          "adjusted": -0.012002092501276023
+        },
+        {
+          "margin": 0.0,
+          "selected": 279,
+          "mean": 0.016798791134165516,
+          "se": 0.012133161299947645,
+          "adjusted": -0.013534112115703597
+        }
+      ]
+    }
+  },
+  "weights": {
+    "aggregate_11.pt": "04e51ead6cd54dac4d0421af065acfee4f0f0090d55f2564dda2987aeefe8708",
+    "aggregate_29.pt": "76cbbfb2b83aef81fb3496ebe38aeb89344970c5555df911dcfb14fc358ab703",
+    "aggregate_47.pt": "13cbccf94a03d067b3ddc867e122b17eb7c514b480472a3a1a5d6c0ad156432b",
+    "aggregate_risk_11.pt": "d5cabe4972bd50e00f1bc95a23b293bd180683818be93eb998f21764faec4ffe",
+    "aggregate_risk_29.pt": "f2c342e391958946d4e0155cceabdcb1537fea3539f0dbd3de16aea083ec8683",
+    "aggregate_risk_47.pt": "d89e325e164e562364f4ec5e33a6c41cb4a618bfe573710d94501d96bb5adc60",
+    "direct0_11.pt": "3a5390d1882757b2f5a392058b766bbbd46d5af8e04773630d9e0c44179d78a7",
+    "direct0_29.pt": "1ae7abfe99682adc556206ae994d570ce256dafc1f5e8aa35a13a457b0c9f8e4",
+    "direct0_47.pt": "e3a7214193439575234e080d35c4e8360823211ce112d7b94a912665de9c6623",
+    "direct1_11.pt": "e2409b7e949079d3ed2e0780afc1a790ef0c2b86f8892081292f28920095ea2f",
+    "direct1_29.pt": "68edfb84386e847e349790ff348c2385f8e5ada6d802c6c868ab72f6ea61eb7c",
+    "direct1_47.pt": "c02634c49c43a05fc19f70b8b2cba0d2617c8cca5ab48e5cb43907680421f7b0",
+    "pilot_direct_11.pt": "197e454ca8eb62e7cffe7f914d4b3b5294d7874ed7e65b73c99eb2788521faa9",
+    "pilot_direct_29.pt": "43b557179360b12167ab6910b1e49128ae7e141b8282b4cc8d1e5207bdfbfae3",
+    "pilot_direct_47.pt": "fbd2a4ee910119489e8578eda912bbac3eb5e003d6a0f500ada3d4c772768ec1",
+    "pilot_gru_11.pt": "b60b82df95f2e792c76d2016b047f3ac763de77365029cfa46330f1c05cd2c98",
+    "pilot_gru_29.pt": "4e0ee5db1801a3bda80a9aed7828e4076bec3c174d297c054b1c6748daffc7c8",
+    "pilot_gru_47.pt": "4249c30c28cec1bb6636fb11c02df3dda9dc9f4db7c1aeb8855f72c74097075a",
+    "pilot_quantile_11.pt": "c311e54d9e48524dcf42cebbfeab1f555d856010846ddacfe2236227b9cac322",
+    "pilot_quantile_29.pt": "fd2ba4791b58abc39be1340207420e1022aca7700f7d3619a0545ef95d90935d",
+    "pilot_quantile_47.pt": "dcfcea512044206bce63b3965dc5d61c333b4724d5cfc21070fc0e74acd5af77",
+    "pilot_rank_11.pt": "b1a353afcbfda0d5d4f00d957c8146a1a04cd66db5a5afcc803c5ede3cc22982",
+    "pilot_rank_29.pt": "d2093a237f7a1a610e08aec98d8ab3061c5af331af594f7263faa1971dad8a4f",
+    "pilot_rank_47.pt": "3b23be17147ed685b33cfeac4e5e587fabeb13312413040fe81ada92017a795e",
+    "source0_11.pt": "fc585d08c6244e4afc6880c8c6210ae32edd04a7d0b1757c3a76010f6ef26fe9",
+    "source0_29.pt": "e1255676d4120ba026d659b995a69429060609b5023a13fce16c5b82a709e149",
+    "source0_47.pt": "900f70cb7117582d08be6abbde2139b1a95ffab6bc12ef9b9d9a7451e1274db1",
+    "source1_11.pt": "f550d3e686382b5209621fffa390a3ca4166df56aa0b251911ad0d7a69015d18",
+    "source1_29.pt": "6f46d5fae43742adad78f0eebba1a3f0e7205feeaf5689684432a36383f5cedd",
+    "source1_47.pt": "3ea5198667dc479b72c8db8ca3a8f66f5abdd1ed00e954cc60c68c86950d1329",
+    "standard0_11.pt": "ed1e0a0bea30d04e3729b83c2b39135b9e3cebaa3c4658dc5a94d71260c15b52",
+    "standard0_29.pt": "6e4cecc28eb112345d1adb68e1f2ee9dbd17d7247a0e80851e94ee6edeea7801",
+    "standard0_47.pt": "774ff475889b6cc6bcda7119aadc425b168c8d8b1b43e16fbcd7b7e2a7cf1b45",
+    "standard1_11.pt": "e5c4b68d8d31017eeea78a1e6ec751cf46b16ae45e6fcae7725b376867a8d06e",
+    "standard1_29.pt": "2f73c1ce533c6917c2134b5824ef9dd8003f9efa1a57539147e0e248bba89b61",
+    "standard1_47.pt": "5fd28f53510c8c4e8dea09632e0b71baf39a91a43aa0aadc93d403d18ff0ab0a",
+    "static_11.pt": "c37f3b4891bb1b34e9d3c8f10529aae18c5a1335e2c7d72c6e062db24e29dfd0",
+    "static_29.pt": "cef47f32f57252a81ca7e4ebfe3e0f972df4bdd7e82a4d510a2dded19ac8ced7",
+    "static_47.pt": "8c3e04eae8fe704337a5252dc0a297a06f5009e0dbd9729ab10753255b508ec6",
+    "static_risk_11.pt": "e512f4b5c7f5bce08847307f7a9d6f4c1b4932ed8abfb162cd196a5ad1938336",
+    "static_risk_29.pt": "7fa0347bcb166b8ab897adf9eb088b8f40cb90ccb9167cc4d5048de54abc2ca9",
+    "static_risk_47.pt": "b0cac7937eeea7679ceff12c495599d4da72adb35eb7bb631d47185429c84b69"
+  }
+}

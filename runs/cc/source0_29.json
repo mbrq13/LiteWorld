@@ -1,0 +1,23 @@
+{
+  "kind": "gru",
+  "seed": 29,
+  "bank": [
+    "noop",
+    "stop",
+    "accelerate",
+    "left",
+    "right",
+    "extend",
+    "crouch",
+    "hips_left",
+    "hips_right",
+    "catch",
+    "level",
+    "brace"
+  ],
+  "steps": 480,
+  "use_id": null,
+  "n": 960,
+  "replay": "02a6adc2fa572f57e39f4e45d3c3f3842ef2e9e3c94a546ee883b8bd91c6a036",
+  "learner": "70579b74fd6d402442405c0e270347ce5db18d0a6d9c8529265891749a02ecf2"
+}

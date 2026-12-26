@@ -1,0 +1,23 @@
+{
+  "kind": "risk",
+  "seed": 29,
+  "bank": [
+    "noop",
+    "stop",
+    "accelerate",
+    "left",
+    "right",
+    "extend",
+    "crouch",
+    "hips_left",
+    "hips_right",
+    "catch",
+    "level",
+    "brace"
+  ],
+  "steps": 480,
+  "use_id": null,
+  "n": 1920,
+  "replay": "fa311995bb6b1f1ed9e256002e1273b7a88d6cd8106940248286ba4236633d7e",
+  "learner": "70579b74fd6d402442405c0e270347ce5db18d0a6d9c8529265891749a02ecf2"
+}

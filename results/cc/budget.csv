@@ -1,0 +1,7 @@
+arm,seed,rows,nominal_physics_budget,changed_rollins,failed_probes,updates_per_refit
+static,11,1920,23376000,0,15,480
+aggregate,11,1920,23376000,779,21,480
+static,29,1920,23376000,0,15,480
+aggregate,29,1920,23376000,870,24,480
+static,47,1920,23376000,0,15,480
+aggregate,47,1920,23376000,847,18,480

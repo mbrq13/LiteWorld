@@ -1,0 +1,74 @@
+deployment 5bab7097729a5af7de50c4dac7dc87ffe794c9e34d7351573158501571bfc310 selector 1edc9141b5cfebc36119f3985e624765b27e1d22a3c2708302a67b7a5637519b
+42 fits 50.74 s 17280 updates {'event': 'frozen', 'utc': '2026-12-26T16:40:55Z', 'kind': 'gru', 'margins': {'static_11': 0.4, 'aggregate_11': 0.4, 'static_29': 0.4, 'aggregate_29': 0.4, 'static_47': 0.2, 'aggregate_47': 0.4}}
+train1 120 shards 960 rows 0 early 12336000 steps 1562.11 s payload b8416236d6ef8002550c16fa558c73a764621596e19e665f2e4b80bcba73bdf0
+selection 48 shards 384 rows 0 early 4934400 steps 593.74 s payload 2f927621fe698f96d7a8920b2523f83a6922febb701379f73931e282b513b328
+pilot_direct_11 960 240 1 90c21468c25dcef8bba6e3b222d090cd7c60de0a740ba59654a9c9db5061bec1 max norm error 1.12e-07
+pilot_direct_29 960 240 1 90c21468c25dcef8bba6e3b222d090cd7c60de0a740ba59654a9c9db5061bec1 max norm error 1.12e-07
+pilot_direct_47 960 240 1 90c21468c25dcef8bba6e3b222d090cd7c60de0a740ba59654a9c9db5061bec1 max norm error 1.12e-07
+direct utilities [1.0106152948663172, 0.9871586914732857, 0.9901774260250678] mean 0.9959838041215568 seed disagreements 334
+pilot_quantile_11 960 240 1 90c21468c25dcef8bba6e3b222d090cd7c60de0a740ba59654a9c9db5061bec1 max norm error 1.12e-07
+pilot_quantile_29 960 240 1 90c21468c25dcef8bba6e3b222d090cd7c60de0a740ba59654a9c9db5061bec1 max norm error 1.12e-07
+pilot_quantile_47 960 240 1 90c21468c25dcef8bba6e3b222d090cd7c60de0a740ba59654a9c9db5061bec1 max norm error 1.12e-07
+quantile utilities [1.0024145515612084, 1.015832385652777, 1.0061634841074223] mean 1.008136807107136 seed disagreements 124
+pilot_rank_11 960 240 1 90c21468c25dcef8bba6e3b222d090cd7c60de0a740ba59654a9c9db5061bec1 max norm error 1.12e-07
+pilot_rank_29 960 240 1 90c21468c25dcef8bba6e3b222d090cd7c60de0a740ba59654a9c9db5061bec1 max norm error 1.12e-07
+pilot_rank_47 960 240 1 90c21468c25dcef8bba6e3b222d090cd7c60de0a740ba59654a9c9db5061bec1 max norm error 1.12e-07
+rank utilities [1.0186382459422216, 0.9838957578770519, 0.991917316114075] mean 0.9981504399777829 seed disagreements 337
+pilot_gru_11 960 240 1 90c21468c25dcef8bba6e3b222d090cd7c60de0a740ba59654a9c9db5061bec1 max norm error 1.12e-07
+pilot_gru_29 960 240 1 90c21468c25dcef8bba6e3b222d090cd7c60de0a740ba59654a9c9db5061bec1 max norm error 1.12e-07
+pilot_gru_47 960 240 1 90c21468c25dcef8bba6e3b222d090cd7c60de0a740ba59654a9c9db5061bec1 max norm error 1.12e-07
+gru utilities [1.0119231502818038, 1.0185889762643405, 1.0110444073670861] mean 1.0138521779710767 seed disagreements 294
+rollin 60 shards 960 rows 0 early 816000 steps 87.64 s payload c3a4ba4e2b99854b8a817ad723592fa7918030fd66ae3c93cc00a3a9d3b6311d
+roll-in seed disagreements 746
+train2 342 shards 2736 rows 59 early 29138400 steps 3075.04 s payload a7511718ecf536e5165497a2c982830c9b6ffd74c23f8c24b25dd3b7362b58bf
+margin 72 shards 576 rows 7 early 6768000 steps 766.37 s payload eeb069f523d5e575d69c31b17f8387add28b9a53262bbd2e89d8167e83998479
+static_11 1920 480 1 0ad235aca0e52524a36c060db1b6c38c22b287607d1acbe95a36b161e76c0655 max norm error 0.000204
+static_risk_11 1920 480 1 0ad235aca0e52524a36c060db1b6c38c22b287607d1acbe95a36b161e76c0655 max norm error 0.000204
+static_11 raw / feasible / selected 389 198 53 margin 0.4 best grid {'margin': 0.4, 'selected': 53, 'mean': 0.06057115363940224, 'se': 0.011116848160405736, 'adjusted': 0.032779033238387906} active switches 0
+static_11 {'rows': 1920, 'nominal_physics_budget': 23376000, 'changed_rollins': 0, 'failed_probes': 15, 'updates_per_refit': 480} raw refit vs winning pilot 661
+aggregate_11 1920 480 1 103985a83556456d9ed1694317a71e39b3cec19b08bce7dcf397c109525097b8 max norm error 0.00111
+aggregate_risk_11 1920 480 1 103985a83556456d9ed1694317a71e39b3cec19b08bce7dcf397c109525097b8 max norm error 0.00111
+aggregate_11 raw / feasible / selected 435 191 35 margin 0.4 best grid {'margin': 0.4, 'selected': 35, 'mean': 0.030052905319014483, 'se': 0.008910161938409985, 'adjusted': 0.007777500472989519} active switches 6
+aggregate_11 {'rows': 1920, 'nominal_physics_budget': 23376000, 'changed_rollins': 779, 'failed_probes': 21, 'updates_per_refit': 480} raw refit vs winning pilot 698
+standard0_11 1920 480 0 0ad235aca0e52524a36c060db1b6c38c22b287607d1acbe95a36b161e76c0655 max norm error 0.000204
+standard1_11 1920 480 1 0ad235aca0e52524a36c060db1b6c38c22b287607d1acbe95a36b161e76c0655 max norm error 0.000204
+direct0_11 1920 480 0 0ad235aca0e52524a36c060db1b6c38c22b287607d1acbe95a36b161e76c0655 max norm error 0.000204
+direct1_11 1920 480 1 0ad235aca0e52524a36c060db1b6c38c22b287607d1acbe95a36b161e76c0655 max norm error 0.000204
+source0_11 960 480 0 02a6adc2fa572f57e39f4e45d3c3f3842ef2e9e3c94a546ee883b8bd91c6a036 max norm error 1.05e-07
+source1_11 960 480 0 6fea0057b0cc968606694a96ffcd555cdc1fa98e3e90bd6d26f726a8c876405c max norm error 0.000473
+11 raw margin arm disagreements 363
+11 -conservative margin arm disagreements 53
+static_29 1920 480 1 0ad235aca0e52524a36c060db1b6c38c22b287607d1acbe95a36b161e76c0655 max norm error 0.000204
+static_risk_29 1920 480 1 0ad235aca0e52524a36c060db1b6c38c22b287607d1acbe95a36b161e76c0655 max norm error 0.000204
+static_29 raw / feasible / selected 501 274 55 margin 0.4 best grid {'margin': 0.4, 'selected': 55, 'mean': 0.07341990074515051, 'se': 0.011845935648175744, 'adjusted': 0.04380506162471115} active switches 2
+static_29 {'rows': 1920, 'nominal_physics_budget': 23376000, 'changed_rollins': 0, 'failed_probes': 15, 'updates_per_refit': 480} raw refit vs winning pilot 687
+aggregate_29 1920 480 1 fa311995bb6b1f1ed9e256002e1273b7a88d6cd8106940248286ba4236633d7e max norm error 0.00209
+aggregate_risk_29 1920 480 1 fa311995bb6b1f1ed9e256002e1273b7a88d6cd8106940248286ba4236633d7e max norm error 0.00209
+aggregate_29 raw / feasible / selected 499 331 39 margin 0.4 best grid {'margin': 0.4, 'selected': 39, 'mean': 0.03283001506212038, 'se': 0.008278793098610807, 'adjusted': 0.012133032315593366} active switches 7
+aggregate_29 {'rows': 1920, 'nominal_physics_budget': 23376000, 'changed_rollins': 870, 'failed_probes': 24, 'updates_per_refit': 480} raw refit vs winning pilot 702
+standard0_29 1920 480 0 0ad235aca0e52524a36c060db1b6c38c22b287607d1acbe95a36b161e76c0655 max norm error 0.000204
+standard1_29 1920 480 1 0ad235aca0e52524a36c060db1b6c38c22b287607d1acbe95a36b161e76c0655 max norm error 0.000204
+direct0_29 1920 480 0 0ad235aca0e52524a36c060db1b6c38c22b287607d1acbe95a36b161e76c0655 max norm error 0.000204
+direct1_29 1920 480 1 0ad235aca0e52524a36c060db1b6c38c22b287607d1acbe95a36b161e76c0655 max norm error 0.000204
+source0_29 960 480 0 02a6adc2fa572f57e39f4e45d3c3f3842ef2e9e3c94a546ee883b8bd91c6a036 max norm error 1.05e-07
+source1_29 960 480 0 6fea0057b0cc968606694a96ffcd555cdc1fa98e3e90bd6d26f726a8c876405c max norm error 0.000473
+29 raw margin arm disagreements 427
+29 -conservative margin arm disagreements 59
+static_47 1920 480 1 0ad235aca0e52524a36c060db1b6c38c22b287607d1acbe95a36b161e76c0655 max norm error 0.000204
+static_risk_47 1920 480 1 0ad235aca0e52524a36c060db1b6c38c22b287607d1acbe95a36b161e76c0655 max norm error 0.000204
+static_47 raw / feasible / selected 505 307 84 margin 0.2 best grid {'margin': 0.2, 'selected': 84, 'mean': 0.06745253036069178, 'se': 0.012528617836950223, 'adjusted': 0.03613098576831622} active switches 6
+static_47 {'rows': 1920, 'nominal_physics_budget': 23376000, 'changed_rollins': 0, 'failed_probes': 15, 'updates_per_refit': 480} raw refit vs winning pilot 686
+aggregate_47 1920 480 1 9eb3c20810b170ba29db9764e4370c2834dcda6b4cd97f4178e285b26af3c0ae max norm error 0.000778
+aggregate_risk_47 1920 480 1 9eb3c20810b170ba29db9764e4370c2834dcda6b4cd97f4178e285b26af3c0ae max norm error 0.000778
+aggregate_47 raw / feasible / selected 495 279 38 margin 0.4 best grid {'margin': 0.4, 'selected': 38, 'mean': 0.03850464420415802, 'se': 0.008831484004233663, 'adjusted': 0.016425934193573865} active switches 6
+aggregate_47 {'rows': 1920, 'nominal_physics_budget': 23376000, 'changed_rollins': 847, 'failed_probes': 18, 'updates_per_refit': 480} raw refit vs winning pilot 722
+standard0_47 1920 480 0 0ad235aca0e52524a36c060db1b6c38c22b287607d1acbe95a36b161e76c0655 max norm error 0.000204
+standard1_47 1920 480 1 0ad235aca0e52524a36c060db1b6c38c22b287607d1acbe95a36b161e76c0655 max norm error 0.000204
+direct0_47 1920 480 0 0ad235aca0e52524a36c060db1b6c38c22b287607d1acbe95a36b161e76c0655 max norm error 0.000204
+direct1_47 1920 480 1 0ad235aca0e52524a36c060db1b6c38c22b287607d1acbe95a36b161e76c0655 max norm error 0.000204
+source0_47 960 480 0 02a6adc2fa572f57e39f4e45d3c3f3842ef2e9e3c94a546ee883b8bd91c6a036 max norm error 1.05e-07
+source1_47 960 480 0 6fea0057b0cc968606694a96ffcd555cdc1fa98e3e90bd6d26f726a8c876405c max norm error 0.000473
+47 raw margin arm disagreements 433
+47 -conservative margin arm disagreements 76
+matched selector decisions 19008
+PASS
