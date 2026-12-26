@@ -11,3 +11,7 @@
 {"event": "physical_trace", "utc": "2026-12-26T14:42:26Z", "rows": 112, "steps": 207200, "split": "preflight and calibration"}
 {"event":"worker_done","run":"run_0fab708448ce","dispatch":"ctx_81298fe29761","commit":"d05144c","evidence":"25 synthetic/bank checks, blinded audit of 106c239","disposition":"docs/cc/RESPONSE.md"}
 {"event":"worker_done","run":"run_0fab708448ce","dispatch":"ctx_eb017ddfeb52","commit":"7deb59c","evidence":"42 synthetic tests; 1.20 s gate median"}
+{"event": "validation", "utc": "2026-12-26T14:58:10Z", "seconds": 1216.3249405979877, "executed_steps": 7977600, "steps_per_sec": 6558.773674473808, "total_steps": 7977600, "rows": 576, "manifest": "a7509e4b3106b5a7127adc8d9ed5833a857655590c24fa86b9da45369fa349fd"}
+{"event": "discrimination", "utc": "2026-12-26T14:58:10Z", "passed": true, "early": 0.0}
+{"event": "oracle_gate", "utc": "2026-12-26T14:58:14Z", "passed": true, "bank": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]}
+{"event":"pi_authorization","scope":"FITS.md","basis":"authority.json","accepted":["command","joint","feedback"],"discarded":["switch"],"held_out_open":false}
