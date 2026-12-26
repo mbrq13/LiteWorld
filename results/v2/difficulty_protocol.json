@@ -1,0 +1,43 @@
+{
+  "methods": [
+    "B0",
+    "Depth"
+  ],
+  "cases": [
+    "id",
+    "barrier",
+    "ramp",
+    "rough",
+    "support",
+    "mixed"
+  ],
+  "seeds": [
+    510000,
+    510001,
+    510002,
+    510003,
+    510004,
+    510005
+  ],
+  "weight": 1.0,
+  "tail": 0.25,
+  "cfg": {
+    "hours": 12,
+    "workers": 3,
+    "resolutions": [
+      64,
+      80,
+      96
+    ],
+    "pilot_steps": 5000,
+    "train_steps": 100000,
+    "val_steps": 5000,
+    "test_steps": 5000,
+    "horizon": 8,
+    "episodes": 20,
+    "seed": 413,
+    "candidates": 48,
+    "iterations": 2
+  },
+  "resolution": 80
+}

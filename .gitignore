@@ -15,3 +15,6 @@ runs/*/*
 *.last.pt
 *.tmp
 *.pyc
+!runs/v2/
+!runs/v2/*.pt
+runs/v2/*.last.pt

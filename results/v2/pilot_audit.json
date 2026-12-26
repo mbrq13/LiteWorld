@@ -1,0 +1,67 @@
+{
+  "splits": {
+    "train": {
+      "steps": 5005,
+      "episodes": 97,
+      "kinds": {
+        "barrier": 34,
+        "ramp": 11,
+        "support": 20,
+        "mixed": 21,
+        "rough": 11
+      },
+      "unstable_fall_collision": [
+        44,
+        26,
+        28
+      ]
+    },
+    "val": {
+      "steps": 1524,
+      "episodes": 29,
+      "kinds": {
+        "ramp": 5,
+        "barrier": 6,
+        "support": 8,
+        "rough": 4,
+        "mixed": 6
+      },
+      "unstable_fall_collision": [
+        15,
+        8,
+        5
+      ]
+    }
+  },
+  "bytes": 22276806,
+  "wall_s": 23.76847545799683,
+  "cpu_s": 70.167632,
+  "peak_worker_mib": 440.98828125,
+  "progress": [
+    [
+      "train",
+      4297,
+      14.770189325005049
+    ],
+    [
+      "train",
+      4945,
+      16.93819606199395
+    ],
+    [
+      "train",
+      5005,
+      17.492301807011245
+    ],
+    [
+      "val",
+      1284,
+      21.770252179994714
+    ],
+    [
+      "val",
+      1524,
+      22.968028820992913
+    ]
+  ]
+}

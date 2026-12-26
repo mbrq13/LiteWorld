@@ -1,0 +1,48 @@
+{
+  "methods": [
+    "V2-V",
+    "V2-R",
+    "RiskOnly",
+    "Depth"
+  ],
+  "cases": [
+    "barrier",
+    "ramp",
+    "traction",
+    "mixed"
+  ],
+  "seeds": [
+    520000,
+    520001,
+    520002,
+    520003,
+    520004,
+    520005
+  ],
+  "weight": 1.0,
+  "tail": 0.25,
+  "cfg": {
+    "hours": 12,
+    "workers": 3,
+    "resolutions": [
+      64,
+      80,
+      96
+    ],
+    "pilot_steps": 5000,
+    "train_steps": 100000,
+    "val_steps": 5000,
+    "test_steps": 5000,
+    "horizon": 8,
+    "episodes": 20,
+    "seed": 413,
+    "candidates": 48,
+    "iterations": 2
+  },
+  "resolution": 80,
+  "hashes": {
+    "V.pt": "bb5cef320353c4cf195b1c84cb1b35878ab1cd72cf1380f59c0b667af69f4125",
+    "P.pt": "f615dac265900137740c03d36a46aebed3056e813784303938dc4abc29686586",
+    "calibration.json": "05198726ec3aee58dfccb68efefe16003becd0f4af59e97c4877635435b68624"
+  }
+}

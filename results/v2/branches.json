@@ -1,0 +1,8 @@
+{
+  "branch_points": 30,
+  "different_outcomes": 23,
+  "any_straight_hits": 25,
+  "selected_hits": 10,
+  "selected_safe_given_choice": 18,
+  "median_predicted_range": 0.20347660779953003
+}

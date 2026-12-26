@@ -1,0 +1,49 @@
+{
+  "candidates": [
+    {
+      "weight": 1.0,
+      "tail": 0.25,
+      "utility": 0.07911230032325728,
+      "success": 0.3333333333333333,
+      "fall": 0.5,
+      "collision": 0.041666666666666664,
+      "effective_m": 2.0041490456666584
+    },
+    {
+      "weight": 1.0,
+      "tail": 0.0,
+      "utility": 0.25106261625456305,
+      "success": 0.5,
+      "fall": 0.5,
+      "collision": 0.041666666666666664,
+      "effective_m": 2.05
+    },
+    {
+      "weight": 0.45,
+      "tail": 0.25,
+      "utility": 0.456958672019551,
+      "success": 0.625,
+      "fall": 0.375,
+      "collision": 0.041666666666666664,
+      "effective_m": 2.5625
+    },
+    {
+      "weight": 2.0,
+      "tail": 0.25,
+      "utility": 0.11211159756058516,
+      "success": 0.3333333333333333,
+      "fall": 0.4583333333333333,
+      "collision": 0.0,
+      "effective_m": 2.0890099835866187
+    }
+  ],
+  "selected": {
+    "weight": 0.45,
+    "tail": 0.25,
+    "utility": 0.456958672019551,
+    "success": 0.625,
+    "fall": 0.375,
+    "collision": 0.041666666666666664,
+    "effective_m": 2.5625
+  }
+}

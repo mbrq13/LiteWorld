@@ -1,0 +1,37 @@
+{
+  "splits": {
+    "train": {
+      "steps": 25051,
+      "episodes": 496,
+      "kinds": {
+        "barrier": 143,
+        "ramp": 73,
+        "support": 112,
+        "mixed": 97,
+        "rough": 71
+      },
+      "unstable_fall_collision": [
+        231,
+        150,
+        105
+      ]
+    },
+    "val": {
+      "steps": 1524,
+      "episodes": 29,
+      "kinds": {
+        "ramp": 5,
+        "barrier": 6,
+        "support": 8,
+        "rough": 4,
+        "mixed": 6
+      },
+      "unstable_fall_collision": [
+        15,
+        8,
+        5
+      ]
+    }
+  },
+  "bytes": 90869735
+}

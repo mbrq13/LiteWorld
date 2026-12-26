@@ -1,0 +1,14 @@
+{'train': {'episodes': 250, 'steps': 25000, 'falls': 0, 'switches': 250, 'pushes': 250}, 'val': {'episodes': 30, 'steps': 3000, 'falls': 0, 'switches': 30, 'pushes': 30}, 'test': {'episodes': 30, 'steps': 3000, 'falls': 0, 'switches': 30, 'pushes': 30}}
+B0 slip 6 [31, 35, 53, 46, 25, 48] height 6 before push 3
+B0 load 5 [57, 72, 42, 25, 41] height 5 before push 1
+B0 shift 2 [33, 44] height 2 before push 1
+B3 slip 11 [33, 78, 44, 28, 68, 42, 25, 45, 77, 71, 34] height 11 before push 4
+B3 load 9 [42, 67, 32, 30, 27, 33, 25, 64, 32] height 9 before push 6
+B3 shift 3 [32, 41, 62] height 3 before push 1
+B4 slip 10 [27, 65, 65, 26, 39, 25, 65, 51, 34, 42] height 10 before push 4
+B4 load 9 [67, 30, 44, 35, 27, 31, 64, 64, 27] height 9 before push 5
+B4 shift 3 [33, 56, 42] height 3 before push 1
+2.5.1+cu121 NVIDIA GeForce GTX 1650 tensor(32., device='cuda:0') 3.3.7
+mj_multiRay(m: mujoco._structs.MjModel, d: mujoco._structs.MjData, pnt: typing.Annotated[numpy.typing.NDArray[numpy.float64], "[3, 1]"], vec: typing.Annotated[numpy.typing.NDArray[numpy.float64], "[m, 1]"], geomgroup: typing.Annotated[numpy.typing.NDArray[numpy.uint8], "[6, 1]"] | None, flg_static: typing.SupportsInt, bodyexclude: typing.SupportsInt, geomid: typing.Annotated[numpy.typing.NDArray[numpy.int32], "[m, 1]", "flags.writeable"], dist: typing.Annotated[numpy.typing.NDArray[numpy.float64], "[m, 1]", "flags.writeable"], nray: typing.SupportsInt, cutoff: typing.SupportsFloat) -> None
+
+Intersect multiple rays emanating from a single point. Similar semantics to mj_ray, but vec is an array of (nray x 3) directions.

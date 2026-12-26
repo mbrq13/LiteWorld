@@ -1,48 +1,51 @@
-# LiteWorld
+# LiteWorld V2
 
-**Context-Adaptive World Models for Data-Efficient Quadruped Locomotion under Dynamics Shifts**
+**Perceptive and Risk-Aware World Models for Quadruped Locomotion**
 
-LiteWorld tests whether one second of recent interaction helps a predictive controller track velocity commands on a simulated Unitree Go2. A frozen gait policy handles the joints. Small PyTorch models predict the response of the whole closed loop to a proposed velocity command. Every 100 ms, a sampling-based planner chooses a correction using only the observed past.
+Can a robot anticipate an obstacle before contact and distinguish it from an invisible loss of traction? LiteWorld studies those questions on a simulated Unitree Go2. The gait policy stays frozen. A recurrent world model forecasts how the body and local depth view will change under candidate velocity commands. A sampling-based controller replans every 100 ms.
 
-[Technical report](docs/REPORT.md) · [Methods and references](docs/RESEARCH.md) · [Protocol](docs/PROTOCOL.md) · [Experiment log](docs/STATUS.md) · [Paired rollout video](results/liteworld.mp4)
+[Technical report](docs/v2/REPORT.md) · [Experimental protocol](docs/v2/PROTOCOL.md) · [Research notes](docs/v2/RESEARCH.md) · [Video comparison](results/v2/comparison.mp4) · [Original V1 results](README_V1.md)
 
-## Findings
+## Results
 
-**History improved tracking under in-range shifts. Evidence for generalization to larger shifts was inconclusive.** In 30 paired ID trials the tracking score fell from 0.1666 to 0.1568 (5.9%) with B3. The paired 95% bootstrap interval for B3 minus B2 was [−0.0160, −0.0038]. Both completed every ID trial and covered similar distances.
+**Vision helped anticipate collisions. The learned risk penalty did not reduce falls.** At 0.8 s, the visual model reduced forward-speed RMSE by 28% and raised average precision for first barrier contact from 0.143 to 0.781 relative to the proprioceptive model. Fall average precision fell from 0.566 to 0.455.
 
-On nominal terrain, B3 tracked slightly worse than B2. All three OOD score intervals crossed zero. On the slippery slope B3 fell in 11 of 30 attempts, versus six for the uncorrected policy. At 0.6 s, the ensemble made the most accurate velocity forecasts of the full models, with no consistent tracking advantage over B3.
+V2-R completed 101 of 120 courses versus 78 for the historical B3 controller. The paired gain was 19.2 percentage points (95% bootstrap interval 15.0 to 23.3). Isolated obstacles account for 20 of the 23 additional successes. Guard, which combines a proprioceptive model with a geometric check on depth, completed the most courses. V2-V and V2-R recorded equal numbers of successes and falls.
 
-![Paired effects of adding interaction history](results/paired.png)
+![Success, falls and contacts for six course families](results/v2/courses.png)
 
-| Tracking score ↓ | Nominal | ID | OOD slope | OOD slip | OOD load |
-|---|---:|---:|---:|---:|---:|
-| B0 | 0.141 | 0.190 | 0.347 | 0.562 | 0.402 |
-| B1 | 0.125 | 0.174 | 0.310 | 0.539 | 0.397 |
-| B2 | 0.122 | 0.167 | 0.309 | 0.542 | 0.400 |
-| B3 | 0.124 | 0.157 | 0.278 | 0.527 | 0.368 |
-| B4 | 0.123 | 0.154 | 0.283 | 0.496 | 0.371 |
-| Single | 0.124 | 0.155 | 0.282 | 0.524 | 0.376 |
+| Controller | Success / 120 | Falls | Contacts | Effective m ↑ | Capped s ↓ | Tracking ↓ | Decision p95 ms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| B0 | 65 | 11 | 34 | 2.69 | 5.50 | 0.377 | 0.06 |
+| B3 | 78 | 14 | 35 | 2.67 | 5.25 | 0.368 | 10.17 |
+| B4 | 76 | 10 | 34 | 2.80 | 5.27 | 0.363 | 25.52 |
+| Depth | 96 | 18 | 3 | 3.44 | 5.30 | 0.304 | 0.77 |
+| V2-P | 79 | 13 | 36 | 2.70 | 4.72 | 0.401 | 16.86 |
+| V2-V | 101 | 17 | 2 | 3.45 | 4.52 | 0.265 | 19.46 |
+| V2-R | 101 | 17 | 6 | 3.49 | 4.59 | 0.265 | 20.49 |
+| RiskOnly | 80 | 11 | 31 | 2.77 | 4.88 | 0.317 | 19.82 |
+| Guard | 103 | 15 | 1 | 3.55 | 4.35 | 0.279 | 17.68 |
 
-The primary comparison is B3 against B2. Each condition uses the same 30 seeds for all six methods. Lower tracking score is better. The score combines forward, lateral and yaw MSE with weights 1, 1 and 0.4 before taking the square root. Failed episodes receive zero velocity after termination against the original target. Forward travel and fall rates are reported alongside tracking. See [per-episode measurements](results/final_episodes.csv), [summary statistics](results/final_summary.csv) and [paired intervals](results/final_paired.csv).
+[All pooled metrics](results/v2/final_pooled.csv) include per-axis errors and dispersion. Tracking is the weighted velocity error defined in the protocol. A failed attempt costs six seconds. A fall or barrier contact zeroes effective progress. A single attempt can count in both failure columns. Decision times exclude image acquisition.
 
-## System
+The task is to cross a gate at 4.1 m within six seconds and finish the attempt without falling or touching a barrier. All nine controllers see matched scenarios. The table averages six courses and 20 seeds per course. The [episode records](results/v2/final_episodes.csv), [per-course summary](results/v2/final_summary.csv) and [paired comparisons](results/v2/final_paired.csv) expose both successful and failed attempts. The [18-second video](results/v2/comparison.mp4) uses the first test seed on three courses, selected before evaluation.
 
-| Component | Contract |
+## Architecture
+
+| Stage | Implementation |
 |---|---|
-| Physics | Standard CPU MuJoCo, 500 Hz. Torque saturation, sampled friction, payload, inertia, actuator gain, slope, lateral pushes and within-episode switches. |
-| Joint control | Frozen Go2 CTS TorchScript at 50 Hz with a five-frame internal memory. Twelve PD targets. |
-| Context | 10 × 48 causal features at 10 Hz, including joint encoders, recent policy outputs and commands. MLP output is a 16-dimensional latent. |
-| Predictor | Nine observable channels, train-only scaling, residual MLP and six free transitions per rollout. Context stays constant during imagination. |
-| Planner | Two CEM iterations, 32 candidates, four elites, 0.6 s horizon. Only the first command executes. The external goal is fixed for all methods. |
-| Uncertainty | B4 propagates three independently initialized models and penalizes disagreement in predicted velocity. |
+| Contact dynamics | CPU MuJoCo at 500 Hz, 12 saturated PD actuators, randomized friction, trunk mass and inertia, motor gain, ramps, blocks and pushes |
+| Locomotion | Public Go2 CTS TorchScript at 50 Hz, unchanged from V1 |
+| Sensing | Trunk-mounted 80 × 80 pinhole depth camera at 10 Hz, joint and inertial signals, action history, ideal odometry and downward range |
+| Belief | Three spatial CNN observations and ten proprioceptive/action samples through a 96-unit GRU |
+| Imagination | 128-unit command-conditioned recurrence, eight future physical states, 35 spatial depth features per step and first-event hazards |
+| Planning | Two CEM iterations over 48 command sequences, soft footprint constraint from local depth, calibrated event cost and marginal CVaR |
 
-B0 passes through the velocity reference. B1 uses filtered tracking and tilt feedback. B2 uses no history in its world model. B3 uses history. B4 uses the ensemble. Single trains B3 on one-step error only. CTS is identical in every condition.
+B0, B3 and B4 rerun the original frozen controller, adaptive MPC and ensemble. Depth uses a geometric rule. V2-P plans from proprioception. Guard adds depth-based obstacle handling to V2-P. V2-V adds the visual model with the same guard. V2-R also uses learned event risk. RiskOnly removes the guard from V2-R. These comparisons separate the benefits of measured geometry from those of learned perception and risk.
 
-The sensor interface includes ideal body velocity and clearance estimates. The simulator's physical parameters never enter the encoder. These are simulation results. They do not establish hardware transfer or the total sample efficiency of learning locomotion from scratch.
+## Run locally
 
-## Local setup
-
-Run from the project root on Linux. In the completed local workspace, activate the existing environment with `source .venv/bin/activate` and skip installation. For a fresh checkout, follow the setup below. The recorded run used Python 3.10, the system FFmpeg with libx264, EGL and DejaVu Sans. The following commands use an isolated environment and a project-local package cache. The CUDA 12.1 wheel worked on driver 535.309.01. CUDA is optional for inference.
+In the completed workspace, activate the existing environment with `source .venv/bin/activate`. For a fresh Linux checkout use Python 3.10, FFmpeg with libx264, EGL and DejaVu Sans. Run from the repository root.
 
 ```bash
 export UV_CACHE_DIR="$PWD/.cache/uv"
@@ -51,48 +54,32 @@ source .venv/bin/activate
 uv pip install -r requirements.lock --extra-index-url https://download.pytorch.org/whl/cu121 --index-strategy unsafe-best-match
 uv pip install --no-deps -e .
 python scripts/fetch.py
-liteworld benchmark
 ```
 
-The downloader obtains only the model, its referenced meshes, the deployment weights and license from the [pinned Go2 distribution](https://github.com/yryr101/wty_go2_rl_gym/tree/004304b8b77bf31461bc4910dc77e0432b492362). It checks Git blob IDs before writing. The original notices are [preserved here](docs/UPSTREAM_LICENSE.txt). No upstream training framework is needed. After installation and asset retrieval, experiments run offline.
-
-## Reproduce
-
-The repository includes the selected LiteWorld weights under `runs/{pilot,full}/`. To check the supplied results and replay the comparison with the existing models, run the following.
+The [Go2 assets](https://github.com/yryr101/wty_go2_rl_gym/tree/004304b8b77bf31461bc4910dc77e0432b492362) are fetched separately, checked against pinned identifiers and excluded from Git. See [license notices](docs/UPSTREAM_LICENSE.txt). The repository includes LiteWorld's own selected [V2 weights](runs/v2/) and the original V1 models. After setup all computation is local. Training uses CUDA. Replay and control use CPU PyTorch.
 
 ```bash
-python scripts/verify.py
-liteworld visualize --video
-liteworld evaluate --study final
+python -m liteworld.v2 verify      # stored tables, pairing, confidence intervals and weights
+python -m liteworld.v2 evaluate    # execute or resume the full closed-loop suite
+python -m liteworld.v2 plots
+python -m liteworld.v2 video       # checks trajectories against local raw episode records
 ```
 
-For an end-to-end run in a fresh checkout, use `liteworld all --hours 8`. The cap is configurable. Stages run in separate processes so GPU initialization is isolated from CPU simulation workers. The equivalent individual steps are listed below.
+For a complete rebuild, use `python -m liteworld.v2 all --hours 12` in a fresh checkout. Add `--reselect` before collection to repeat hardware-dependent resolution and batch selection. By default the saved profiles preserve the recorded settings. The pilot chooses history length and encoder using validation loss and measured cost. Timing variation can change that decision on a new machine.
 
-```bash
-liteworld benchmark
-liteworld generate --stage pilot
-pytest -q
-liteworld train --stage pilot
-liteworld evaluate --study difficulty
-liteworld evaluate --study calibration
-liteworld generate --stage full
-liteworld train --stage full --device auto
-liteworld evaluate --study validation
-liteworld evaluate --study fast
-liteworld evaluate --study final
-liteworld predict
-liteworld visualize --video
-python scripts/verify.py
-python scripts/summarize.py
+The individual commands in execution order are listed below. Each name follows `python -m liteworld.v2`.
+
+```text
+sensor → pilot-data → profile → pilot-fit → full-data → subset → fit
+validate → calibrate → branches → evaluate → diagnose → plots → video → verify
 ```
 
-Generation requires the base validation benchmark. The tests use real assets and pilot episodes. The default full fit trains plain, ctx0, single, ctx1 and ctx2. To train just one predictor, pass e.g. `--models ctx0`. Use `--device cpu` for CPU fitting. The [base config](configs/experiment.json) contains the original 64-candidate planner. The fast and final studies use the validated 32-candidate setting recorded in the [final protocol](results/final_protocol.json).
+The test suite uses real simulator assets and pilot data. Run `liteworld generate --stage pilot` for the V1 integration tests if its data are absent, then `python -m liteworld.v2 pilot-data` and `pytest -q`. The V1 benchmark record is included. Use [V1 instructions](README_V1.md) to reproduce that historical study separately.
 
-Generation reuses completed episode files. Fitting resumes at epoch boundaries from local `*.last.pt` optimizer snapshots. Evaluation atomically saves one JSON file per episode under `runs/<study>/episodes` and skips those completed under the same protocol and model hashes. Re-run the interrupted command. Use a fresh checkout or archive local outputs before changing physics, architecture or study settings. Regeneration writes to the same results paths. Wall times and GPU floating-point results can vary across machines.
+Compressed datasets, raw rollouts, downloaded assets, local caches and optimizer snapshots are ignored. Generation resumes by episode, training by epoch and evaluation by matched scenario. Commands write to the same version-specific output directory. Use a fresh checkout before changing architecture, data semantics or protocols. The V2 workflow never retrains V1 weights.
 
-## Evidence
+## Evidence and limits
 
-- [Hardware](results/hardware.txt), [dependency lock](requirements.lock), [asset hashes](results/assets.sha256.txt), [base-controller validation](results/benchmark.json) and [compute log](results/compute.csv).
-- [Dataset audit](results/full_audit.json), [episode assignments](results/full_manifest.json), [selected B3 training curve](results/full_ctx0.json) and [forecast RMSE](results/prediction.csv).
-- [Prediction latency](results/inference.csv), [planning latency](results/planning.csv), [pilot difficulty](results/difficulty_summary.csv) and [recalibrated pilot](results/calibration_summary.csv).
-- The two 8 s clips use the first held-out seed on ID and OOD slope. Poses come from MuJoCo integration at 50 Hz, rendered at 25 fps. The video shows measured and commanded velocities under the same event schedule.
+The [closed-loop warning analysis](results/v2/final_policy_risk.csv) measures how much notice the model provided before actual incidents. The [experiment log](docs/v2/STATUS.md) covers failed pilots, resource use and changes before test. [Forecast errors](results/v2/test_forecast.csv), [first-event calibration](results/v2/test_first_event.csv), [same-start action interventions](results/v2/branches.csv) and [physical probes](results/v2/probes.csv) address different parts of the research question. Model files and metrics are small enough to inspect locally.
+
+These experiments assume clean simulated depth and ideal state estimates. The route is a short straight corridor with local detours. No hardware transfer was evaluated. V1 and V2 have different command envelopes and planning horizons. Use the within-V2 controls to attribute individual effects.

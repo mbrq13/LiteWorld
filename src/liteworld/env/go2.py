@@ -35,6 +35,7 @@ class Go2:
             size="0 0 0.05",
             euler=f"0 {-slope} 0",
         )
+        self.decorate(root)
         m = self.m = mj.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
         m.opt.timestep = 0.002
         assert [m.joint(i + 1).name for i in range(12)] == [x + "_joint" for x in ORDER]
@@ -43,6 +44,9 @@ class Go2:
         self.d, self.scratch = mj.MjData(m), mj.MjData(m)
         self.mass, self.inertia = m.body_mass[1], m.body_inertia[1].copy()
         self.bound = m.jnt_actfrcrange[1:, 1].copy()
+
+    def decorate(self, root):
+        """Extension point for compiled course geometry and body-mounted sensors."""
 
     def set_physics(self, p):
         mu, load, inertia, self.gain, slope = p
@@ -86,6 +90,7 @@ class Go2:
         actions = np.empty((5, 12), np.float32)
         torque = np.empty((50, 12), np.float32)
         vel = np.empty((5, 3))
+        observe = getattr(self, "observe_contact", None)
         for i in range(5):
             mj.mju_quat2Mat(self.rot.ravel(), q[3:7])
             obs = observation(q, v, self.rot, command, self.action)
@@ -96,6 +101,8 @@ class Go2:
                 tau = 20 * (target - q[7:]) - 0.5 * v[6:]
                 d.ctrl[:] = np.minimum(np.maximum(tau, -self.bound), self.bound) * self.gain
                 mj.mj_step(m, d)
+                if observe is not None and d.ncon:
+                    observe(d)
                 torque[10 * i + j] = d.qfrc_actuator[6:]
             mj.mju_quat2Mat(self.rot.ravel(), q[3:7])
             vel[i, :2] = (self.rot.T @ v[:3])[:2]

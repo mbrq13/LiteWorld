@@ -1,0 +1,14 @@
+{
+  "hours": 12,
+  "workers": 3,
+  "resolutions": [64, 80, 96],
+  "pilot_steps": 5000,
+  "train_steps": 100000,
+  "val_steps": 5000,
+  "test_steps": 5000,
+  "horizon": 8,
+  "episodes": 20,
+  "seed": 413,
+  "candidates": 48,
+  "iterations": 2
+}
