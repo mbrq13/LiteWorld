@@ -1,0 +1,228 @@
+{
+  "robogauge": "add2c7ee0185ea8fd93d242f86e1c8cac6e9913b",
+  "exports": {
+    "cts100": {
+      "path": "resources/models/go2/go2_cts_max2_100k.pt",
+      "sha256": "9128cb63007bae3a120b47bb8f350b67f3b015c87a9686281d6c8f119fc203c7",
+      "signature": "forward(Tensor x) -> Tensor",
+      "history_shape": [
+        1,
+        5,
+        45
+      ],
+      "order": "oldest first",
+      "normalizers": {
+        "normalizer": "Identity"
+      },
+      "estimator": null,
+      "flags": {},
+      "first_action": [
+        -0.5104849338531494,
+        0.9508348703384399,
+        -1.5994961261749268,
+        -0.9940798282623291,
+        0.3048383891582489,
+        -0.7885637283325195,
+        -0.275213360786438,
+        -0.05341298133134842,
+        2.484380006790161,
+        0.6113225817680359,
+        0.45625752210617065,
+        0.11744311451911926
+      ],
+      "exact_reset_replay": true
+    },
+    "moe137": {
+      "path": "resources/models/go2/go2_moe_cts_137k_0.6739.pt",
+      "sha256": "2206659a6a23886446dcfc05d86888d6cdc9b8a4e31f44cbbc4e2d17ba3d6ead",
+      "signature": "forward(Tensor x) -> ((Tensor, (Tensor, Tensor)))",
+      "history_shape": [
+        1,
+        5,
+        45
+      ],
+      "order": "oldest first",
+      "normalizers": {
+        "normalizer": "Identity"
+      },
+      "estimator": null,
+      "flags": {},
+      "first_action": [
+        -0.5637835264205933,
+        -0.047150734812021255,
+        -1.0089342594146729,
+        -1.3676328659057617,
+        0.7145700454711914,
+        -0.6365083456039429,
+        -0.38914594054222107,
+        -0.5119965076446533,
+        1.1151636838912964,
+        0.33915799856185913,
+        0.22919094562530518,
+        1.595883846282959
+      ],
+      "exact_reset_replay": true
+    },
+    "cts103.5": {
+      "path": "https://huggingface.co/wty-yy/go2_rl_gym_data/resolve/d1f19f0a486e171c327d8c3da2d31dba294e6586/go2_cts_vanilla2_103.5k_0.5786/policy.pt",
+      "sha256": "3c96d70508aa3a88a633d0a36e36dead30ba8e755e765d23ef19d05dee4a90f2",
+      "signature": "forward(Tensor x) -> ((Tensor, (NoneType, Tensor)))",
+      "history_shape": [
+        1,
+        5,
+        45
+      ],
+      "order": "oldest first",
+      "normalizers": {
+        "normalizer": "Identity"
+      },
+      "estimator": null,
+      "flags": {},
+      "first_action": [
+        -0.10145789384841919,
+        0.8189058303833008,
+        0.2934017777442932,
+        -1.093098521232605,
+        0.6018745303153992,
+        -0.02947978675365448,
+        -0.5725315809249878,
+        -0.07463616132736206,
+        3.121159553527832,
+        -0.0886530950665474,
+        0.11731787025928497,
+        0.8309187889099121
+      ],
+      "exact_reset_replay": true
+    },
+    "him21": {
+      "path": "https://huggingface.co/wty-yy/go2_rl_gym_data/resolve/d1f19f0a486e171c327d8c3da2d31dba294e6586/go2_him_21k_0.5379.pt",
+      "sha256": "2576a920825e2c2c1a67f3af30281acdd293a2fcc8dea1d654e12de974638096",
+      "signature": "forward(Tensor x) -> Tensor",
+      "history_shape": [
+        1,
+        6,
+        45
+      ],
+      "order": "newest first",
+      "normalizers": {
+        "normalizer": "Identity"
+      },
+      "estimator": "HIMEstimator",
+      "flags": {
+        "_is_dwaq": false,
+        "_is_him": true
+      },
+      "first_action": [
+        -0.571722686290741,
+        -0.7504799365997314,
+        -0.640341579914093,
+        -1.482132077217102,
+        0.5491898059844971,
+        -0.4739430248737335,
+        -0.8629069924354553,
+        -0.33653801679611206,
+        0.9272457361221313,
+        0.8106275200843811,
+        0.31007450819015503,
+        1.865815281867981
+      ],
+      "exact_reset_replay": true
+    },
+    "dreamwaq119.5": {
+      "path": "https://huggingface.co/wty-yy/go2_rl_gym_data/resolve/d1f19f0a486e171c327d8c3da2d31dba294e6586/go2_dwaq_119.5k_0.5054.pt",
+      "sha256": "e3ad341d73d5cf0222a04aee93973c3065951ce3b14133ca524088a702cdcac9",
+      "signature": "forward(Tensor x) -> Tensor",
+      "history_shape": [
+        1,
+        6,
+        45
+      ],
+      "order": "newest first",
+      "normalizers": {
+        "normalizer": "Identity"
+      },
+      "estimator": "VAEEstimator",
+      "flags": {
+        "_is_dwaq": false,
+        "_is_him": true
+      },
+      "first_action": [
+        -1.1531846523284912,
+        0.5251591801643372,
+        -1.4943474531173706,
+        -1.485249638557434,
+        1.0358374118804932,
+        0.3472978174686432,
+        -0.7758157253265381,
+        0.26355957984924316,
+        2.188788652420044,
+        0.829950749874115,
+        1.6485884189605713,
+        2.765352725982666
+      ],
+      "exact_reset_replay": true
+    },
+    "moe137_hf": {
+      "path": "https://huggingface.co/wty-yy/go2_rl_gym_data/resolve/d1f19f0a486e171c327d8c3da2d31dba294e6586/go2_moe_cts_137000_0.6713/policy.pt",
+      "sha256": "2206659a6a23886446dcfc05d86888d6cdc9b8a4e31f44cbbc4e2d17ba3d6ead",
+      "signature": "forward(Tensor x) -> ((Tensor, (Tensor, Tensor)))",
+      "history_shape": [
+        1,
+        5,
+        45
+      ],
+      "order": "oldest first",
+      "normalizers": {
+        "normalizer": "Identity"
+      },
+      "estimator": null,
+      "flags": {},
+      "first_action": [
+        -0.5637835264205933,
+        -0.047150734812021255,
+        -1.0089342594146729,
+        -1.3676328659057617,
+        0.7145700454711914,
+        -0.6365083456039429,
+        -0.38914594054222107,
+        -0.5119965076446533,
+        1.1151636838912964,
+        0.33915799856185913,
+        0.22919094562530518,
+        1.595883846282959
+      ],
+      "exact_reset_replay": true
+    },
+    "lab82.5": {
+      "path": "https://huggingface.co/wty-yy/go2_rl_gym_data/resolve/d1f19f0a486e171c327d8c3da2d31dba294e6586/go2_rl_lab/2026-10-13_15-35-09_mixed1.3.2resume_82.5k_0.6929/exported/policy.pt",
+      "sha256": "bde5210a8114aa08bb0c611e49def1482faa1b2441673e5681374c30b935e32e",
+      "signature": "forward(Tensor single_obs) -> Tensor",
+      "history_shape": [
+        1,
+        450
+      ],
+      "order": "oldest first per feature group",
+      "normalizers": {
+        "actor_obs_normalizer": "Identity",
+        "single_obs_normalizer": "Identity"
+      },
+      "estimator": null,
+      "flags": {},
+      "first_action": [
+        -0.9117475748062134,
+        -0.519826352596283,
+        0.07593558728694916,
+        -0.3235558867454529,
+        0.5312232375144958,
+        -0.040200646966695786,
+        -0.6847937107086182,
+        -1.3083961009979248,
+        1.4383691549301147,
+        0.2858603000640869,
+        -0.1681745946407318,
+        -0.10397487878799438
+      ],
+      "exact_reset_replay": true
+    }
+  }
+}
