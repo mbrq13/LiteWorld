@@ -1,1 +1,3 @@
 {"event":"init","origin":"16faa5f","start":"2026-12-26T14:12:00Z","deadline":"2026-12-27T14:12:00Z","hardware":"i5-10300H 4C/8T, 15 GiB RAM, GTX1650 4 GiB CUDA available","protocol":"docs/cc/PROTOCOL.md","gpu_queue":".cache/cc/gpu.lock","observed_splits":[]}
+{"event": "worker_done", "run": "run_0fab708448ce", "dispatch": "ctx_57dc14d6d243", "commit": "a9009b4", "evidence": "24 synthetic CPU tests passed in 3.04 s", "observed_splits": []}
+{"event": "worker_done", "run": "run_0fab708448ce", "dispatch": "ctx_da298832f0b6", "commit": "942958f", "evidence": "51 references checked, 724 s", "observed_splits": []}
