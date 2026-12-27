@@ -1,0 +1,17 @@
+{
+  "calibration": [221, 64],
+  "train": [222, 144],
+  "validation": [223, 96],
+  "nominal": [224, 48],
+  "ood": [225, 48],
+  "final_reserve": [226, 227, 228],
+  "distribution": {
+    "calibration": "switch",
+    "train": "switch",
+    "validation": "switch",
+    "nominal": "nominal-switch",
+    "ood": "ood-switch"
+  },
+  "training_seeds": [11, 29, 47],
+  "budget_hours": 24
+}

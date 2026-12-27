@@ -23,6 +23,7 @@ class Scenario:
     restored: float
     shape: str
     push: tuple
+    switched: bool = False
 
 
 def scenario(key, distribution):
@@ -44,8 +45,9 @@ def scenario(key, distribution):
     restored = (0.0, float(rng.uniform(0.15, 0.85)), 1.0)[family]
     shape = ("abrupt", "gradual", "nonmonotone")[(key // 9) % 3]
     restore_at = onset + int(rng.integers(18, 59))
-    if distribution in ("stress", "ood-stress"):
-        speed = rng.uniform(*((0.90, 1.05) if distribution == "ood-stress" else (0.45, 0.90)))
+    switched = distribution in ("switch", "ood-switch", "nominal-switch")
+    if distribution in ("stress", "ood-stress", "switch", "ood-switch"):
+        speed = rng.uniform(*((0.90, 1.05) if distribution.startswith("ood") else (0.45, 0.90)))
         loss = float(rng.uniform(0.50, 0.70))
         if pattern == 2:
             # Two adjacent legs share a simulated power loss.
@@ -55,11 +57,13 @@ def scenario(key, distribution):
             joints = tuple(range(12))
         restored = (0.0, 0.35, 0.8)[family]
         restore_at = onset + int(rng.integers(30, 74))
+    if distribution == "nominal-switch":
+        loss = 0.0
     azimuth = rng.uniform(0, np.pi * 2)
-    amplitude = rng.uniform(35, 75) if distribution in ("ood", "ood-stress") else 0.0
+    amplitude = rng.uniform(35, 75) if distribution.startswith("ood") else 0.0
     push = tuple(amplitude * np.array([np.cos(azimuth), np.sin(azimuth)]))
     return Scenario(
-        key, float(speed), onset, start, joints, loss, restore_at, restored, shape, push
+        key, float(speed), onset, start, joints, loss, restore_at, restored, shape, push, switched
     )
 
 
@@ -163,6 +167,8 @@ def matched(sim, spec, save=None):
             save(str(stage), snap, sim.contacts())
         if stage == 15:
             short = snap
+            if spec.switched and sim._trial.maneuver != "noop":
+                sim._trial.maneuver = "stance"
         else:
             mid = snap
     sim.run(END)

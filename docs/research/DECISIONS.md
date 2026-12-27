@@ -22,3 +22,21 @@ The same two primary controllers, four candidate durations and terminal
 metric are used. Apply the original diagnostic thresholds. Reserve separate
 keys for a possible train, validation, nominal and OOD panel, and leave the
 original and historical final reserves untouched.
+
+Split 211 raised pooled disagreement to 10.94%, but hindsight improved only
+3.13 points over the strongest fixed active duration. MoE showed zero oracle
+gain over its own strongest duration. The constant 45-tick boost improved
+pooled success from 68.75% to 80.21%. The long option generally had more
+authority, leaving little additional value for selecting when to release.
+This panel failed the joint physical gate and was excluded from fitting.
+
+## Third calibration
+
+Test a different continuation rather than increasing boost duration. Keep the
+second panel's disturbance distribution and first 15 boost ticks. At the first
+stopping point, the continuation switches to stance-weighted boosting for the
+remaining active ticks. Both release options are still irreversible. This
+contrast tests whether prolonged global boosting was crowding out alternatives
+with lower or phase-specific actuator demand. The full outcome profiles on
+split 221 determine whether the same diagnostic thresholds pass. Separate
+splits 222–228 are registered and their labels remain untouched at this point.
