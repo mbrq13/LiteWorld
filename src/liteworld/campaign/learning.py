@@ -68,7 +68,20 @@ class Selector(nn.Module):
         return loss
 
 
-def fit(x, c, success, utility, *, context, objective, seed, steps, auxiliary=None, motor=None):
+def fit(
+    x,
+    c,
+    success,
+    utility,
+    *,
+    context,
+    objective,
+    seed,
+    steps,
+    auxiliary=None,
+    motor=None,
+    device="cpu",
+):
     """Fit from CPU tensors. Motor-loss labels are optional training-only supervision."""
     if c.ndim != 1 or not len(c) or x.shape != (len(c), 10, 45) or not torch.isfinite(x).all():
         raise ValueError("Expected finite histories [N,10,45] and IDs [N]")
@@ -94,12 +107,16 @@ def fit(x, c, success, utility, *, context, objective, seed, steps, auxiliary=No
     scale, mean = torch.std_mean(x, dim=(0, 1), correction=0)
     model.mean.copy_(mean)
     model.scale.copy_(scale.clamp_min(0.03))
+    model = model.to(device)
+    x, c, success, utility = (tensor.to(device) for tensor in (x, c, success, utility))
+    if motor is not None:
+        motor = motor.to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.002, weight_decay=0.004)
-    for i in _batches(len(x), seed, steps, "cpu"):
+    for i in _batches(len(x), seed, steps, device):
         optimizer.zero_grad(set_to_none=True)
         labels = motor[i] if motor is not None else None
         loss = model.loss(x[i], c[i], success[i], utility[i], auxiliary, labels)
         loss.backward()
         nn.utils.clip_grad_norm_(model.parameters(), 2, error_if_nonfinite=True)
         optimizer.step()
-    return model.eval()
+    return model.cpu().eval()
