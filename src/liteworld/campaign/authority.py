@@ -200,6 +200,47 @@ def summarize(rows, design):
     return result, {"qualified_libraries": qualified, "controllers": gates}
 
 
+def schedule(design, output, distribution):
+    tasks = {}
+    for index, (family, levels) in enumerate({**design["levels"], "sham": [0]}.items()):
+        sham = family == "sham"
+        count = design["preflight_keys"] if sham else design["keys_per_family"]
+        offset = design["preflight_split"] if sham else design["split"]
+        actions = (
+            ("noop",) if sham and not design.get("sham_branches") else tuple(design["actions"])
+        )
+        for i in range(0, count, 8):
+            draws = [
+                (offset * 1_000_000 + index * 10_000 + j, levels[j % len(levels)])
+                for j in range(i, min(i + 8, count))
+            ]
+            for controller in CONTROLLERS:
+                path = output / f"{controller}.{family}.{i:04}.json"
+                tasks[path] = (controller, family, draws, actions, distribution)
+    return tasks
+
+
+def verified_panel(design_path, output, distribution="development"):
+    raw = design_path.read_bytes()
+    design = json.loads(raw)
+    tasks = schedule(design, output, distribution)
+    verified = read(output / "verified.json", {})
+    checksums = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in tasks}
+    expectation = {
+        "design_sha256": hashlib.sha256(raw).hexdigest(),
+        "distribution": distribution,
+        "physics_sha256": hashlib.sha256(
+            Path(__file__).with_name("physics.py").read_bytes()
+        ).hexdigest(),
+    }
+    if verified.get("shards") != checksums or verified.get("design") != expectation:
+        raise ValueError(f"Unverified acquisition: {output}")
+    rows = list(verify_shards(tasks))
+    if verified.get("n") != len(rows):
+        raise ValueError(f"Unverified row count: {output}")
+    return rows
+
+
 def run(design_path, output, workers, distribution="development", *, summarize_gate=True):
     raw = design_path.read_bytes()
     design = json.loads(raw)
@@ -219,22 +260,7 @@ def run(design_path, output, workers, distribution="development", *, summarize_g
     if read(marker, current) != current:
         raise ValueError("An output directory is bound to one authority design")
     persist(marker, current)
-    tasks = {}
-    for index, (family, levels) in enumerate({**design["levels"], "sham": [0]}.items()):
-        sham = family == "sham"
-        count = design["preflight_keys"] if sham else design["keys_per_family"]
-        offset = design["preflight_split"] if sham else design["split"]
-        actions = (
-            ("noop",) if sham and not design.get("sham_branches") else tuple(design["actions"])
-        )
-        for i in range(0, count, 8):
-            draws = [
-                (offset * 1_000_000 + index * 10_000 + j, levels[j % len(levels)])
-                for j in range(i, min(i + 8, count))
-            ]
-            for controller in CONTROLLERS:
-                path = output / f"{controller}.{family}.{i:04}.json"
-                tasks[path] = (controller, family, draws, actions, distribution)
+    tasks = schedule(design, output, distribution)
     total = sum(len(job[2]) for job in tasks.values())
     done = sum(len(job[2]) for path, job in tasks.items() if path.exists())
     persist(output / "progress.json", {"count": done, "total": total})

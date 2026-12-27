@@ -284,7 +284,10 @@ def notify(directory, cli, recipient, job_id, attempt, state, details):
 
 
 def runner(directory, plan_path, jid, attempt, deadline):
-    plan, _ = load_plan(plan_path)
+    plan, digest = load_plan(plan_path)
+    approved = read(directory / "state.json")
+    if digest != approved["digest"] or deadline != approved["deadline"]:
+        raise RuntimeError("Runner plan or deadline differs from approved state")
     job = next(job for job in plan["jobs"] if job["id"] == jid)
     prefix = directory / f"{jid}.{attempt}"
     result = Path(f"{prefix}.result.json")
@@ -492,7 +495,7 @@ def loop(plan_path, directory, interval, use_luna, orca, recipient, campaign_sta
                         if (
                             not stop
                             and status == "ERROR"
-                            and result["reason"] != "runner_lost"
+                            and result["reason"] in ("exit", "timeout")
                             and record["attempt"] < job.get("retries", 0)
                             and checkpoint is not None
                             and checkpoint >= record["started"]

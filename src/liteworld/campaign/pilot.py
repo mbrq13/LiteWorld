@@ -100,19 +100,17 @@ def random_match(margin_choices, margin_rows, rows, seed):
     rng = np.random.default_rng(seed)
     draws = np.zeros(len(rows), dtype=int)
     for controller in CONTROLLERS:
-        for nominal_only in (False, True):
-
-            def eligible(row):
-                return (
-                    row["controller"] == controller
-                    and not row["early"]
-                    and (row["family"] == "sham") == nominal_only
-                )
-
-            population = margin_choices[[eligible(row) for row in margin_rows]]
-            index = [i for i, row in enumerate(rows) if eligible(row)]
-            if population.size:
-                draws[index] = rng.choice(population, size=len(index))
+        population = margin_choices[
+            [
+                row["controller"] == controller and not row["early"] and row["family"] != "sham"
+                for row in margin_rows
+            ]
+        ]
+        index = [
+            i for i, row in enumerate(rows) if row["controller"] == controller and not row["early"]
+        ]
+        if population.size:
+            draws[index] = rng.choice(population, size=len(index))
     return draws
 
 
@@ -187,6 +185,8 @@ def latency(model, tensors):
 
 
 def pilots(output, bank):
+    for split in SPLITS:
+        authority.verified_panel(output / f"{split}.json", output / split)
     data = {split: load_dataset(output / split, bank) for split in SPLITS}
     rows, outcomes, training = data["train"]
     allowed = [not row["early"] for row in rows]
@@ -333,6 +333,9 @@ def run(args):
         raise RuntimeError("No library passed independent authority gates")
     raw = args.design.read_bytes()
     template = json.loads(raw)
+    verified_rows = authority.verified_panel(args.design, args.authority)
+    if authority.summarize(verified_rows, template)[1] != gate:
+        raise RuntimeError("Recorded qualification does not match the verified authority outcomes")
     selected = gate["qualified_libraries"][0]
     bank = {"fixed": FIXED, "shaped": FIXED + SHAPED, "duration": tuple(template["actions"])}[
         selected

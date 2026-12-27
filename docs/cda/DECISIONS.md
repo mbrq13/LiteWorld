@@ -126,8 +126,9 @@ the selection and validation pilots. In validation, require the prespecified
 recovery effects and a positive lower bound over the selected alternative.
 The small nominal pilots cannot establish final noninferiority. A randomized
 comparator draws from the paired behavior learner's controller-specific action
-frequencies on margin keys within nominal and perturbed strata. This estimates
-allocation gain at prospectively matched frequencies. Residual RL and deployment
+frequencies on perturbed margin keys, using the same mixture on all live
+evaluation episodes. This estimates allocation gain at prospectively matched
+frequencies without supplying the perturbation label at evaluation. Residual RL and deployment
 across independently developed bases remain separate comparisons.
 
 ## Timing diagnostic lock
@@ -153,3 +154,14 @@ nominal correction on training sham separately from perturbed training.
 Report fit seeds 11, 29, 47 with one scheduled decision at tick 82 and the
 original tick-205 endpoint. This tests a scoped hypothesis. It cannot
 substitute for the four-family architecture gate or a final test.
+
+## Pilot acquisition audit
+
+The pilot split descriptors are sorted JSON. Their observed family offsets
+are actuator 0, force 1, friction 2, payload 3, and sham 4, within the
+previously locked million-key split intervals. This changes the mapping
+of independent RNG keys to families relative to the narrative protocol.
+The completed training acquisition retains its recorded descriptor. Subsequent
+checks use those immutable descriptors and verify complete shard membership,
+hashes, and horizon before fitting. Qualification is reconstructed from the
+verified authority panel at pilot startup.

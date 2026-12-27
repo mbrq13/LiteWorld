@@ -1,0 +1,18 @@
+{
+  "budget_seconds": 172800,
+  "jobs": [
+    {
+      "id": "residual-rl",
+      "argv": [
+        ".venv/bin/python",
+        "scripts/cda_residual_rl.py",
+        "--pilot",
+        "runs/cda/residual-early-force"
+      ],
+      "timeout_seconds": 3600,
+      "progress": "runs/cda/residual-early-force/progress.json",
+      "stall_seconds": 420,
+      "min_per_second": 0.001
+    }
+  ]
+}

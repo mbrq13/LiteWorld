@@ -110,8 +110,11 @@ def main():
     if pilot:
         verdict = pilot["validation_gate"]
         label = verdict["candidate"]
-        d = pilot["effects"]["validation"][label]["success"]["pooled"]
-        text = f"The frozen validation contrast was {rate(d['mean'])} pp [{rate(d['lo'])}, {rate(d['hi'])}]."
+        if label:
+            d = pilot["effects"]["validation"][label]["success"]["pooled"]
+            text = f"The frozen validation contrast was {rate(d['mean'])} pp [{rate(d['lo'])}, {rate(d['hi'])}]."
+        else:
+            text = "No paired candidate met the nominal screening rule on selection keys."
         sections += [r"\subsection{Three-fit learning pilot}", text]
         if not verdict["passed"]:
             sections.append(
