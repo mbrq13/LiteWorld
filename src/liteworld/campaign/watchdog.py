@@ -17,6 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 GPU_LOCK = ROOT / ".cache/cc/gpu.lock"
+LUNA_LOCK = ROOT / "runs/cda/luna.lock"
 MODEL = "gpt-5.6-luna"
 STATES = {"HEALTHY", "COMPLETED", "STALLED", "ERROR", "REGRESSION", "BLOCKED"}
 LABEL = re.compile(r"[a-zA-Z0-9_.-]{1,64}\Z")
@@ -196,6 +197,11 @@ def cpu_counters():
 
 
 def luna(summary):
+    with lock(LUNA_LOCK) as claim:
+        return _classify(summary) if claim else None
+
+
+def _classify(summary):
     command = shutil.which("codex")
     if not command:
         raise RuntimeError("codex missing")
@@ -561,7 +567,10 @@ def loop(plan_path, directory, interval, use_luna, orca, recipient, campaign_sta
                 if use_luna and now >= state.get("luna_retry", 0):
                     try:
                         classification = luna(summary)
-                        log(registry, "luna_classification", classification=classification)
+                        if classification is None:
+                            log(registry, "luna_busy")
+                        else:
+                            log(registry, "luna_classification", classification=classification)
                         if classification in ("ERROR", "STALLED", "REGRESSION", "BLOCKED"):
                             for jid, row in rows.items():
                                 if (
@@ -614,7 +623,13 @@ def main():
     ):
         parser.error("Provide both --orca and the coordinator orca_session_id for event delivery")
     if args.probe_luna:
-        print(luna({"jobs": {"probe": {"status": "HEALTHY"}}, "gpu": [], "pending": []}))
+        try:
+            classification = luna(
+                {"jobs": {"probe": {"status": "HEALTHY"}}, "gpu": [], "pending": []}
+            )
+        except (ValueError, RuntimeError, OSError, subprocess.SubprocessError) as err:
+            parser.exit(1, f"Luna probe unavailable: {err}\n")
+        print(classification or "Luna invocation already running")
     elif args.runner:
         runner(directory, args.plan.resolve(), args.runner, args.attempt, args.deadline)
     else:

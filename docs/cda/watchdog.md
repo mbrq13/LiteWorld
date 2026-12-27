@@ -33,6 +33,12 @@ deterministic checks continue and the next provider probe is delayed 15
 minutes. Worker triage follows coordinator wakeup and uses isolated Orca
 worktrees with GPT-6.3-Astra High.
 
+All queues and manual probes share `runs/cda/luna.lock`. A queue skips a
+sample if another phase is already classifying. Local monitoring reads
+host CPU totals, in-process CPU where available, GPU telemetry, and optional
+atomic experiment progress records. Worker triage is initiated by the active
+coordinator from a received event, with one owner for any repair or restart.
+
 In the initial toy schedule, `toy-completes` exited 0, `toy-fails` exited 7,
 and `toy-blocked` never ran. The queue stopped after recording all three
 transitions. The provider listed both exact model identifiers and reasoning
