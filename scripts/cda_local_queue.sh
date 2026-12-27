@@ -11,9 +11,11 @@ cd "$(dirname "$0")/.."
 export PYTHONPATH="$PWD/src" OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 export MUJOCO_GL=egl
 config="configs/cda_${phase}_queue.json"
+budget=(--campaign-state runs/cda/phase-calibration/state.json)
 if [[ $phase == calibration ]]; then
     config=configs/cda_calibration.json
+    budget=()
 fi
 exec .venv/bin/python -m liteworld.campaign.watchdog "$config" "runs/cda/$2" \
-    --campaign-state runs/cda/phase-calibration/state.json \
+    "${budget[@]}" \
     --orca "${ORCA_CLI_COMMAND:?Orca session required}" --recipient "$3" "${@:4}"

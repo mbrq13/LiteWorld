@@ -71,7 +71,7 @@ def run_cell(family, level, controller, count):
 def table(path, rows):
     temp = path.with_suffix(f".{os.getpid()}.tmp")
     with temp.open("w", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
         stream.flush()
