@@ -52,6 +52,7 @@ results as a reference for comparison.
 python -m liteworld.cc.report
 python -m liteworld.cc.diagnose
 python -m liteworld.cc.opportunity
+python -m liteworld.cc.attrition
 MPLCONFIGDIR="$PWD/.cache/mpl" python -m liteworld.cc.effects
 ```
 
@@ -106,6 +107,7 @@ python -m liteworld.cc.diagnose latency
 python -m liteworld.cc.diagnose memory
 python -m liteworld.cc.diagnose
 python -m liteworld.cc.opportunity
+python -m liteworld.cc.attrition
 python -m liteworld.cc.audit
 python -m liteworld.cc.deploy
 MPLCONFIGDIR="$PWD/.cache/mpl" python -m liteworld.cc.figures

@@ -32,3 +32,16 @@ def test_available_saves_use_reachable_same_state_outcomes():
         lost=1,
         no_success_in_bank=1,
     )
+
+
+def test_stages_of_abstention():
+    from liteworld.cc.attrition import trace
+
+    y = np.array([[0, 1]] * 4 + [[1, 0]])
+    scores = np.array([[0, -1], [0, 1], [0, 0.2], [0, 0.5], [0, 0.2]])
+    risk = np.array([[0.9, 0.4], [0.9, 0.6], [0.9, 0.2], [0.9, 0.4], [0.6, 0.4]])
+    rule = dict(risk_cap=0.5, actions=2, margin=0.2)
+    out = trace(y, scores, risk, rule, np.array([0, 0, 0, 1, 0]))
+    assert out["no_positive_score"] == out["risk_blocks_all_positive"] == out["below_margin"] == 1
+    assert out["raw_saved"] == 3 and out["feasible_saved"] == 2 and out["saved"] == 1
+    assert out["feasible_lost"] == 1 and out["lost"] == 0
