@@ -11,12 +11,13 @@ from liteworld.campaign.screen import table
 from liteworld.campaign.statistics import SEEDS, paired_effect
 from liteworld.campaign.watchdog import persist, read
 
-from .acquisition import STRATEGIES, ReplayPool, acquire, features
+from .acquisition import STRATEGIES, ReplayPool, acquire, features, matched_cap
 from .sim import DURATIONS, POLICIES
 
 BUDGETS = (24, 48, 96)
 REFERENCE = 45
 STRATA = {6: "two_legs", 12: "global"}
+TAIL_CAP = 550_000
 
 
 def data(path):
@@ -127,6 +128,7 @@ def analyze(root):
         ("uniform", mode, 96) for mode in ("priority", "current", "joint", "marginal")
     ]
     strategy_specs += [("sensitivity", "importance", 96)]
+    strategy_specs += [(s, "delta", "cap") for s in STRATEGIES]
     fit_root = root / "fits"
     fit_root.mkdir(exist_ok=True)
     for seed in SEEDS:
@@ -134,7 +136,11 @@ def analyze(root):
         for strategy, variant, budget in strategy_specs:
             name = f"{strategy}.{variant}.{budget}"
             clock = time.monotonic()
-            batches = selected[strategy][: budget // 8]
+            batches = (
+                matched_cap(selected[strategy], TAIL_CAP)
+                if budget == "cap"
+                else selected[strategy][: budget // 8]
+            )
             model = train(batches, variant)
             acquisition = acquired_rows(batches)
             np.savez_compressed(
@@ -208,7 +214,36 @@ def analyze(root):
             }
     table(root / "acquisition.csv", metrics)
     table(root / "episodes.csv", episodes)
-    persist(root / "effects.json", {"reference": REFERENCE, "effects": estimates})
+    comparisons = {}
+    validation = [r for r in episodes if r["split"] == "validation"]
+    for budget in (*BUDGETS, "cap"):
+        arm = [r for r in validation if r["arm"] == f"sensitivity.delta.{budget}"]
+        uniform = {
+            (r["key"], r["controller"], r["seed"]): r["success"]
+            for r in validation
+            if r["arm"] == f"uniform.delta.{budget}"
+        }
+        keys = {r["key"]: r["stratum"] for r in arm}
+        contrast = [
+            (
+                r["key"],
+                r["controller"],
+                r["seed"],
+                r["success"],
+                uniform[r["key"], r["controller"], r["seed"]],
+            )
+            for r in arm
+        ]
+        comparisons[str(budget)] = paired_effect(keys, POLICIES, contrast)
+    persist(
+        root / "effects.json",
+        {
+            "reference": REFERENCE,
+            "effects": estimates,
+            "tail_cap": TAIL_CAP,
+            "sensitivity_vs_uniform": comparisons,
+        },
+    )
 
 
 def main():

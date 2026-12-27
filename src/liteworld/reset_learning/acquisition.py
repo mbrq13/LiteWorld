@@ -30,6 +30,18 @@ class Purchase:
     probabilities: np.ndarray
 
 
+def matched_cap(batches, tail_cap):
+    """Retain complete acquisition batches up to a common physical-step cap."""
+    steps = 0
+    kept = []
+    for batch in batches:
+        if steps + batch.steps > tail_cap:
+            break
+        kept.append(batch)
+        steps += batch.steps
+    return kept
+
+
 class ReplayPool:
     """Expose causal prefixes and query labels by physical scenario."""
 
