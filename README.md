@@ -1,49 +1,116 @@
-# LiteWorld | When does a brief correction improve a frozen Go2 controller?
+# LiteWorld
 
-[Manuscript](docs/cc/PAPER.md) · [Reproduce the experiment](docs/cc/REPRODUCE.md) · [Watch the comparison](results/cc/learned.mp4) · [Paired data](results/cc/replay.zip) · [Frozen predictors](runs/cc) · [Code](src/liteworld/cc)
+**Conservative Counterfactual Policy Improvement for Quadrupedal Locomotion**
 
-**Selective intervention improved CTS100, with no clear improvement on MoE-CTS137.** On 576 held-out scenario keys shared across both controllers, sustained recovery increased from 77.34% to 82.52% (+5.18 percentage points, paired 95% interval 3.94 to 6.39). The [joint criterion](results/cc/decision.json) failed because the mean change on MoE was slightly negative. The selector abstained on all 1,920 decisions in the unperturbed test. All measurements are in simulation.
+Can a 0.30-second correction help a quadruped recover once its original controller takes over again? LiteWorld tests this question with two frozen Unitree Go2 controllers in MuJoCo. Recovery improved on **CTS100**. The experiment found **no clear improvement on MoE-CTS137**, so the prespecified cross-controller criterion failed.
 
-| Test | Frozen | Selective GRU | Change in percentage points [95% interval] |
-|---|---:|---:|---:|
-| CTS100 | 68.23% | 78.88% | +10.65 [8.22, 13.02] |
-| MoE-CTS137 | 86.46% | 86.17% | −0.29 [−0.87, 0.29] |
-| Faster commands, pooled | 66.49% | 70.95% | +4.46 [3.41, 5.44] |
-| Unperturbed, pooled | 100% | 100% | Zero harms in 160 keys, upper bound 1.855% |
+[Technical report v0 (PDF)](paper/liteworld_report_v0.pdf) · [Comparison video (MP4)](https://github.com/mbrq13/LiteWorld/releases/download/v0.1.0/comparison.mp4) · [Reproduce](docs/cc/INSTALL.md) · [Scientific review](docs/cc/SCIENTIFIC_REVIEW.md)
 
-![Paired changes in sustained recovery](results/cc/effects.png)
+[![Synchronized MuJoCo simulation of CTS100 alone and with LiteWorld under a 50% loss of motor gain](media/preview.gif)](media/comparison.mp4)
 
-## What the comparisons show
+*Same CTS100 controller, initial state and actuator degradation. At 1.70 s LiteWorld selects a short crouch. The baseline crosses the 0.16 m clearance threshold near the end of the trial. The [full comparison](media/comparison.mp4) shows two recoveries, nominal walking and a harmful intervention, all at half speed. [Case selection and measurements](docs/cc/DEMO.md).*
 
-- **Authority.** Branching from the same physical state and policy history revealed useful command, joint and feedback corrections. Temporary switching missed the [validation threshold](results/cc/authority.json). The [CTS](results/cc/cts_diagnostic.mp4) and [MoE](results/cc/moe_diagnostic.mp4) films illustrate hindsight choices from the full validation bank.
-- **Selection.** On MoE, 48 first decisions had a successful alternative to nominal failure. Across three fits the conservative rule saved four of 144 repeated opportunities. The [abstention analysis](results/cc/attrition.csv) locates losses in prediction, risk filtering and the margin.
-- **Trade-off.** The selective GRU intervened at 9.68% of eligible decisions at ordinary speeds versus 75.39% for candidate risk. The risk rule recovered more often at higher speed. Gains depended strongly on motor loss and payload on CTS. The experiment does not establish general improvement, hardware safety or an advantage from explicit controller identity.
+## Method
 
-## Evidence and reproducibility
+At a scheduled probe, the simulator restores the same physical state and actor memory for every candidate. It measures the utility of each maneuver relative to abstaining, with the frozen gait continuing to the endpoint. The predictor sees ten observations and the controller identity. At deployment it can choose a command edit, a joint offset, a feedback maneuver or no action.
 
-The [release guide](docs/cc/REPRODUCE.md) covers the local CPU replay, pinned Go2 assets and optional independent training. To verify saved decisions in the prepared environment, run from the repository root.
+![Matched simulation branches provide training targets. A recurrent gain predictor and separate risk model select or reject interventions.](paper/figures/method.png)
+
+A correction must clear both a risk filter and a calibrated gain margin. The second decision uses the history produced by the first. A fixed clock supplies the probes. The study does not evaluate event detection or provide a safety guarantee.
+
+## Internal recovery benchmark
+
+Success requires survival and sustained tracking of the original command during the final 0.50 s. Each key fixes the command, disturbance onset and bearing for both controllers. We averaged over three fitted seeds within key and bootstrapped whole keys within disturbance family.
+
+| Evaluation | Keys | Frozen | LiteWorld | Change in percentage points [95% interval] |
+|---|---:|---:|---:|---:|
+| CTS100 | 576 | 68.23% | 78.88% | +10.65 [8.22, 13.02] |
+| MoE-CTS137 | 576 | 86.46% | 86.17% | −0.29 [−0.87, 0.29] |
+| **Main average** | **576** | **77.34%** | **82.52%** | **+5.18 [3.94, 6.39]** |
+| Higher speed, pooled | 288 | 66.49% | 70.95% | +4.46 [3.41, 5.44] |
+| Unperturbed, pooled | 160 | 100% | 100% | 0 observed |
+
+![Paired recovery changes by speed, controller and disturbance, with key-bootstrap intervals](paper/figures/effects.png)
+
+The pooled estimate exceeded five points but the [joint criterion](results/cc/decision.json) also required nonnegative mean change on each controller. Motor degradation and payload on CTS100 accounted for 172 of the 179 net additional successes across repeated fits. Trials with reduced friction or a floor drop were already at ceiling. Intervals condition on the trained models.
+
+The selector abstained on **all 1,920 nominal decisions** across 160 keys, two controllers, three fits and two probes. The one-sided 95% upper bound for any success lost per nominal key is 1.855%. On the main test LiteWorld acted on 9.68% of eligible decisions. [Minimizing predicted risk](results/cc/selective_vs_risk.csv) acted on 75.39% and achieved higher recovery at faster commands.
+
+[Summary](results/cc/summary.csv) · [Paired intervals](results/cc/intervals.json) · [By disturbance](results/cc/families.csv) · [Ablations](results/cc/contrasts.csv) · [Held-out decisions](results/cc/id_choices.json)
+
+### Separate RoboGauge evaluation
+
+Local runs of the official RoboGauge 1.1.9 Stress protocol scored **0.5539349206349206 for CTS100** and **0.6734317460317462 for MoE-CTS137**. These scores cover the frozen controllers only. No LiteWorld Stress score was measured. The upstream protocol uses a separate simulator configuration, noise, delay, goal logic and difficulty search. See the [126 cells](results/cc/gauge/stress.csv), [exact exports](docs/cc/CONTROLLERS.md) and [runtime differences](docs/cc/STRESS.md).
+
+## Quick start
+
+Linux x86-64, Python 3.10, [uv](https://docs.astral.sh/uv/), Git, curl, tar and OpenGL runtime libraries. The pretrained controller check runs on CPU without a display.
 
 ```bash
+git clone https://github.com/mbrq13/LiteWorld.git
+cd LiteWorld
+uv venv --python 3.10 .venv
 source .venv/bin/activate
-export LW_CC_ROOT="$PWD" PYTHONPATH="$PWD/src" OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+uv pip install -r requirements-cpu.lock
+uv pip install --no-deps -e .
+export LW_CC_ROOT="$PWD" OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+bash scripts/fetch_gauge.sh --assets-only
+python -m liteworld.cc.demo --check
+```
+
+The fetcher verifies the upstream controller and robot files. The [selector weights](runs/cc) ship with the [deployment hashes](results/cc/deployment.json). Each demo trial executes both controllers in live MuJoCo and checks actions and endpoint metrics against the recorded branches.
+
+```bash
+# Desktop with FFplay
+python -m liteworld.cc.demo --interactive
+
+# Regenerate the paper frames, video and preview with EGL and FFmpeg
+MUJOCO_GL=egl python -m liteworld.cc.demo --export
+```
+
+## Reproduce the study
+
+From the repository root in the same environment, run the offline checks. No retraining is needed.
+
+```bash
 sha256sum -c results/cc/replay.sha256
 python scripts/cc_replay.py unpack
 python scripts/cc_verify_fit.py
 python scripts/cc_replay.py verify
+python scripts/cc_release_audit.py > /tmp/liteworld-effects.csv
+MPLBACKEND=Agg python scripts/cc_paper.py
 ```
 
-A successful verification reports `Improvement gate passed = False`. That is the observed scientific verdict. The test checks that this verdict can be reproduced.
+A matching replay prints `Improvement gate passed = False`. This is the recorded scientific verdict. The independent audit reconstructs the estimates from the archived branches and choices. The figure script uses these results and the included MuJoCo frames.
 
-| Question | Evidence |
+| Resource | Contents |
 |---|---|
-| Which controller files and official scores? | [Controller audit](docs/cc/CONTROLLERS.md) · [Full RoboGauge Stress and components](docs/cc/STRESS.md) · [126 cells](results/cc/gauge/stress.csv) |
-| What was specified before testing? | [Protocol](docs/cc/PROTOCOL.md) · [Schedule](docs/cc/SCHEDULE.md) · [Contrasts](docs/cc/CONTRASTS.md) · [Fits](docs/cc/FITS.md) · [Amendment](docs/cc/AMENDMENTS.md) |
-| What are the methods and limitations? | [Literature review](docs/cc/RESEARCH.md) · [Physics](docs/cc/PHYSICS.md) · [Learning](docs/cc/LEARNING.md) · [Statistics](docs/cc/STATS.md) · [Independent review](docs/cc/REVIEW.md) · [Response](docs/cc/RESPONSE.md) |
-| How do methods compare? | [Summary](results/cc/summary.csv) · [Intervals](results/cc/intervals.json) · [Paired contrasts](results/cc/contrasts.csv) · [By family](results/cc/families.csv) · [By seed](results/cc/seed.csv) · [By failure time](results/cc/timing.csv) |
-| Can I audit a decision? | [Deployment](results/cc/deployment.json) · [Fit audit](docs/cc/FIT_AUDIT.md) · [Live replays](results/cc/replay_check.csv) · [Clip selection](results/cc/learned_clips.csv) · [Experiment registry](results/cc/registry.jsonl) |
+| [Installation and tests](docs/cc/INSTALL.md) | CPU setup, data provenance, checksums, historical datasets and tests |
+| [Full reproduction](docs/cc/REPRODUCE.md) | Simulation, branch collection, GPU refitting and evaluation |
+| [Study design](docs/cc/PROTOCOL.md) | [Schedule](docs/cc/SCHEDULE.md), [contrasts](docs/cc/CONTRASTS.md), [fit plan](docs/cc/FITS.md) and [amendment](docs/cc/AMENDMENTS.md) |
+| [Implementation](src/liteworld/cc) | [Physics](docs/cc/PHYSICS.md), [learning](docs/cc/LEARNING.md), [inference](src/liteworld/cc/deploy.py) and [paired statistics](docs/cc/STATS.md) |
+| [Evidence](results/cc) | [Replay archive](results/cc/replay.zip), [fit audit](docs/cc/FIT_AUDIT.md) and [experiment registry](results/cc/registry.jsonl) |
+| [Report source](paper) | [Figure regeneration and LaTeX build](paper/README.md) |
+| Prior studies | [V1](README_V1.md) · [V2](README_V2.md) · [V3](README_V3.md) · [V4](README_V4.md) · [V5](README_V5.md) |
 
-The official Stress scores of **0.553935 for CTS100** and **0.673432 for MoE-CTS137** are for the frozen baselines. The scheduled intervention experiment uses a separate endpoint and simulator setup.
+## Limitations
 
-## Earlier studies
+The main results concern two related gaits, scheduled disturbances, clean sensing and short trials with inactive motor limits. Only commanded speed changes in the higher-speed test. Hindsight choices depend on the scoring horizon. The study keeps the continuation policy fixed and finds no consistent independent benefit from explicit controller identity. Extreme previous actions after failure compressed the selector's training inputs. The effect of changing normalization is unknown. No hardware tests were conducted.
 
-[V5 feedback recovery, Guard and V2-R](README_V5.md) · [V4 recoverability and acquisition](README_V4.md) · [V3 counterfactual risk](README_V3.md) · [V2 visual prediction](README_V2.md) · [V1 adaptive dynamics](README_V1.md). Each retains its own evaluation contract and experimental evidence.
+## Citation
+
+Independent technical report, version 0. This work has not undergone peer review.
+
+```bibtex
+@misc{liteworld2026,
+  author = {{mbrq13}},
+  title = {{LiteWorld}: Conservative Counterfactual Policy Improvement for Quadrupedal Locomotion},
+  year = {2026},
+  howpublished = {Independent technical report, version 0},
+  url = {https://github.com/mbrq13/LiteWorld/releases/tag/v0.1.0}
+}
+```
+
+## License and acknowledgments
+
+No project license has been assigned. See [third-party notices](docs/THIRD_PARTY.md) for upstream terms. The study uses [RoboGauge](https://github.com/wty-yy/RoboGauge), the [Go2 controller project](https://robogauge.github.io/complete/), [Unitree Go2 geometry](docs/GO2_LICENSE.txt) and [MuJoCo](https://github.com/google-deepmind/mujoco). The base actors and meshes are downloaded from upstream.

@@ -1,0 +1,341 @@
+\documentclass[10pt,letterpaper,twocolumn]{article}
+\usepackage[left=.78in,right=.78in,top=.79in,bottom=.86in,headheight=13pt,headsep=12pt]{geometry}
+\setlength{\columnsep}{.25in}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,newtxtext,newtxmath,microtype}
+\usepackage{graphicx,booktabs,caption,titlesec,fancyhdr,balance,cite}
+\usepackage[dvipsnames]{xcolor}
+\definecolor{link}{HTML}{13547A}
+\usepackage[colorlinks,allcolors=link,pdfauthor={mbrq13},pdftitle={LiteWorld: Conservative Counterfactual Policy Improvement for Quadrupedal Locomotion},pdfsubject={Independent technical report, version 0}]{hyperref}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\repo}[2]{\href{https://github.com/mbrq13/LiteWorld/blob/v0.1.0/#1}{#2}}
+\newcommand{\lead}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape LiteWorld\enspace / \enspace Quadrupedal locomotion}
+\fancyhead[R]{\small Independent technical report\enspace $\cdot$\enspace v0}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\titleformat{\section}{\large\bfseries}{\thesection}{.55em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{.5em}{}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\captionsetup{font=small,labelfont=bf,labelsep=period,skip=5pt}
+\captionsetup[table]{position=top}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\textfloatsep}{12pt}
+\setlength{\dbltextfloatsep}{13pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\begin{document}
+\twocolumn[{
+\centering
+{\LARGE\bfseries LiteWorld: Conservative Counterfactual Policy\\[2pt]
+Improvement for Quadrupedal Locomotion\par}
+\vspace{8pt}
+{\large\href{https://github.com/mbrq13}{mbrq13}}\quad
+\href{https://github.com/mbrq13/LiteWorld}{github.com/mbrq13/LiteWorld}\par
+\vspace{4pt}
+Independent technical report, version 0\quad $\cdot$\quad December 2026\quad $\cdot$\quad
+Not peer reviewed\par
+\vspace{12pt}
+\begin{minipage}{.943\textwidth}
+\small\textbf{Abstract.}
+A robot that stumbles may recover without help. We test whether a short correction improves subsequent tracking once a frozen quadruped controller resumes. In MuJoCo, we restore a common simulator state and policy memory, vary one maneuver for 0.30\,s and measure its utility relative to doing nothing. A recurrent predictor estimates the difference from ten observation frames. A failure model and a calibrated margin restrict when it can act.
+On 576 held-out disturbance scenarios, averaged across two Go2 controllers and three fits, sustained recovery rose from 77.34\% to 82.52\% (+5.18 percentage points, paired 95\% interval 3.94 to 6.39). CTS100 gained 10.65 points, largely under reduced motor gain and added payload. MoE-CTS137 changed by $-0.29$ points, so the prespecified joint improvement criterion failed. The selector abstained on all 1,920 unperturbed decisions. At higher speeds it improved on frozen control but trailed a risk-only rule. These results concern scheduled interventions in simulation. They leave open whether explicit controller identity improves selection.
+\end{minipage}\par\vspace{9pt}
+}]
+\thispagestyle{plain}
+
+\section{Introduction}
+If a quadruped slows down after losing motor torque, a command to accelerate can either restore its gait or make the next foot placement worse. Predicting a tracking failure leaves this choice unresolved. The relevant comparison is between two futures of the \emph{same} struggling robot. What happens if we apply a particular correction and then give control back? What happens if we leave the controller alone?
+
+This question arose from two inconclusive experiments. In an \repo{docs/skills/PAPER.md}{earlier LiteWorld study}, 137 of 158 falls of the learned recovery system occurred before the scheduled push. A force-response comparison therefore mixed difficulty approaching the event with response to the event itself. In a \repo{docs/skills/IMPULSE.md}{separate level-ground diagnostic}, every one of 360 runs succeeded, including the no-push controls. There was no room to improve binary success. The present study uses fresh scenarios, calibrates disturbance levels before testing and measures failure time as well as final tracking.
+
+We study two public Go2 controllers, CTS100 and MoE-CTS137, from the concurrent teacher--student (CTS) lineage \cite{cts,wu}. Both receive the same kinds of inputs and issue joint targets through the same interface. They behave differently under identical loss of motor gain. This makes it possible to ask whether an intervention that helps a weaker gait also helps a stronger one.
+
+We separate three questions. First, can \emph{any} short maneuver improve the outcome if the future is known? Second, can a predictor choose that maneuver from information available before acting? Third, does the resulting policy improve performance when its first decision changes the history seen at a second decision? The first question measures available control authority. Only the third directly evaluates the deployed rule.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{figures/method.pdf}
+\caption{\textbf{From one state to a decision rule.} (a) Each candidate starts with identical physics and policy memory. The original controller continues to the same endpoint on every branch. Paired utility differences train the gain predictor. Each branch's failure indicator trains a separate risk model. Frames illustrate the construction on a held-out CTS example, excluded from fitting. (b) Online decisions require the observed history and controller code. Neither branch simulation nor future measurements enter the selector.}
+\label{fig:method}
+\end{figure*}
+
+\section{Related work}
+\lead{Locomotion and adaptation}
+Massively parallel simulation can train a gait over diverse terrain \cite{rudin}. Rapid Motor Adaptation infers latent environmental properties from recent experience \cite{rma}. Residual reinforcement learning adds a learned correction to a controller \cite{residual}, and PA-LOCO adapts quadruped actions under external disturbances \cite{pa}. Here we keep both gait networks fixed and choose among finite-duration maneuvers. This restriction gives each candidate an explicit release time and lets us score unassisted walking afterward.
+
+\lead{Rollout and recovery}
+Classical rollout evaluates a choice under a specified continuation policy \cite{rollout}. Policy-dynamics value functions explicitly represent dependence on policy and environment \cite{pdvf}. Our controller code identifies just two exports. Recovery RL uses a risk critic to help decide when to transfer control to a recovery policy \cite{recovery}. We test whether a gain estimate adds practical value relative to selecting the lowest predicted failure probability from the same library.
+
+\lead{Matched intervention studies}
+Li's command-adapter audit distinguishes available improvements from the ability to allocate actions to states \cite{li}. RESCUE compares acting on an alarm with allowing an episode to continue \cite{rescue}. Both motivate direct comparisons at a common decision state. Our empirical focus is how the intervention interface, evaluation horizon and original controller affect the gap between a successful correction in hindsight and a useful two-decision policy.
+
+\section{Problem formulation}
+\subsection{State, observations and control}
+A trial starts upright at rest on a level plane in CPU MuJoCo 3.3.7 \cite{mujoco}. The base starts at 0.445\,m, with default joint positions $q^0$ and zero memory. The original forward command $v^\star$ stays fixed for scoring. Our local task uses clean observations without delay. We use a 20\,ms controller tick and ten 2\,ms physics steps per tick.
+
+The state $z_t$ includes physics, model parameters, policy memory and scoring history. At each tick the actor receives
+\begin{equation}
+ o_t=(0.25\omega_t,\ g_t,\ D u_t,\ q_t-q^0,\ 0.05\dot q_t,\ b_{t-1}),
+ \label{eq:obs}
+\end{equation}
+where $\omega_t$ is body angular velocity, $g_t$ is projected unit gravity and $u_t$ is the commanded forward, lateral and yaw velocity. $D=\mathrm{diag}(2,2,0.25)$. The last three blocks contain 12 joints each, ordered front left, front right, rear left, rear right, with hip, thigh and calf per leg. Both exports update a five-frame buffer of these 45-dimensional inputs. Their observation normalizers are identity maps.
+
+Let $\pi_c$ denote the frozen actor for $c\in\{\mathrm{CTS},\mathrm{MoE}\}$, with its current memory implicit. A maneuver can modify $u_t$ or add a joint offset $r_t$ in radians. The executed normalized action $b_t$, position target and motor input are
+\begin{align}
+ b_t&=\pi_c(o_t)+4r_t,\qquad q^{\rm ref}_t=q^0+0.25b_t,\\
+ m&=20(q^{\rm ref}_t-q)-0.5\dot q .
+\end{align}
+The servo recomputes $m$ at each physics step. The next observation includes the executed $b_t$, including offsets. The actor's mutable memory therefore follows the corrected motion even after release. XML control limits are inactive.
+
+\subsection{Timing and endpoints}
+A physical change begins uniformly at one of ticks 75--79. The simulator offers decisions at ticks 85 and 105, or 1.70 and 2.10\,s. An action lasts 15 ticks. The second can end no later than tick 120, leaving 0.80\,s of ordinary control before the scoring window starts. We integrate through tick 184. The experiment supplies both decision times and masks actions after failure. It assumes no learned event detector.
+
+A fall occurs at the first physics step with base clearance below 0.16\,m or body-up cosine below 0.5. Let $L$ indicate survival. At tick end, rotate world-frame base velocity into the body frame. Define $e_t$ as the Euclidean error of its first two components relative to $(v^\star,0)$. Sustained recovery $S$ requires survival, mean $e_t\leq0.35$\,m/s, mean absolute body yaw rate $\leq0.6$\,rad/s and body-up cosine at least 0.85 at every physics step in the final 25 ticks. Heading drift is possible. A surviving robot can fail the tracking criterion.
+
+We rank actions by a prespecified utility, with $N$ the number of nonzero interventions initiated and $T$ the exclusive endpoint,
+\begin{equation}
+ G_T=S+0.25L-\frac{0.10}{25}\sum_{t=T-25}^{T-1}\tilde e_t-0.02N .
+ \label{eq:G}
+\end{equation}
+Here $\tilde e_t=\min(e_t,2)$ before failure and 2 from the fall tick onward. Reported tracking errors use raw $e_t$. The charge discourages unnecessary overrides. We evaluate binary success separately so a change in the charge cannot by itself count as a recovery.
+
+\section{Counterfactual policy improvement}
+\subsection{Matched branches and the target}
+At a reachable decision, we snapshot the MuJoCo integration state, solver warm start, time, external forces, floor pose, changed model arrays, both actor memories, previous action, observations and accumulated metrics. We restore this snapshot for each action $a$, including no-op $0$. No further random draws occur. Branches match within a controller. The two controllers share a scenario draw but generally reach different states.
+
+Let $G_T(z_t,a\!\to\!c)$ be the realized utility with one action followed by the original controller without further interventions. The target for each alternative is
+\begin{equation}
+ d_t(a)=G_T(z_t,a\!\to\!c)-G_T(z_t,0\!\to\!c).
+ \label{eq:paired}
+\end{equation}
+Abstention has exactly zero gain. The selector observes $H_t=(o_{t-9},\ldots,o_t)$ ending before applying the candidate. It never observes true base velocity, the physical change, scenario identifier or future. Under squared loss its population target is
+\begin{equation}
+ A(h,c,a)=\mathbb E[d_t(a)\mid H_t=h,\,c].
+\end{equation}
+The training distribution mixes both probes. There is no explicit tick input even though the remaining horizons differ. Each row measures a realized difference. The conditional mean integrates over states and times compatible with the input.
+
+With complete information, maximizing over a set containing no-op gives a nonnegative realized utility change. A policy restricted to the history generally has less information. In particular,
+\begin{equation}
+ \max_a A(h,c,a)\ \leq\
+ \mathbb E\!\left[\max_a d_t(a)\mid H_t=h,\,c\right].
+\end{equation}
+Approximation error can further reduce realized gain. Even a favorable average prediction gives no statewise improvement guarantee. We keep the original controller as the continuation throughout. These data cannot estimate the benefit of a matched tail relative to a mismatched one.
+
+\lead{Two decisions}
+Write $G(a,b)$ for utility when the first and second choices are $a,b$, with forced abstention after a fall. On the reached second history,
+\begin{align}
+ G(a,b)-G(0,0)={}&[G(a,0)-G(0,0)]\nonumber\\
+                  &+[G(a,b)-G(a,0)] .\label{eq:tel}
+\end{align}
+The repeated term is checkable. The first branch and second-probe no-op agree on all eight archived metrics. This accounting identity does not make the first predictor a planner over action pairs. Even our two-probe hindsight diagnostic acts greedily.
+
+\subsection{Intervention library}
+We screened four interfaces with a shared no-op. Command edits set forward speed to 0 or 1\,m/s, or keep the original speed and set lateral velocity to $\pm0.65$\,m/s. Joint maneuvers add $(0,-0.10,0.20)$ radians per leg, its negative, or $\pm0.15$ radians to all hips. A temporary switch runs the other export and copies the current five-frame buffer on entry and on return.
+
+Three feedback maneuvers use $x=g_x+0.10\omega_y$ and $y=g_y-0.10\omega_x$, recomputed each tick from unscaled quantities. \emph{Catch} sends $(v^\star+2.5x,2.5y,-0.5\omega_z)$ with symmetric limits $(1,1,2)$. \emph{Level} and \emph{brace} apply calf offsets
+\begin{equation}
+ r_{\rm calf}=\mathrm{clip}_{\pm0.20}\!\left(0.65
+ (x+y,x-y,-x+y,-x-y)+p\right),
+\end{equation}
+where $p$ is 0 or 0.12\,rad respectively. Each thigh receives negative half its calf offset. The command returns to $(v^\star,0,0)$ and joint offsets to zero after the maneuver.
+
+\section{Conservative intervention selection}
+\subsection{Predictors}
+The retained bank has 11 alternatives plus no-op (Fig.~\ref{fig:method}). A single-layer gated recurrent unit (GRU) reads the ten frames from zero initial state. We concatenate its final 96 features with $-1$ for CTS or $+1$ for MoE. A 64-unit SiLU layer and linear outputs predict $\hat d_a$ for each alternative. Training minimizes mean squared error over rows and nonzero columns in Eq.~\eqref{eq:paired}. We prepend $\hat d_0=0$.
+
+A separate feedforward network flattens the same ten frames into 450 inputs, applies a 96-unit SiLU layer and uses the same head design with its own parameters. It predicts failure risk $\hat p_a$ for \emph{every} action by binary cross-entropy on $1-S_a$. Failure includes inadequate tracking. Both networks standardize each input feature using training moments pooled over rows and frames, floor the population standard deviation at 0.03 and clip standardized values to $\pm6$. Section~\ref{sec:limits} describes a problem with these moments in the frozen fits.
+
+\subsection{Risk constraint and utility margin}
+We form the feasible set and find its first maximizer in bank order, with no-op first,
+\begin{align}
+ \mathcal F&=\{0\}\cup\{a:\hat p_a\leq\min(0.5,\hat p_0)\},\\
+ a^\star&=\arg\max_{a\in\mathcal F}\hat d_a .
+\end{align}
+We execute $a^\star$ only if $\hat d_{a^\star}>m$ and otherwise abstain. For each fitted pair we choose $m$ from $\{0,.02,.05,.10,.20,.40,.80\}$ on 576 independent calibration keys. Each key supplies one predetermined controller and probe under nominal continuation, with 144 keys per controller--probe combination. These are perturbed trials with no preceding correction.
+
+For margin $m$, let $D_i(m)$ be the realized gain of the selected choice on key $i$, zero for abstention. We maximize
+\begin{equation}
+ J(m)=\overline D(m)-2.5\,s_D(m)/\sqrt{576},
+\end{equation}
+using the sample standard deviation, requiring at least 16 interventions and $J(m)>0$. Ties favor a larger margin. Without a qualifying margin the rule always abstains. The penalty measures variability across keys. Searching the grid on the same keys can be optimistic. Unlike methods with explicit policy-improvement guarantees under coverage assumptions \cite{spibb}, this rule offers neither a per-state uncertainty bound nor a safety certificate.
+
+\section{Experimental setup}
+\subsection{Scenarios and screening}
+We assign a pseudorandom key to each split, disturbance family and replicate. With NumPy 1.26.4 we seed PCG64 once per key and draw forward speed uniformly in $[0.45,0.85)$\,m/s, an integer onset and a uniform horizontal bearing, in that order. Only impulse and sustained force use the bearing. Each trial has one disturbance. Table~\ref{tab:levels} specifies the locked levels.
+
+\begin{table}[t]
+\caption{\textbf{Frozen validation success (\%).} Each row uses 48 new keys shared by the two controllers. Friction and floor drop remain at ceiling. Only force and motor loss met the pooled 20--80\% criterion.}
+\label{tab:levels}
+\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Disturbance & CTS & MoE & Pooled\\\midrule
+Impulse, 48\,N\,s in 20\,ms & 91.67&87.50&89.58\\
+Force, 165\,N for 0.60\,s &14.58&27.08&20.83\\
+Foot friction, $0.4\to0.2$ &100&100&100\\
+Payload, $+15$\,kg &60.42&100&80.21\\
+All motor gains halved &47.92&100&73.96\\
+Floor drop, 4\,cm &100&100&100\\\bottomrule
+\end{tabular*}
+\end{table}
+
+Both controllers first completed 32 unperturbed preflight trials. Per family we evaluated five severities on 16 shared calibration keys, with one permitted expansion used in five families. We selected the eligible level closest to 50\% pooled success, preferring lower severity on ties. Forces act at the base center of mass. The payload co-moves at that point with unchanged central rotational inertia. The lower floor stays in place until reset. Changes to friction, mass and gain persist. Validation required two or more families with pooled success in the 20--80\% band and at most 10\% early falls. No validation trial fell before the first probe. We retained all families, including ceiling conditions.
+
+For each interface we selected the highest-utility branch in hindsight at tick 85, including no-op, and evaluated through $T=185$. To qualify, a library had to improve pooled success by at least five percentage points (pp) and have a positive lower paired 95\% bound on utility gain. Since abstention is available and success dominates utility, these tests provide little independent evidence. We treat the four screens as feasibility checks.
+
+\lead{Protocol amendment}
+In the first impulse blocks, 11 branches reset numerically after an absorbing fall. Before comparing actions we disabled motor input from the next substep after failure and added checks on elapsed time and finite work. We retained the original blocks separately. Repeating 1,248 branches reproduced fall tick, onset, survival, utility and success at both horizons. Earlier calibration and upstream Stress results remain unchanged.
+
+\subsection{Fitting and comparators}
+We trained four paired predictors on 960 first-probe rows from 480 keys, both controllers per key. Pilots used 240 AdamW updates each for seeds 11, 29 and 47. We selected the architecture by mean realized utility of its unconstrained first choice on 384 rows from 192 new keys. The GRU scored 1.01385, compared with 1.00814 for averaged quantiles, 0.99815 for regression with a ranking loss and 0.99598 for direct feedforward regression. Selection on this set limits claims about architecture superiority.
+
+We added 960 second-probe rows from a disjoint 480 keys. The primary \emph{static} arm used histories reached without correction. The \emph{aggregate} arm applied each seed's unconstrained pilot and relabeled every action at the resulting second state. This borrows state collection and cost-to-go supervision from imitation learning \cite{dagger,aggrevate}. The pilot differs from the final selective policy on 741, 826 and 808 of 960 prefixes by seed. Aggregation here is one round under a proposal policy.
+
+Each arm refit utility and risk from scratch for 480 updates on 1,920 rows per seed, including failed histories. Training used float32, AdamW at 0.002, weight decay 0.004, default moment coefficients and a gradient norm limit of 2. Each pass shuffled with a separately seeded CPU generator and split the permutation evenly into $\lceil n/128\rceil$ batches. Static margins were 0.40, 0.40 and 0.20 by seed. All aggregate margins were 0.40.
+
+Frozen control always abstains. The fixed heuristic sends \emph{catch} when horizontal gravity norm exceeds 0.18 or roll--pitch rate norm exceeds 1.5\,rad/s. Candidate risk minimizes the same static network's predicted failure probability over all actions. Raw selectors maximize predicted gain. Matched feedforward controls cross absolute versus paired targets with the controller code enabled versus zeroed. All rules see their own second history and share the same action ordering and termination mask.
+
+\subsection{Paired inference and decision rule}
+We froze deployment before testing. The main split contains 96 keys per family. A descriptive out-of-distribution (OOD) split uses 48 per family with only the speed shifted to $[0.90,1.00)$\,m/s. An unperturbed split uses 160 sham keys. We keep failed episodes in the denominator.
+
+For family $f$, key $i$, controller $c$ and fit $s$, let $S^+_{fics}$ and $S^0_{fic}$ denote final selective and frozen success. We estimate the main effect in probability units by
+\begin{equation}
+ \widehat\Delta=\frac{1}{6}\sum_{f=1}^6\frac{1}{n_f}
+ \sum_{i=1}^{n_f}\frac{1}{6}\sum_{c,s}(S^+_{fics}-S^0_{fic}).
+\end{equation}
+The outer factor balances six families. The inner average covers two controllers and three fixed fits. We resample whole keys with replacement within each family 10,000 times (seed 9401, sorted families and keys). We report the 2.5th and 97.5th percentiles. The assumed independent units are scenario draws. Repeated fits, controllers and decision times on a key stay together. Intervals condition on the fitted models and selected levels. They omit uncertainty from recollecting training data, retraining and selecting the bank.
+
+The \repo{docs/cc/PROTOCOL.md}{prospective repository protocol} requires a pooled estimate of at least +5\,pp, a positive lower interval bound, a nonnegative mean for each controller and two nominal checks. On sham trials, the one-sided 95\% upper bounds for any success lost per key and for mean added tracking error must be at most 2\% and 0.03\,m/s, respectively. We treat other comparisons as descriptive without multiplicity adjustment.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{figures/recovery.pdf}
+\caption{\textbf{A saved CTS100 trial under a persistent 50\% loss of motor gain.} Key 7040003, fit 11, selected as the first actuator case in that fit where intervention prevented a fall. Both simulations share a camera and state through the first decision. Loss starts at 1.58\,s. LiteWorld applies \emph{crouch} from 1.70 to 2.00\,s and abstains at 2.10\,s. Row labels give final-window mean planar velocity error. The trace shows measured base clearance at 50\,Hz over the displayed portion of the trial. The baseline crosses 0.16\,m during tick 183 at physics resolution (500\,Hz). A fall need not look like a rollover. The \repo{docs/cc/DEMO.md}{full comparison} also includes a lost success.}
+\label{fig:example}
+\end{figure*}
+
+\section{Results and ablations}
+\subsection{Available corrections depend on the horizon}
+On validation, a single hindsight command improved pooled success by 10.24\,pp, joint offsets by 11.28 and feedback by 10.24. Switching gained 4.51 and missed the threshold. The retained union increased successes from 446 to 528 of 576 controller trials. A constant action chosen separately for each controller on the same data gained only 2.43\,pp.
+
+\begin{figure}[t]
+\includegraphics[width=\linewidth]{figures/horizon.pdf}
+\caption{\textbf{Which future determines the choice?} Both series show utility relative to abstention at the full endpoint. Hindsight selects the action using either the short or full endpoint on the same 288 validation keys. Bars give paired 95\% intervals. The retained union excludes switching.}
+\label{fig:horizon}
+\end{figure}
+
+Moving the endpoint from tick 185 to 135 changed the hindsight maximizer on 139 of 576 histories in the retained union. Within-state candidate pairs had pooled Kendall's $\tau_b=0.210$. The short winner gained only 0.0205 utility when evaluated at full length, versus 0.1718 for the full winner (Fig.~\ref{fig:horizon}). Mean regret was 0.1513 [0.1262, 0.1771]. Shortening the trial also moves the tracking window from ticks 160--184 to 110--134. These data cannot separate the value of longer follow-up from the choice of scoring window.
+
+\subsection{Main contrast}
+The selective static rule raised sustained recovery from 77.34\% to 82.52\% (+5.18\,pp [3.94, 6.39]). The three seed gains were 5.21, 4.95 and 5.38\,pp. The point estimate cleared five points. Its interval includes smaller benefits.
+
+\begin{table}[t]
+\caption{\textbf{Two-probe recovery (\%).} Paired changes in pp with 95\% intervals. Each controller sees the same 576 main and 288 faster keys. The main pooled row is the primary comparison.}
+\label{tab:main}
+\centering\small\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Test & Frozen & Selective & Change [95\% interval]\\\midrule
+CTS100 &68.23&78.88& $+10.65$ [8.22, 13.02]\\
+MoE-CTS137 &86.46&86.17& $-0.29$ [$-0.87$, 0.29]\\
+\textbf{Main pooled} &77.34&82.52& $+5.18$ [3.94, 6.39]\\\midrule
+CTS100 faster &48.96&57.87& $+8.91$ [6.94, 10.76]\\
+MoE faster &84.03&84.03& $0.00$ [$-0.69$, 0.69]\\
+Faster pooled &66.49&70.95& $+4.46$ [3.41, 5.44]\\\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{The joint criterion failed.} CTS gained 10.65\,pp. MoE changed by $-0.29$\,pp (Table~\ref{tab:main}). The negative estimate violates the per-controller rule even though the interval includes zero. We cannot infer that MoE was harmed in expectation or that the two policies are equivalent.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{figures/effects.pdf}
+\caption{\textbf{Where the improvement occurs.} Selective static minus frozen sustained recovery. Diamonds average both controllers. Circles and squares separate them. Bars show paired 95\% key-bootstrap intervals conditional on three fits. Panel (a) uses all disturbances at each speed range. Panel (b) uses 96 main keys per disturbance and a wider horizontal scale. Collapsed intervals at ceiling describe the sample only.}
+\label{fig:effects}
+\end{figure*}
+
+Across fits, the selector saved 221 CTS outcomes and lost 37, compared with six saves and eleven losses for MoE. Of the 179 net additional successes across fits, 134 came from CTS under motor degradation and 38 from CTS with payload. Halving gains moved CTS from 46.88\% to 93.40\% (+46.53\,pp [35.76, 56.94]). Figure~\ref{fig:example} shows one such trial. Payload contributed +13.19\,pp [4.17, 22.22] within its CTS cell. MoE already succeeded on every key in both cells. Figure~\ref{fig:effects} also shows ceiling effects on friction and support.
+
+\lead{Survival and tracking}
+All main episodes reached the first decision. Among 1,152 frozen episodes, 16 fell between probes, 78 fell from tick 105 onward and 167 survived but missed sustained tracking. Survival rose from 91.84\% to 93.61\% (+1.77\,pp [0.81, 2.75]). Raw terminal error decreased by 0.018\,m/s [0.013, 0.023]. Mean absolute mechanical joint work changed by +0.81\,J [$-0.69$, 2.32]. Earlier falls shorten active motor operation, complicating energy comparisons.
+
+\lead{Unperturbed walking}
+Both frozen and selective control succeeded in 100\% of sham trials. The selector abstained at all $160\times2\times3\times2=1{,}920$ decisions. The exact one-sided upper bound on the probability of any lost success across controller--fit pairs for one key was $1-0.05^{1/160}=1.855\%$. Paired added error was identically zero. Both checks passed. The denominator for the harm bound is 160. Rare harms remain possible.
+
+\subsection{What does selectivity buy?}
+Table~\ref{tab:rules} compares the same endpoint with different intervention frequencies. The primary selector acted on 665 of 6,867 eligible main decisions (9.68\%). Minimizing candidate risk acted on 75.39\%. An exploratory paired comparison of selective minus risk gave $-0.61$\,pp [$-1.82$, 0.58]. The selective rule gained 0.0248 mean utility over risk, but using 1.303 fewer actions per episode accounts for 0.0261 of that difference under Eq.~\eqref{eq:G}. The preference depends on the cost of overriding the gait.
+
+\begin{table}[t]
+\caption{\textbf{Recovery and intervention rate (\%).} Success uses all episodes. Action rates use reachable probes. Raw rules omit filtering and the margin. Greedy hindsight uses outcomes unavailable at inference.}
+\label{tab:rules}
+\small\centering\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Main}&\multicolumn{2}{c}{Faster}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Rule&Success&Act&Success&Act\\\midrule
+Frozen &77.34&0&66.49&0\\
+Heuristic &76.65&11.86&66.49&11.67\\
+Candidate risk &83.13&75.39&73.78&70.82\\
+Static GRU, raw &82.64&83.55&72.34&90.00\\
+Static GRU, selective &82.52&9.68&70.95&9.77\\
+Aggregate GRU, raw &83.19&84.22&72.28&80.50\\
+Aggregate, selective &82.38&5.80&66.90&3.95\\\midrule
+Greedy hindsight &95.66&11.81&93.06&17.13\\\bottomrule
+\end{tabular*}
+\end{table}
+
+\lead{Faster commands}
+The pooled gain of 4.46\,pp came entirely from CTS. Of 77 net additional successes, motor loss on CTS contributed 82, offset by losses elsewhere. At higher speed the selector trailed risk by 2.84\,pp [1.27, 4.40]. First-probe gains with a nominal tail averaged 4.86\,pp on main and 0.98 on faster trials. The second probe added 0.32 and 3.47\,pp respectively, before rounding totals. The second decision accounted for most of the faster gain.
+
+\par\penalty-500\clubpenalty=10000\lead{Aggregation}
+Relative to static selection, selective aggregation changed success by $-0.14$\,pp [$-0.95$, 0.69] on main and $-4.05$ [$-5.03$, $-3.07$] on faster commands. The raw faster rates were similar (72.28\% and 72.34\%). The selective comparison changes the training states of both networks and the calibrated margin. It cannot isolate a single cause.
+
+\subsection{Does controller identity help?}
+For matched feedforward predictors, replacing absolute returns by paired differences with the controller code masked improved main success by 1.74\,pp [0.67, 2.84]. With identity enabled, the change was 0.95\,pp [$-0.17$, 2.05]. Adding identity to the paired predictor changed success by $-0.81$\,pp [$-1.50$, $-0.14$] on main and +0.17 [$-0.93$, 1.33] on faster trials. A history can already encode gait-specific behavior. The matched controls provide no consistent evidence for the extra scalar and do not isolate its contribution in the recurrent selector.
+
+Training an unfiltered GRU only on CTS and testing on MoE gave $-2.49$\,pp [$-4.17$, $-0.81$] on main. Reverse transfer gave +2.31 [$-0.69$, 5.32]. These models retained source statistics with the identity input disabled. Both benefited from a bank and architecture selected using both controllers.
+
+\subsection{Where were MoE recoveries lost?}
+An exploratory analysis after opening the test compared first decisions on histories where frozen control failed and at least one action succeeded with a nominal tail. MoE had 48 such histories. Across 144 evaluations of these histories, 23 had no positive predicted gain, 67 lost all positive choices to the risk filter, 48 failed the margin, two selected a failing maneuver and four succeeded. The corresponding CTS count was 177 successes in 417 evaluations. These categories describe the decision sequence. A rejected option need not have been successful.
+
+On all MoE first histories the raw winner saved 42 outcomes and lost 26. Risk filtering left 19 saves and 17 losses. The margin left four saves and one loss. The second decision reversed this small net gain. \par The gap to hindsight reflects both limited ranking quality and the cost of abstaining. On main across controllers, 58.05\% of interventions yielded nonpositive charged utility gains and the rule missed 76.59\% of reachable positive-gain opportunities. These local utility counts differ from binary changes at the end of the episode.
+
+\section{Limitations and discussion}\label{sec:limits}
+\lead{Normalization after failure}
+Although motor output stopped after a fall, the actors continued updating. Ten of 2,736 distinct second-probe training histories had previous-action magnitudes above 100, all from already failed MoE impulse trials. The largest was about $2.97\times10^6$. The static fit included 15 failed rows among 1,920. Standard deviations for the 12 previous-action channels ranged from 181 to 3,870, versus 0.71 to 1.86 on reachable static histories alone. Clipping after standardization cannot recover the lost scale.
+
+In a post hoc check on selection histories, substituting the training mean for previous actions changed only 16 of 1,152 raw static choices. Replacing joint angles changed 706. Low sensitivity to previous actions is consistent with compressed inputs. The effect of correcting normalization on recovery remains unknown. We left the fits frozen after test access.
+
+\balance
+\lead{Benchmark boundaries}
+We ran the official RoboGauge 1.1.9 Stress protocol locally on the two frozen exports \cite{wu}. Reaggregating 2,381 native seed records across 63 cells per policy reproduced scores of 0.5539349206349206 for CTS100 and 0.6734317460317462 for MoE-CTS137. The explicit difficulty-level term accounts for 0.11857 of the 0.11950 gap. Flat scores were 0.664233 and 0.664211. The full score mixes selected difficulty and execution quality.
+
+The upstream evaluator uses MuJoCo 3.2.3, noise, delay, goal logic and level search, with recorded exceptions retained. The local launcher inherited a different PyTorch build from the upstream environment specification. We report no Stress score for LiteWorld. Mapping the scheduled probes onto these goals would require an additional trigger policy.
+
+\lead{External validity}
+The six families have equal weight by design. A robot encountering mostly force disturbances would face a different mix. The two related actors, large disturbances, inactive motor limits, fixed timing, short follow-up and clean sensing constrain interpretation. The faster split changes only one command range. None of the experiments validates continuous monitoring, long-term stability or hardware safety.
+
+\section{Computational cost and reproduction}
+Simulation dominated the computational budget. Each arm was charged 23,376,000 training physics steps, including prefixes, or 35,078,400 with shared selection and calibration. Deduplicating identical trajectories reduced the actual cost of those stages across arms to 53,992,800 steps. The \repo{results/cc/registry.jsonl}{experiment registry} records 274,967,550 steps over 15 completed internal collection stages. This total excludes official Stress runs, interrupted work, verification and rendering.
+
+The 42 fits used 17,280 optimizer updates and 50.74\,s logged fitting time on a GTX 1650. In \repo{results/cc/latency.csv}{warm single-thread CPU measurements} on an i5-10300H, median static selective latency ranged from 1.53 to 2.60\,ms by seed. The highest seed-specific 95th percentile was 3.41\,ms over 384 batch-one decisions per fit. This timing excludes sensing, actor inference, communication and simulation. A 20\,ms control period alone does not establish real-time performance.
+
+\lead{Reconstructing a decision}
+The \repo{docs/cc/SCHEDULE.md}{sampling schedule} sets the key to $10^6 j+10^4 k+i$ for split $j$, family $k$ and replicate $i$. For example, key 7040003 is main split 7, motor family 4, replicate 3. The \repo{results/cc/id_choices.json}{choice record} indexes a first action, second action and shared second-state row per controller and fit. Reproduction first checks that the stored first action generated that row. Reading the second no-op column then supplies the intermediate outcome in Eq.~\eqref{eq:tel}. Reading the chosen column supplies the final outcome. The \repo{scripts/cc_release_audit.py}{independent reader} repeats these joins, checks the archive digest and recomputes the paired intervals without importing the original statistics code.
+
+\section{Conclusion}
+A short correction can improve subsequent unassisted tracking for CTS100 in these simulations. Most of the measured gain came from two persistent changes, motor degradation and payload. MoE had recoverable failures in hindsight but the selector converted few of them into successes. The pooled estimate therefore supports a narrower conclusion than the original cross-controller objective. Decisions about intervention also depend on whether the goal is to maximize recovery or to limit overrides.
+
+\lead{Materials and disclosure}
+The \repo{docs/cc/INSTALL.md}{release guide} links the archived branches, frozen fits and executable checks. The \repo{docs/cc/SCIENTIFIC_REVIEW.md}{scientific review} records protocol changes and secondary analyses. This independent project uses the repository maintainer's public handle. Codex assisted with implementation, auditing and preparation of the report. Figures use measured records and MuJoCo renders.
+\par
+\clearpage\nobalance\balance
+\begingroup\normalsize
+\bibliographystyle{unsrt}
+\bibliography{references}
+\endgroup
+\end{document}

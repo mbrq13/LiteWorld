@@ -38,6 +38,15 @@ profiles contribute flat and wave at friction 0.6 once per policy. The
 match the native final aggregates. Checkpoint and profile scores apply
 only to their own subsets.
 
+The [recorded environment][profile] used MuJoCo 3.2.3 and PyTorch
+2.5.1+cu121 with CUDA disabled. The [local dependencies][deps] and
+[study lock](../../requirements.lock) differ from the optional
+[upstream runtime group](https://github.com/wty-yy/RoboGauge/blob/add2c7ee0185ea8fd93d242f86e1c8cac6e9913b/pyproject.toml)
+in PyTorch, Pillow and Matplotlib versions. The archived benchmark
+follows the official task and scoring code. It was run locally, without
+a leaderboard submission. Offline reaggregation verifies the saved results
+independently of any numerical drift in new rollouts.
+
 Each terrain has nine friction coefficients from 0.2 to 1.0 in increments
 of 0.1, with zero added mass. On non-flat terrain, RoboGauge binary-searches
 levels 1–10, accepting a level when at least four of seeds 0–4 reach the
@@ -119,8 +128,8 @@ Each policy directory can contain either native `logs/` or `logs.tar.gz`.
 
 ```bash
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
-export PYTHONPATH="$PWD/.cache/cf/deps:$PWD/src"
-.venv/bin/python scripts/cc_stress_verify.py > .cache/stress-check.csv
+PYTHONPATH="$PWD/.cache/cf/deps:$PWD/src" \
+  .venv/bin/python scripts/cc_stress_verify.py > .cache/stress-check.csv
 cmp .cache/stress-check.csv results/cc/gauge/stress.csv
 ```
 

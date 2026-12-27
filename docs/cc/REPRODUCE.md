@@ -9,18 +9,19 @@ is required. Keep existing environments and historical versions intact.
 
 ## Environment
 
-For a new checkout, install the locked versions as follows.
+For the CPU demo, replay and tests, start with [installation](INSTALL.md).
+For a fresh CUDA training checkout, use the original study lock below.
 
 ```bash
 export UV_CACHE_DIR="$PWD/.cache/uv"
-uv venv --python /usr/bin/python3 .venv
+uv venv --python 3.10 .venv
 source .venv/bin/activate
 uv pip install -r requirements.lock --extra-index-url https://download.pytorch.org/whl/cu121 --index-strategy unsafe-best-match
 uv pip install --no-deps -e .
 export PYTHONPATH="$PWD/src" OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 ```
 
-For local simulation and official evaluation use the following separate
+For the full Go2 study tests and official evaluation, install a separate
 dependency tree. It contains MuJoCo 3.2.3 for RoboGauge. The local study
 uses 3.3.7. Only the official launcher inserts the secondary import paths.
 

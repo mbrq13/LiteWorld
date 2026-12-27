@@ -34,3 +34,33 @@ MUJOCO_LOG.TXT
 
 /results/cc/gauge/experiments/*/*/logs/
 /results/cc/gauge/experiments/*/*/.lock
+
+# Machine-local credentials and Python/build artifacts
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.venv-*/
+build/
+dist/
+.coverage
+htmlcov/
+.mypy_cache/
+.ipynb_checkpoints/
+.DS_Store
+/media/*.tmp.mp4
+
+# Keep the finished paper and source figures, exclude TeX intermediates
+/paper/*.aux
+/paper/*.bbl
+/paper/*.blg
+/paper/*.fdb_latexmk
+/paper/*.fls
+/paper/*.log
+/paper/*.out
+/paper/*.synctex.gz
+/paper/*.toc
+/paper/main.pdf

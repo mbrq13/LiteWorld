@@ -162,7 +162,7 @@ study's MuJoCo 3.3.7 is separate.
 ```bash
 export PYTHONPATH="$PWD/src" OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 export CUDA_VISIBLE_DEVICES=""
-py=/home/mbrq/Personal/LiteWorld/.venv/bin/python
+py="$PWD/.venv/bin/python"
 "$py" -m pytest -q tests/test_cc_gauge.py
 "$py" scripts/cc_gauge.py fixtures > .cache/replay_fixtures.json
 "$py" scripts/cc_gauge_exports.py > .cache/replay_exports.json
