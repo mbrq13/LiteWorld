@@ -1,6 +1,7 @@
 """Gated fresh-data, three-fit comparison on one scheduled correction."""
 
 import argparse
+import fcntl
 import hashlib
 import io
 import json
@@ -14,7 +15,7 @@ from liteworld.campaign import authority, learning
 from liteworld.campaign.physics import FIXED, SHAPED
 from liteworld.campaign.screen import CONTROLLERS, table
 from liteworld.campaign.statistics import SEEDS, nominal, paired_effect
-from liteworld.campaign.watchdog import persist, read
+from liteworld.campaign.watchdog import GPU_LOCK, persist, read
 from liteworld.cc.deploy import Selector as LegacySelector
 from liteworld.cc.sim import ACTIONS
 
@@ -54,13 +55,14 @@ def model_path(directory, key, seed):
     return directory / f"{key}.{seed}.pt"
 
 
-def fit_one(train, output, spec, seed, progress, done, total):
+def fit_one(train, output, spec, seed, progress, done, total, device="cpu"):
     objective, context, auxiliary = spec
     key = "-".join(str(word) for word in spec if word is not None)
     path = model_path(output, key, seed)
     manifest = path.with_suffix(".json")
     lineage = {
         "model": key,
+        "device": device,
         "seed": seed,
         "steps": 320,
         "learner_sha256": hashlib.sha256(Path(learning.__file__).read_bytes()).hexdigest(),
@@ -74,7 +76,13 @@ def fit_one(train, output, spec, seed, progress, done, total):
         model.load_state_dict(torch.load(io.BytesIO(raw), weights_only=True))
         return model.eval()
     model = learning.fit(
-        *train, context=context, objective=objective, seed=seed, steps=320, auxiliary=auxiliary
+        *train,
+        context=context,
+        objective=objective,
+        seed=seed,
+        steps=320,
+        auxiliary=auxiliary,
+        device=device,
     )
     temp = path.with_suffix(".tmp")
     torch.save(model.state_dict(), temp)
@@ -197,7 +205,7 @@ def latency(model, tensors):
     return float(np.median(timings[8:]))
 
 
-def pilots(output, bank):
+def pilots(output, bank, device="cpu"):
     for split in SPLITS:
         authority.verified_panel(output / f"{split}.json", output / split)
     data = {split: load_dataset(output / split, bank) for split in SPLITS}
@@ -236,6 +244,7 @@ def pilots(output, bank):
                 output / "fit_progress.json",
                 index * len(SEEDS) + n,
                 len(CONTEXTS) * len(SEEDS),
+                device,
             )
             key = "-".join(str(word) for word in spec if word is not None)
             row_data, _, tensor_data = data["margin"]
@@ -361,7 +370,13 @@ def run(args):
     persist(args.output / "pilot_design.json", design_record)
     if args.phase == "fit":
         torch.set_num_threads(1)
-        pilots(args.output, bank)
+        if torch.cuda.is_available():
+            GPU_LOCK.parent.mkdir(parents=True, exist_ok=True)
+            with GPU_LOCK.open("a") as claim:
+                fcntl.flock(claim, fcntl.LOCK_EX)
+                pilots(args.output, bank, "cuda")
+        else:
+            pilots(args.output, bank)
         return
     split, count, sham = SPLITS[args.phase]
     template.update(

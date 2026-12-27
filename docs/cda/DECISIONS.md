@@ -165,3 +165,9 @@ The completed training acquisition retains its recorded descriptor. Subsequent
 checks use those immutable descriptors and verify complete shard membership,
 hashes, and horizon before fitting. Qualification is reconstructed from the
 verified authority panel at pilot startup.
+
+Before any four-family fit, a hardware probe using its training inputs
+measured median 2.48 s on CPU and 1.09 s on CUDA for 160 updates, with
+34.5 MB peak CUDA allocation. The 21 four-family fits use the exclusive GPU
+queue in float32. The early-force and continuous residual pilots remain CPU
+workloads. The device allocation leaves the experimental arms and labels fixed.
