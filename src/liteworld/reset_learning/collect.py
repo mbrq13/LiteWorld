@@ -35,6 +35,7 @@ def pack(snapshot, contacts):
     for field in ("last", "frames", "tail"):
         record.pop(field)
     record["scenario"] = asdict(t.scenario)
+    record["snapshot_controller"] = snapshot.controller
     return (
         snapshot.integration,
         *snapshot.parameters,
@@ -42,7 +43,7 @@ def pack(snapshot, contacts):
         np.asarray(t.frames),
         np.asarray(t.tail),
         np.asarray(contacts).reshape(-1, 3),
-        *(memory.numpy() for memory in snapshot.memory.values()),
+        *(snapshot.memory[actor].numpy() for actor in POLICIES),
         json.dumps(record),
     )
 
@@ -50,6 +51,8 @@ def pack(snapshot, contacts):
 def unpack(values, controller):
     integration, mass, friction, gain, last, frames, tail, _, cts, moe, raw = values
     metadata = json.loads(str(raw))
+    if metadata.pop("snapshot_controller", controller) != controller:
+        raise ValueError("Snapshot controller does not match requested controller")
     t = _Trial(**{k: metadata[k] for k in ("kind", "level", "speed", "onset", "bearing")})
     meta = metadata.pop("scenario")
     meta["joints"] = tuple(meta["joints"])

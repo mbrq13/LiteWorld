@@ -12,6 +12,12 @@ Can a 0.30-second correction help a quadruped recover once its original controll
 
 [film]: https://raw.githubusercontent.com/mbrq13/LiteWorld/main/media/comparison.mp4
 
+## Counterfactual reset sampling
+
+A local follow-up tested whether querying states with action-sensitive outcomes improves a learned stopping rule. At matched physical-step caps, the sensitivity sampler acquired more discordant labels. Validation recovery differed by −0.13 percentage points from uniform acquisition (95% CI −1.69 to +1.30). The three calibration designs also missed the prespecified margin above the strongest fixed intervention. The final test sets remain reserved.
+
+[Technical report](paper/crs_report_v0.pdf) · [Experiments](docs/research/EXPERIMENTS.md) · [Reproduce](docs/research/REPRODUCE.md) · [MuJoCo clip](media/crs_duration.mp4)
+
 ## Follow-up campaign
 
 The follow-up found substantial hindsight recovery opportunity under capped actuation, but the learned selector did not meet the competitive validation gate. Across 128 independent perturbation keys and three fits, the selected paired learner improved on frozen control by **0.78 percentage points** [−0.65, 2.34] and trailed the selected candidate-risk control by **1.30 points** [−3.52, 0.78]. The final test sets remain reserved.

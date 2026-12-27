@@ -33,10 +33,12 @@ class PhysicalPool(ReplayPool):
         indices = (2 * chosen[:, None] + np.arange(2)).ravel()
         actual = []
         steps = 0
+        costs = []
         for i in indices:
             row = self._rows[i]
             sim = simulator(row["policy"])
             results = []
+            before = steps
             for stage, release in (("start", True), ("15", True), ("30", True), ("30", False)):
                 self.restore(sim, row, stage)
                 steps += 10 * (END - sim._trial.tick)
@@ -47,6 +49,7 @@ class PhysicalPool(ReplayPool):
             if results != row["outcomes"]:
                 raise ValueError(f"Restored outcome differs for {row['policy']} {row['key']}")
             actual.append([r["success"] for r in results])
+            costs.append(steps - before)
         self.available[chosen] = False
         y = np.asarray(actual)
         return Purchase(
@@ -57,6 +60,7 @@ class PhysicalPool(ReplayPool):
             self.eligible[indices],
             steps,
             np.asarray(probability),
+            np.asarray(costs).reshape(-1, 2).sum(1),
         )
 
 

@@ -61,3 +61,39 @@ conditional draw weights as an exploratory training ablation. These are
 not inclusion-probability weights for inference on the whole pool. Fit
 compact nonlinear alternatives as an estimation ablation only if it can be
 done within the small pilot budget. Final keys stay closed.
+
+The exploratory benchmark also includes a release-risk regressor and a
+fixed attitude/rotation heuristic at the uniform 96-purchase budget. The
+risk threshold is 0.35 for predicted release failure. The analytical rule
+uses projected gravity norm above 0.15 or angular speed above 0.8 rad/s in
+roll and pitch. These controls were added after the primary pilot was run,
+without looking at their scores. They remain descriptive.
+
+The preliminary common-cap implementation stopped at a batch boundary.
+The reported contrast stops before the next scenario would exceed the cap,
+reusing its recorded within-batch ordering and probabilities. This reduces
+unused budget without changing the equal-count experiment.
+
+The independent review caught an inherited field that logged the sham onset
+instead of the simulated gain-loss onset. The original shard bytes and hashes
+are preserved. The release loader uses the authoritative `scenario.onset` for
+all event-relative analyses, and the simulator outcome writer now emits it.
+The error did not affect dynamics, features, recovery ticks, reward scoring,
+or the acquisition contrast. The replay loader also verifies the complete
+key and controller panel against the locked configuration.
+
+## Final decision
+
+At a common step cap, sensitivity acquired more discordant outcomes than
+uniform coverage and changed validation recovery by −0.13 percentage points
+[−1.69, +1.30]. Uniform sampling at 96 purchases exceeded the fixed 900 ms
+point estimate by 1.04 points, with a confidence interval spanning zero.
+The compact GPU ablations showed no reliable advantage over the fixed
+duration. The 48 nominal keys are insufficient for a two-point harm margin.
+Close the pilot before extended training. The final reserves 206–208,
+216–218, 226–228 and historical 109–111 remain unopened.
+
+Disagreement yield is distinct from deployed value. The data support doing
+small, cost-accounted physical and observability checks before investing in
+a stronger estimator. They do not support a preference for the proposed
+sampler, privileged teacher, recurrent architecture, or residual RL upgrade.

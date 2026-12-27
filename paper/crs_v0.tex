@@ -1,0 +1,117 @@
+\documentclass[10pt,letterpaper,twocolumn]{article}
+\usepackage[margin=.76in,headheight=13pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,newtxtext,newtxmath,microtype}
+\usepackage{graphicx,booktabs,caption,fancyhdr,cite}
+\usepackage[colorlinks,allcolors=blue]{hyperref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape LiteWorld / Counterfactual reset sampling}
+\fancyhead[R]{\small Technical report v0}
+\fancyfoot[C]{\small\thepage}
+\setlength{\columnsep}{.25in}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\begin{document}
+\twocolumn[{
+\centering
+{\LARGE\bfseries Counterfactual Reset Sampling for\\[2pt]
+Quadrupedal Recovery\par}
+\vspace{8pt}
+{\large Mitshell Ramos\par}
+\vspace{10pt}
+\begin{minipage}{.94\textwidth}
+\small\textbf{Abstract.}
+A disrupted gait may need help, yet some reachable states offer no meaningful choice between continuing a correction and releasing it. We test whether targeting states with action-sensitive outcomes improves acquisition for an adaptive stopping rule. We preserve the simulator integration state and frozen actor memory, branch under common actuator fault schedules, and count the physical substeps of every rollout. On a 96-scenario validation panel using two Go2 controllers and three independent fits, a sensitivity-weighted sampler purchased more discordant labels at a common physical-step cap. Its stopping policy changed recovery by $-0.13$ percentage points versus uniform acquisition (paired 95\% interval $[-1.69,1.30]$). Across three distinct calibration designs, perfect choice of an active duration improved the best fixed duration by at most 3.13 points. This limited headroom and the validation results failed the criteria for scaling or opening final tests. The outcome separates informative-label acquisition from reliable improvements in locomotion.
+\end{minipage}\par\vspace{10pt}
+}]
+
+\section{Introduction}
+Localized actuator degradation may be recoverable without intervention. A prolonged correction can also outlast its benefit, shifting the load after the motors regain authority. The scientific question is whether selecting reachable states by predicted action sensitivity helps a stopping policy allocate corrective effort. Difficult states include those in which no tested action can succeed. Their severity alone cannot indicate the value of a counterfactual query.
+
+Prior LiteWorld evaluations found gains on CTS100 and a null effect on MoE-CTS137. A later capped-torque study found substantial action-bank headroom, yet the learned paired selector gained 0.78 points against frozen control and trailed a risk comparator by 1.30 points. The current experiment holds the intervention class fixed and tests timing and acquisition. It inherits neither the earlier action-choice effect nor the claims of an unlocated duration pilot.
+
+\section{Related Work}
+OmniReset and AlphaNIST use diverse resets and scalable simulation to expose successful manipulation trajectories \cite{yin2026omnireset,zhang2026alphanist}. Success-guided sampling balances difficult and easy situations by estimated success \cite{zhang2026sgs}. Reset-aided exploration, adaptive domain randomization and learnability curricula already use state access or dynamics search to improve data collection \cite{mhammedi2024resets,mehta2019adr,rutherford2024sfl}. Our question is a narrower experimental contrast between acquisition criteria at the same query interface and physical budget.
+
+Rollout sampling compares the cost and value of spending simulation on additional states or actions \cite{dimitrakakis2008rollout,dimitrakakis2008bounds}. RESCUE distinguishes a valid alarm from an actionable one \cite{ahmedt2026rescue}. Recent work compares stopping against replanning and finds limited gains from learned adapters on strong locomotion bases \cite{xu2026bcp,li2026adapter,wang2026stairs}. The present experiment compares release and predefined continuations from identical, reached legged-robot states and evaluates whether the return on the query materializes in a deployable rule.
+
+\section{Formulation}
+Let $H_t$ be the information available from causal proprioceptive history and the intervention stage. The hidden state includes pose, contacts, simulator and actor memory, and physical changes. The bounded action combines the original frozen command with residual joint targets. Torque demand is clipped before actuator gain is applied. The policy sees its executed targets in its next observations and receives no fault labels or simulator clock. The start opportunity is scheduled by the experiment.
+
+For outcome scores $S$ on release and $L$ on a specified continuation from the same state, let $D=L-S$ and $m(H)=\mathbb E[D\mid H]$. With a constant continuation penalty $\lambda$, continuation is optimal for the two fixed policies precisely when $m(H)>\lambda$, with arbitrary tie-breaking at equality. For nested information $\mathcal F_0\subseteq\mathcal F_1$ and the same reward and decisions, the gain in Bayes value is
+\[
+\frac{1}{2}\mathbb E\!\left[\left|m_1-\lambda\right|-
+                                  \left|m_0-\lambda\right|\right]\ge 0 .
+\]
+This follows from the positive-part identity, the tower property, and conditional Jensen. Equality holds when the refined conditional mean does not cross the threshold with positive probability on both sides within any coarse information cell. The identity cannot value a delayed intervention with a different reached state or stopping set.
+
+An irreversible finite-horizon stop has a Bellman maximum of release value and the expected value of a one-stage continuation followed by optimal future decisions \cite{becker2019stopping}. Our labels at 15 ticks compare release now against a fixed 30-tick policy. At 30 ticks they compare release now against a fixed 45-tick policy. These are one-step fixed-tail targets. Their chronological composition is evaluated on the appropriate reached history and does not solve the full Bellman problem.
+
+\section{Experimental Setup}
+We use native MuJoCo 3.3.7 for both actors and preserve caps of 23.7 Nm for hips and thighs and 45.43 Nm for calves. A controller update comprises ten 2\,ms physics steps. In the global and coupled-leg calibration, loss of 50--70\% starts at a random phase. A subset of episodes restores either 35\% or 80\% of that loss, with abrupt, gradual and nonmonotone profiles. An earlier broad distribution ranged from 10--85\% loss and included full early restoration. The third calibration switches from global boost to stance-weighted boost after the first 15 ticks.
+
+The fixed bank is no action and 15, 30, or 45 ticks of boost. All candidates score at tick 205 after returning to the original gait. Outcomes are sustained tracking after surviving the episode. We record whole-trajectory tracking RMSE, energy, fall, intervention length and a saturation proxy. Each episode is reconstructed with its complete integration state, actor memory, joint history and physical schedule. Passive dynamics continue after first fall.
+
+A pool of 144 training scenarios exposes two stages for both actors. The common prefix follows each actor to the later reachable decision boundary. A query buys all full-endpoint outcomes for one physical scenario. A guarded runner evaluates label acquisition by hiding outcomes until purchase and replaying selected purchases from serialized states. The pool includes failed and inactive states, while the loss only uses stages with a live decision. Equal-count tests purchase 24, 48 or 96 scenarios. A separate cap gives each strategy 550,000 tail substeps in addition to the common prefix cost.
+
+Uniform queries serve as the primary comparator. Other heuristics prioritize high failure probability, diverse history signatures, intermediate predicted success, change in predictions across batches, or sensitivity. For release probability $\hat p$ and an ensemble of continuation contrasts $\hat d_b$, the sensitivity score is proportional to $4\hat p(1-\hat p)+2\bar d^2+\operatorname{sd}_b(\hat d_b)$. A 25\% uniform mixture preserves coverage over remaining pool states. Reported probabilities are sequential draw probabilities. The clipped inverse-draw-weight ablation does not estimate evaluation error under the pool distribution.
+
+Validation uses 96 new physical keys, assessment of healthy walking 48 nominal keys, and descriptive shift tests 48 new higher-speed keys with pushes. Intervals resample whole physical keys within fault support strata. Fits and controllers remain paired inside each key. Bootstrap intervals condition on the observed three training seeds.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.93\textwidth]{figures/crs_results.pdf}
+\caption{Left, full-episode recovery across three independent calibration panels. Right, validation estimates for sensitivity minus uniform acquisition under equal scenario counts or a common physical-step cap. Intervals show paired 95\% scenario bootstrap bounds.}
+\end{figure*}
+
+\section{Results}
+\subsection{Physical ceiling and continuation opportunity}
+The first calibration (24 keys) returned zero duration disagreements and 97.92\% pooled recovery for every active duration. The second (48 keys) had 10.94\% live stage disagreement. The strongest fixed duration reached 80.21\%, and the hindsight bank added 3.13 points. Restricting to MoE-CTS137 produced zero gain over that actor's strongest fixed duration. The third (64 keys) produced 8.59\% disagreement and 1.56 points of hindsight gain over the strongest fixed duration. All three missed the prespecified joint diagnostic gate.
+
+On separate validation keys, frozen recovery was 55.73\%, fixed 900\,ms reached 76.04\%, and choosing the best active duration per trajectory reached 78.65\%. The large difference from frozen control is mostly accessible to a fixed action schedule. The best hindsight duration can add only 2.60 points on that panel. Longer boosting helps under some scenarios and its effect is not a case for a learned stop without further evidence.
+
+\subsection{Acquisition and stop predictors}
+At the common step cap, sensitivity purchased 32.67 discordant pairs on average, compared with 27.33 under uniform sampling. Mean measured total cost, including the common prefix, was 860,333 and 858,087 substeps respectively. A separate replay from saved simulator states checked 16 scenario purchases per method for exactly matching continuation outcomes and costs. In this replay sensitivity yielded 14 discordant labels for 141,280 tail steps, compared with five for 142,880 steps under uniform.
+
+The extra discordant labels did not improve validation recovery. Sensitivity minus uniform was $-0.13$ points $[-1.69,1.30]$ at the step cap and $-1.04$ points $[-2.60,0.26]$ at 96 scenarios. Uniform acquisition at 96 cases gained 1.04 points against the 900\,ms fixed baseline, with a paired interval $[-0.65,3.13]$. The sensitivity learner tied that baseline in the weighted point estimate and used about 31 active ticks on average. Shorter interventions are a measurable resource outcome. Equal recovery or nominal retention cannot be established from an interval including possible losses.
+
+A release-risk-only regressor and an attitude/rotation threshold changed recovery by $-2.47$ and $-6.25$ points respectively against the fixed baseline. These exploratory controls use the same correction and intervention stages. The paired bootstrap weights two-leg and global-fault strata equally. The raw percentages above use the realized two-to-one mixture. No nominal failures were observed for the highlighted rule on 48 keys. The one-sided 95\% bound of 6.05\% is too wide for the nominal margin.
+
+A GPU pilot compared MLP, GRU and TCN encoders, single-frame input, and direct delta, marginal, and joint response heads at the same uniform budget. None showed a clear improvement over the locked fixed-duration baseline. The joint head allocates probabilities to $00,01,10,11$ outcomes of the ordered release/continue pair and estimates advantage by $P_{01}-P_{10}$. Episodic outcomes and per-step loss curves accompany this report. Results do not distinguish objective family from finite model capacity or poor signal for decision-sensitive states.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/crs_duration.png}
+\caption{Synchronized MuJoCo frames from calibration key 211000035. The 300\,ms boost fails recovery and the 900\,ms option succeeds. The example illustrates the matched branch contrast.}
+\end{figure}
+
+\subsection{Simulation throughput}
+On an SM~7.5 GTX 1650, steady precomputed-control replay in MuJoCo Warp scaled from 1.86k substeps/s with eight worlds to 55.13k with 512. At 64 worlds it reached about 13.42k, versus 5.73k in native CPU replay on one core. At two worlds Warp was slower (478 steps/s). The paired 100\,ms trace had micrometer-scale base position differences. It isolates numeric replay under saved controls and cannot establish closed-loop equivalence or real-time speedup. A pinned MJX runtime reached CUDA but rejected Go2 cylinder-box contacts. Newton's CUDA particle smoke check ran, with the driver below its supported requirement. We retained native MuJoCo for closed-loop physical evaluation and used the GPU for compact models.
+
+\section{Conclusion and Limitations}
+The experiment gives direct evidence that a sampling rule can acquire more action-discordant labels while producing no better stopping decisions after training. The small hindsight duration margin is a separate physical limit. Shallow failure detection, action ranking, and release choices need stronger baselines and an interface with controllable hold/release tradeoffs before final testing is justified.
+
+The actors share embodiment and training lineage, and scheduled starts in sham episodes prevent nominal noninferiority claims for autonomous intervention. Early stopping cannot restart a correction. The simulator fault process is an approximation to power loss. No hardware or unannounced event detection was evaluated. Independent review covers simulator restore parity, scoped statistics, comparable label budgets and what these results establish. The final reserves remain unopened.
+
+\section*{Reproducibility}
+The archive contains the three calibration panels and four diagnostic splits,
+saved state and actor arrays, and the complete branch outcomes. Each shard
+has a digest tied to a locked configuration. The learner artifacts include
+query order and probabilities, input normalization, and model parameters.
+The CUDA pilot also includes optimizer state and RNG records. The release
+includes per-episode paired decisions and a script to resynthesize the figures.
+Restoration was checked against independently executed no-op and active
+continuations. The live audit checked the candidate selector on 24 validation
+actor trajectories and only consumed its second-stage history when reached.
+
+The archived fault onset used for analysis is \texttt{scenario.onset}. This
+field records the actual simulated onset. Earlier raw outcome dictionaries
+also carry an inherited sham clock. The raw shard checksums are preserved and
+the analysis loader applies the documented metadata correction.
+
+\small
+\bibliographystyle{plain}
+\bibliography{../docs/research/references}
+\end{document}

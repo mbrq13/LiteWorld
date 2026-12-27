@@ -22,15 +22,39 @@ TAIL_CAP = 550_000
 
 def data(path):
     marker = read(path / "complete.json")
+    manifest = read(path / "manifest.json")
+    cfg = next(
+        (
+            p
+            for p in Path("configs").glob("crs_*.json")
+            if hashlib.sha256(p.read_bytes()).hexdigest() == manifest["config_sha256"]
+        ),
+        None,
+    )
+    if cfg is None:
+        raise ValueError(f"Unknown acquisition design: {path}")
+    prefix, count = read(cfg)[manifest["split"]]
+    expected = {(prefix * 1_000_000 + i, actor) for i in range(count) for actor in POLICIES}
     rows = []
-    for name, expected in marker["files"].items():
+    for name, digest in marker["files"].items():
         blob = (path / name).read_bytes()
-        if hashlib.sha256(blob).hexdigest() != expected:
+        if hashlib.sha256(blob).hexdigest() != digest:
             raise ValueError(f"Wrong digest: {path / name}")
         if name.endswith(".json"):
             rows += read(path / name)
-    if len(rows) != marker["n"] or len({(r["key"], r["policy"]) for r in rows}) != len(rows):
+    if (
+        len(rows) != marker["n"]
+        or len(rows) != len(expected)
+        or {(r["key"], r["policy"]) for r in rows} != expected
+    ):
         raise ValueError("Incomplete scenario panel")
+    for row in rows:
+        if np.shape(row["history"]) != (3, 10, 45) or len(row["outcomes"]) != 4:
+            raise ValueError(f"Invalid branch structure: {row['key']}")
+        for branch in row["outcomes"]:
+            # Early acquisition revisions logged the inherited sham clock.
+            # The scenario schedule held the physical fault onset throughout.
+            branch["onset"] = row["scenario"]["onset"]
     return rows
 
 
@@ -55,6 +79,8 @@ def train(batches, variant):
     penalty = 32 * np.eye(x.shape[1])
     if variant == "marginal":
         target = np.stack((release, cont), axis=-1).reshape(-1, 2)[eligible]
+    elif variant == "risk":
+        target = (1 - release).ravel()[eligible]
     elif variant == "joint":
         target = np.eye(4)[(2 * release + cont).ravel()[eligible]]
     else:
@@ -75,6 +101,12 @@ def train(batches, variant):
 
 
 def predict(model, rows, variant):
+    if variant == "analytic":
+        frames = np.asarray([r["history"][1:] for r in rows])[:, :, -1]
+        unsafe = (np.linalg.norm(frames[..., 3:5], axis=-1) > 0.15) | (
+            np.linalg.norm(frames[..., :2], axis=-1) > 0.20
+        )
+        return unsafe.astype(float)
     x = feature_matrix([r["history"][1:] for r in rows], current=variant == "current")
     center, scale, w = model
     x = np.clip((x - center) / scale, -6, 6)
@@ -87,6 +119,8 @@ def predict(model, rows, variant):
         result = np.clip(result, 0, 1)
         total = np.maximum(result.sum(-1), 1e-12)
         return (result[..., 1] - result[..., 2]) / total
+    if variant == "risk":
+        return np.clip(result, 0, 1) - 0.33
     return np.clip(result, -1, 1)
 
 
@@ -128,6 +162,7 @@ def analyze(root):
         ("uniform", mode, 96) for mode in ("priority", "current", "joint", "marginal")
     ]
     strategy_specs += [("sensitivity", "importance", 96)]
+    strategy_specs += [("uniform", mode, 96) for mode in ("risk", "analytic")]
     strategy_specs += [(s, "delta", "cap") for s in STRATEGIES]
     fit_root = root / "fits"
     fit_root.mkdir(exist_ok=True)
@@ -141,16 +176,17 @@ def analyze(root):
                 if budget == "cap"
                 else selected[strategy][: budget // 8]
             )
-            model = train(batches, variant)
+            model = None if variant == "analytic" else train(batches, variant)
             acquisition = acquired_rows(batches)
-            np.savez_compressed(
-                fit_root / f"{name}.{seed}.npz",
-                center=model[0],
-                scale=model[1],
-                weights=model[2],
-                keys=np.concatenate([p.selected for p in batches]),
-                draw_probabilities=np.concatenate([p.probabilities for p in batches]),
-            )
+            if model is not None:
+                np.savez_compressed(
+                    fit_root / f"{name}.{seed}.npz",
+                    center=model[0],
+                    scale=model[1],
+                    weights=model[2],
+                    keys=np.concatenate([p.selected for p in batches]),
+                    draw_probabilities=np.concatenate([p.probabilities for p in batches]),
+                )
             name_metrics = {"arm": name, "seed": seed, "prefix_steps": initial, **acquisition}
             name_metrics["total_steps"] = initial + acquisition["tail_steps"]
             for split, rows in panels.items():

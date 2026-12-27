@@ -28,14 +28,30 @@ class Purchase:
     eligible: np.ndarray
     steps: int
     probabilities: np.ndarray
+    costs: np.ndarray
 
 
 def matched_cap(batches, tail_cap):
-    """Retain complete acquisition batches up to a common physical-step cap."""
+    """Retain chronological purchases up to a common physical-step cap."""
     steps = 0
     kept = []
     for batch in batches:
         if steps + batch.steps > tail_cap:
+            count = int(np.searchsorted(np.cumsum(batch.costs), tail_cap - steps, side="right"))
+            if count:
+                n = 2 * count
+                kept.append(
+                    Purchase(
+                        batch.selected[:count],
+                        batch.histories[:n],
+                        batch.release[:n],
+                        batch.continue_[:n],
+                        batch.eligible[:n],
+                        int(batch.costs[:count].sum()),
+                        batch.probabilities[:count],
+                        batch.costs[:count],
+                    )
+                )
             break
         kept.append(batch)
         steps += batch.steps
@@ -72,15 +88,20 @@ class ReplayPool:
         release, cont = paired_targets(rows)
         # Attribute all remaining branch work including no-op. A live service
         # would perform this work only for the selected scenarios.
-        cost = sum(r["physical_steps"] - 10 * (r["scenario"]["start"] + 30) for r in rows)
+        costs = (
+            np.array([r["physical_steps"] - 10 * (r["scenario"]["start"] + 30) for r in rows])
+            .reshape(-1, 2)
+            .sum(1)
+        )
         return Purchase(
             chosen,
             self.history[indices],
             release,
             cont,
             self.eligible[indices],
-            cost,
+            int(costs.sum()),
             np.array(probability),
+            costs,
         )
 
 

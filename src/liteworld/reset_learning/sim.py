@@ -134,6 +134,7 @@ class ResetSim(ClippedSim):
         t = self._trial
         return {
             **self.metrics(),
+            "onset": t.scenario.onset,
             "intervention_ticks": t.intervention_ticks,
             "saturated_ticks": t.saturated_ticks,
             "tracking_rmse": (t.tracking_square_sum / max(1, t.tick)) ** 0.5,

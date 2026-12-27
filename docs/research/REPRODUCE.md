@@ -36,3 +36,25 @@ Run `MUJOCO_GL=egl .venv/bin/python scripts/crs_demo.py media/crs_replay.mp4`
 for synchronized simulation of one calibration key. Capped torque and drive
 gain schedules match the reference collector. The clip was selected for a
 different 15- versus 45-tick outcome to illustrate the control mechanism.
+
+```bash
+sha256sum -c results/crs/archives.sha256 results/crs/report.sha256
+.venv/bin/python scripts/crs_verify.py results/crs
+.venv/bin/python -m liteworld.reset_learning.replay_policy runs/crs/diagnostic results/crs/policy_replay.json
+MPLBACKEND=Agg .venv/bin/python scripts/crs_evidence.py
+cd paper
+latexmk -pdf -halt-on-error -interaction=nonstopmode -jobname=crs_report_v0 crs_v0.tex
+```
+
+The release verifier covers 472 independent scenario keys and 944 actor rows.
+The bundles contain no upstream actor weights, credentials or final-reserve
+trials. The filenames in `archives.sha256` resolve from the repository root.
+Use the original pinned revisions in the shard manifests to reproduce the
+raw data. The current outcome writer corrects the fault-onset metadata.
+
+The original split-201 acquisition predates the first source commit. Its
+raw shard bytes and simulator source digest are available, and its key
+schedule and physics are reproduced by the broad-distribution path. A
+byte-for-byte regeneration from an independently tagged source revision
+was not established for split 201. The analytical, risk and topology
+changes are tracked in the decision log.
