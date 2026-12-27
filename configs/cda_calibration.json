@@ -1,0 +1,20 @@
+{
+  "budget_seconds": 172800,
+  "jobs": [
+    {
+      "id": "calibration",
+      "argv": [
+        ".venv/bin/python",
+        "-m",
+        "liteworld.campaign.screen",
+        "runs/cda/calibration",
+        "--workers",
+        "3"
+      ],
+      "timeout_seconds": 2400,
+      "progress": "runs/cda/calibration/progress.json",
+      "stall_seconds": 180,
+      "min_per_second": 0.1
+    }
+  ]
+}

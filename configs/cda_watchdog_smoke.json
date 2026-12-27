@@ -1,0 +1,38 @@
+{
+  "budget_seconds": 40,
+  "jobs": [
+    {
+      "id": "toy-completes",
+      "argv": [
+        "python3",
+        "-c",
+        "import time; time.sleep(1)"
+      ],
+      "timeout_seconds": 10
+    },
+    {
+      "id": "toy-fails",
+      "after": [
+        "toy-completes"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "raise SystemExit(7)"
+      ],
+      "timeout_seconds": 10
+    },
+    {
+      "id": "toy-blocked",
+      "after": [
+        "toy-fails"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "raise AssertionError('Must not run')"
+      ],
+      "timeout_seconds": 10
+    }
+  ]
+}

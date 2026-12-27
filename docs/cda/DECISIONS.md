@@ -1,0 +1,77 @@
+# Adaptive physical intelligence campaign
+
+Historical science anchor: `8082ab1`. Integration starts from the public descendant
+`a0d3fdb` to retain the released paper and demonstration history. Neither the
+new development data nor the new experiments use the historical held-out data
+for tuning. The historical replay audit is descriptive.
+
+## 2026-12-27, initial decision
+
+The cross-controller criterion failed historically. The two largest historical
+CTS cells accounted for 172 of 179 net gains over frozen control. MoE had
+ceiling recovery under the archived actuator and payload conditions, while the
+pooled difference versus candidate-specific risk includes an intervention charge.
+We will measure benchmark discrimination and recoverability for each controller
+before committing to a method or scaling training. Matching achieved coverage
+and comparing unpenalized utility are required controls.
+
+Pursue three falsifiable hypotheses in parallel.
+
+1. More useful physical authority exists outside short, global recovery
+   templates. Test bounded proportional residuals and longer command or residual
+   schedules with the same actor and restored state. Check delivered corrections,
+   downstream recovery, and effect over the existing library equally on both
+   controllers. An oracle result is hindsight opportunity.
+2. A history of observable commands, executed actions, and joint response can
+   identify recoverable shifts well enough to improve decisions. Test physics
+   supervision against equal-capacity generic history and action removal, with
+   fault severity and condition labels confined to training or diagnostic oracles.
+   Require independent control gains beyond prediction accuracy.
+3. Some useful gain can be allocated by a paired utility model after controlling
+   action frequency. Compare paired advantage, absolute return, candidate risk,
+   and constant or analytic correction at controlled matched interfaces.
+   Distinguish evaluation on the reached state from simulated ranking regret.
+
+Initial sources already cover same-state allocation on frozen gaits (Li,
+arXiv:2607.21867), latency and execution of action chunks (arXiv:2612.13137),
+and gated residual adaptation (arXiv:2609.25687, arXiv:2603.07775).
+Cross-controller deployment, identifiability and controlled negative results
+are empirical questions. They carry no priority claim.
+
+## Development freeze
+
+Start with four family sweeps on common keys from a dedicated
+`101000000` namespace: sustained force, global actuator gain loss, payload,
+and friction. The sweep is descriptive, uses 20 scenarios per family and
+severity, and leaves intervention and sample-size choices to independent
+validation. A later distinct namespace will be used for architecture, training,
+margin calibration and final tests. Numeric range, seed generation and absolute
+decision times are in the acquisition script. Retain floors, ceilings and
+pre-decision falls. Each severity uses identical command, onset and bearing
+draws under both CTS and MoE.
+
+Before scaling require at least two qualifying families per controller with
+20–80% baseline recovery and at most 10% pre-decision falls. Require per-controller
+single-probe oracle gain of at least 5 percentage points and a positive
+lower paired 95% bound on independent validation for the chosen action family.
+Use a common distribution for comparative claims, report controller-specific
+strata separately when common severities obscure discrimination. Per-controller
+tuning of the stress distribution can support a targeted assessment with its
+own explicit estimand.
+
+Principal final success requires a pooled gain of at least 5 percentage points,
+a positive lower paired 95% bound pooled and separately per controller, and
+nonnegative pooled gains for all three independent training seeds. A competitive
+claim additionally requires a positive lower paired bound over the strongest
+deployable validation comparator. Require 320 independent nominal keys and
+one-sided upper 95% bounds of 2 percentage points on any recovery harm and
+0.03 m/s on increased tracking error. Use paired whole-scenario resampling
+within families with seeds kept together, report seed-specific results and
+sensitivity to seed removal. Final data are evaluated once after locking code,
+checkpoints, chooser, comparators and metrics. These requirements govern
+positive claims even if the available budget yields only a diagnostic report.
+
+The local budget is 48 hours from the first campaign run. This phase uses CPU
+simulation and a central job queue. CUDA allocation requires passing the
+physical opportunity gate and profiling representative jobs. Preserve the
+watchdog registry and keep event data out of the manuscript as scientific evidence.
