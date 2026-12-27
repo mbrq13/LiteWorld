@@ -1,0 +1,32 @@
+{
+  "budget_seconds": 172800,
+  "jobs": [
+    {
+      "id": "authority",
+      "argv": [
+        ".venv/bin/python",
+        "-m",
+        "liteworld.campaign.authority",
+        "configs/cda_authority.json",
+        "runs/cda/authority",
+        "--workers",
+        "4"
+      ],
+      "timeout_seconds": 7200,
+      "progress": "runs/cda/authority/progress.json",
+      "checkpoint": "runs/cda/authority/progress.json",
+      "resume_argv": [
+        ".venv/bin/python",
+        "-m",
+        "liteworld.campaign.authority",
+        "configs/cda_authority.json",
+        "runs/cda/authority",
+        "--workers",
+        "4"
+      ],
+      "retries": 1,
+      "min_per_second": 0.05,
+      "stall_seconds": 360
+    }
+  ]
+}

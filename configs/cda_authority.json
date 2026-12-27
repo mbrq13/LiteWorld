@@ -1,0 +1,47 @@
+{
+  "split": 103,
+  "keys_per_family": 64,
+  "preflight_split": 102,
+  "preflight_keys": 64,
+  "levels": {
+    "force": [
+      185
+    ],
+    "actuator": [
+      0.45,
+      0.6
+    ],
+    "payload": [
+      14,
+      18
+    ],
+    "friction": [
+      0.995
+    ]
+  },
+  "actions": [
+    "noop",
+    "stop",
+    "accelerate",
+    "left",
+    "right",
+    "extend",
+    "crouch",
+    "hips_left",
+    "hips_right",
+    "catch",
+    "level",
+    "brace",
+    "soft",
+    "boost",
+    "stance",
+    "extend:45",
+    "boost:45",
+    "stance:45"
+  ],
+  "actuator_control": "robogauge_pre_gain_caps",
+  "probe": 90,
+  "short_end": 145,
+  "full_end": 205,
+  "seed_rule": "1000000*split + 10000*family + replicate; alternate listed levels by replicate"
+}

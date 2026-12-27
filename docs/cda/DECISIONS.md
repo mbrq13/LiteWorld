@@ -75,3 +75,25 @@ The local budget is 48 hours from the first campaign run. This phase uses CPU
 simulation and a central job queue. CUDA allocation requires passing the
 physical opportunity gate and profiling representative jobs. Preserve the
 watchdog registry and keep event data out of the manuscript as scientific evidence.
+
+## Authority design lock after calibration
+
+The uncapped calibration found 100% sustained success across all tested
+friction levels and a near step transition for MoE actuator loss. At 185 N,
+CTS and MoE recovered in 60% and 50% of draws. A single point near each
+controller's actuator or payload transition would leave the other controller
+near a floor or ceiling. The independent authority panel uses the same
+fixed two-level mixture for both controllers in each of those families.
+The 0.60 actuator level interpolates the calibration grid and was also used
+in the independent clipped-interface development pilot. The full lock is
+in `configs/cda_authority.json`. The change to imported pre-gain torque caps
+means the authority panel must pass its own nominal and discrimination checks.
+
+Before opening split 103, add an explicit duration ablation at 45 ticks for
+joint extension and two proportional responses. Their use is scheduled at one
+probe, with the original actor acting throughout and at least 70 unassisted
+ticks after release. The prior worker pilot saw one extra CTS rescue and no
+extra MoE rescue from brief torque-shaped feedback. Longer support tests whether
+brief intervention authority was the limiting factor under persistent changes.
+Retain capped nominal, the existing library and the three duration extensions
+in every eligible trial. Keep all scopes, including friction, in the analysis.

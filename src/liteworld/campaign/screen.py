@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import json
 import multiprocessing as mp
 import os
 import time
@@ -115,8 +116,6 @@ def main():
         "probe": PROBE,
         "end": END,
     }
-    import json
-
     if read(output / "manifest.json", json.loads(json.dumps(manifest))) != json.loads(
         json.dumps(manifest)
     ):
