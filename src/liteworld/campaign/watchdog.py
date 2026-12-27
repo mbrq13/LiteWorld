@@ -301,7 +301,8 @@ def runner(directory, plan_path, jid, attempt, deadline):
             return
         if job.get("progress"):
             output = (ROOT / job["progress"]).resolve().parent
-            with lock(output / ".experiment-writer.lock") as writer:
+            identity = hashlib.sha256(os.fsencode(output)).hexdigest()
+            with lock(ROOT / "runs/cda/writers" / f"{identity}.lock") as writer:
                 if not writer:
                     persist(result, {"code": 75, "reason": "output_busy"})
                     return
