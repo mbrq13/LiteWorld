@@ -171,3 +171,11 @@ measured median 2.48 s on CPU and 1.09 s on CUDA for 160 updates, with
 34.5 MB peak CUDA allocation. The 21 four-family fits use the exclusive GPU
 queue in float32. The early-force and continuous residual pilots remain CPU
 workloads. The device allocation leaves the experimental arms and labels fixed.
+
+## Optional controller preflight
+
+Test the publisher's pinned HIM21 and DreamWaQ119.5 exports on fresh keys
+117000000–117000031 (nominal) and 117010000–117010015 (185 N force), using
+the same capped Go2 physics and a candidate-free probe. Record sustained
+baseline recovery and branch replay consistency. The check does not admit
+these exports as final comparators, import weights into Git, or tune on them.
