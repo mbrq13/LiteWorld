@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import io
 import json
 import time
 from pathlib import Path
@@ -57,15 +58,27 @@ def fit_one(train, output, spec, seed, progress, done, total):
     objective, context, auxiliary = spec
     key = "-".join(str(word) for word in spec if word is not None)
     path = model_path(output, key, seed)
+    manifest = path.with_suffix(".json")
+    lineage = {
+        "model": key,
+        "seed": seed,
+        "steps": 320,
+        "learner_sha256": hashlib.sha256(Path(learning.__file__).read_bytes()).hexdigest(),
+        "training_sha256": hashlib.sha256(b"".join(t.numpy().tobytes() for t in train)).hexdigest(),
+    }
     if path.exists():
+        raw = path.read_bytes()
+        if read(manifest) != {**lineage, "weights_sha256": hashlib.sha256(raw).hexdigest()}:
+            raise ValueError(f"Checkpoint lineage or contents changed: {path}")
         model = learning.Selector(train[-1].shape[1], context, objective)
-        model.load_state_dict(torch.load(path, weights_only=True))
+        model.load_state_dict(torch.load(io.BytesIO(raw), weights_only=True))
         return model.eval()
     model = learning.fit(
         *train, context=context, objective=objective, seed=seed, steps=320, auxiliary=auxiliary
     )
     temp = path.with_suffix(".tmp")
     torch.save(model.state_dict(), temp)
+    persist(manifest, {**lineage, "weights_sha256": hashlib.sha256(temp.read_bytes()).hexdigest()})
     temp.replace(path)
     persist(progress, {"count": done, "total": total})
     return model
