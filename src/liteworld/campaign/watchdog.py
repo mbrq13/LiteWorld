@@ -299,14 +299,26 @@ def runner(directory, plan_path, jid, attempt, deadline):
         if time.time() >= deadline or (directory / "cancel").exists():
             persist(result, {"code": 124, "reason": "campaign_stopped"})
             return
-        if job.get("gpu"):
-            with lock(GPU_LOCK) as gpu:
-                if not gpu:
-                    persist(result, {"code": 75, "reason": "gpu_busy"})
+        if job.get("progress"):
+            output = (ROOT / job["progress"]).resolve().parent
+            with lock(output / ".experiment-writer.lock") as writer:
+                if not writer:
+                    persist(result, {"code": 75, "reason": "output_busy"})
                     return
-                execute_job(job, attempt, deadline, prefix, result, (gpu.fileno(),))
+                execute_claimed(job, attempt, deadline, prefix, result, (writer.fileno(),))
         else:
-            execute_job(job, attempt, deadline, prefix, result, ())
+            execute_claimed(job, attempt, deadline, prefix, result, ())
+
+
+def execute_claimed(job, attempt, deadline, prefix, result, inherited):
+    if job.get("gpu"):
+        with lock(GPU_LOCK) as gpu:
+            if not gpu:
+                persist(result, {"code": 75, "reason": "gpu_busy"})
+                return
+            execute_job(job, attempt, deadline, prefix, result, (*inherited, gpu.fileno()))
+    else:
+        execute_job(job, attempt, deadline, prefix, result, inherited)
 
 
 def execute_job(job, attempt, deadline, prefix, result, inherited):
@@ -395,7 +407,7 @@ def sample_job(directory, job, record, now):
     process = read(Path(f"{prefix}.process.json"))
     if result:
         status = "COMPLETED" if result["code"] == 0 else "ERROR"
-        if result["reason"] == "gpu_busy":
+        if result["reason"] in ("gpu_busy", "output_busy"):
             status = "BLOCKED"
     elif process and not same_process(process):
         result = {"code": 125, "reason": "runner_lost"}
