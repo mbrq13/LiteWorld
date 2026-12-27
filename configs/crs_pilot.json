@@ -1,0 +1,16 @@
+{
+  "base_commit": "9862e7a",
+  "tick_hz": 50,
+  "episode_end": 205,
+  "candidate": "boost",
+  "probe_offsets": [15, 30],
+  "max_duration": 45,
+  "calibration": [201, 24],
+  "train": [202, 128],
+  "validation": [203, 96],
+  "nominal": [204, 48],
+  "ood": [205, 48],
+  "final_reserve": [206, 207, 208],
+  "training_seeds": [11, 29, 47],
+  "budget_hours": 24
+}

@@ -1,0 +1,16 @@
+{
+  "calibration": [211, 48],
+  "train": [212, 144],
+  "validation": [213, 96],
+  "nominal": [214, 48],
+  "ood": [215, 48],
+  "final_reserve": [216, 217, 218],
+  "distribution": {
+    "calibration": "stress",
+    "train": "stress",
+    "validation": "stress",
+    "ood": "ood-stress"
+  },
+  "training_seeds": [11, 29, 47],
+  "budget_hours": 24
+}
