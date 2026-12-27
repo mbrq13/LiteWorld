@@ -1,0 +1,293 @@
+{
+  "trace_sha256": "c79270cd9970ba774d6c6a77a16c6c3f946a635410e20a26f174ddc62951fbf8",
+  "cpu2": [
+    {
+      "mujoco": "3.3.7",
+      "numpy": "1.26.4",
+      "cpu": [
+        3
+      ]
+    },
+    {
+      "backend": "scalar",
+      "worlds": 2,
+      "seconds": [
+        0.01372971897944808,
+        0.014215427974704653,
+        0.013578240002971143,
+        0.013516386970877647,
+        0.013379412004724145
+      ],
+      "steps_per_second": 7364.724734436742
+    },
+    {
+      "backend": "rollout",
+      "worlds": 2,
+      "seconds": [
+        0.011658033996354789,
+        0.011510983982589096,
+        0.011423881980590522,
+        0.011644368001725525,
+        0.011685820994898677
+      ],
+      "steps_per_second": 8587.842636472968
+    },
+    {
+      "backend": "spawn_1_with_ipc",
+      "worlds": 2,
+      "seconds": [
+        0.012317749031353742,
+        0.015750824008136988,
+        0.012292983010411263,
+        0.014278599002864212,
+        0.015317376994062215
+      ],
+      "steps_per_second": 7003.488225976549
+    },
+    {
+      "state_sha256": "a07355bdcecc6d5ac9529972c3b06aa2abe80e77d9dc1408e8e1a35d76feae98"
+    }
+  ],
+  "cpu64": [
+    {
+      "mujoco": "3.3.7",
+      "numpy": "1.26.4",
+      "cpu": [
+        3
+      ]
+    },
+    {
+      "backend": "scalar",
+      "worlds": 64,
+      "seconds": [
+        0.6476077710394748,
+        0.6469453879981302,
+        0.6438026429968886,
+        0.6460959649994038,
+        0.6459958390332758
+      ],
+      "steps_per_second": 4952.824616391085
+    },
+    {
+      "backend": "rollout",
+      "worlds": 64,
+      "seconds": [
+        0.5593871200107969,
+        0.5590214859694242,
+        0.5586142920074053,
+        0.5574908319977112,
+        0.557472868997138
+      ],
+      "steps_per_second": 5728.460667378662
+    },
+    {
+      "backend": "spawn_1_with_ipc",
+      "worlds": 64,
+      "seconds": [
+        0.5707160010351799,
+        0.567068277974613,
+        0.5657152599887922,
+        0.566101815958973,
+        0.5670349030406214
+      ],
+      "steps_per_second": 5643.391584610723
+    },
+    {
+      "state_sha256": "af206038099ab633318b57aea5cb1e023f98c4c7800690c33011b712e5b22de7"
+    }
+  ],
+  "warp2": [
+    {
+      "mujoco": "3.5.0",
+      "numpy": "1.26.4",
+      "cpu": [
+        3
+      ]
+    },
+    {
+      "warp": "1.12.0",
+      "mujoco_warp": "3.5.0.2",
+      "device": "NVIDIA GeForce GTX 1650",
+      "conditional": false
+    },
+    {
+      "newton": "1.0.0",
+      "particle_z_m": 0.9999607801437378
+    },
+    {
+      "first_seconds": 2.643123687012121
+    },
+    {
+      "backend": "mujoco_warp",
+      "worlds": 2,
+      "seconds": [
+        0.20970337302424014,
+        0.20857921399874613,
+        0.20888614800060168,
+        0.20910929201636463,
+        0.20932533702580258
+      ],
+      "steps_per_second": 478.21882536034855
+    },
+    {
+      "max_abs_qpos": 1.6862176681620156e-05,
+      "max_abs_qvel": 0.0004814403480417617,
+      "max_base_m": 6.515415892323841e-07,
+      "delta_z_cpu_m": 0.025334928466147433,
+      "delta_z_backend_m": 0.025335729122161865,
+      "max_delta_z_error_m": 8.087748089580238e-07
+    }
+  ],
+  "warp64": [
+    {
+      "mujoco": "3.5.0",
+      "numpy": "1.26.4",
+      "cpu": [
+        3
+      ]
+    },
+    {
+      "warp": "1.12.0",
+      "mujoco_warp": "3.5.0.2",
+      "device": "NVIDIA GeForce GTX 1650",
+      "conditional": false
+    },
+    {
+      "newton": "1.0.0",
+      "particle_z_m": 0.9999607801437378
+    },
+    {
+      "first_seconds": 1.7569358120090328
+    },
+    {
+      "backend": "mujoco_warp",
+      "worlds": 64,
+      "seconds": [
+        0.23884033999638632,
+        0.23843920801300555,
+        0.2384472240228206,
+        0.23824166896520182,
+        0.2388120850082487
+      ],
+      "steps_per_second": 13420.160428010451
+    },
+    {
+      "max_abs_qpos": 2.008082749949125e-05,
+      "max_abs_qvel": 0.0005259054130442031,
+      "max_base_m": 1.3225643037906416e-06,
+      "delta_z_cpu_m": 0.025334928466147433,
+      "delta_z_backend_m": 0.02533477544784546,
+      "max_delta_z_error_m": 8.900629815955519e-07
+    }
+  ],
+  "warp256": [
+    {
+      "mujoco": "3.5.0",
+      "numpy": "1.26.4",
+      "cpu": [
+        3
+      ]
+    },
+    {
+      "warp": "1.12.0",
+      "mujoco_warp": "3.5.0.2",
+      "device": "NVIDIA GeForce GTX 1650",
+      "conditional": false
+    },
+    {
+      "newton": "1.0.0",
+      "particle_z_m": 0.9999607801437378
+    },
+    {
+      "first_seconds": 1.782912644033786
+    },
+    {
+      "backend": "mujoco_warp",
+      "worlds": 256,
+      "seconds": [
+        0.340232856979128,
+        0.3396042160457,
+        0.33972265996271744,
+        0.33914171101059765,
+        0.33928332198411226
+      ],
+      "steps_per_second": 37690.9337258567
+    },
+    {
+      "max_abs_qpos": 1.8633977397541912e-05,
+      "max_abs_qvel": 0.0005259054130442031,
+      "max_base_m": 1.3211673739316266e-06,
+      "delta_z_cpu_m": 0.025334928466147433,
+      "delta_z_backend_m": 0.02533501386642456,
+      "max_delta_z_error_m": 1.098679238309419e-06
+    }
+  ],
+  "mjx-drop": [
+    {
+      "mujoco": "3.3.7",
+      "numpy": "1.26.4",
+      "cpu": [
+        3
+      ]
+    },
+    {
+      "jax": "0.4.35",
+      "mjx": "3.3.7",
+      "device": "NVIDIA GeForce GTX 1650",
+      "jit_sum": 45.0
+    },
+    {
+      "go2_supported": false,
+      "reason": "(mjtGeom.mjGEOM_CYLINDER, mjtGeom.mjGEOM_BOX) collisions not implemented."
+    },
+    {
+      "sphere_mjx_m": 0.04666348919272423,
+      "sphere_cpu_m": 0.04666348702077764
+    }
+  ],
+  "closed": [
+    {
+      "event": "nominal",
+      "utc": "2026-12-27T20:52:10Z",
+      "seconds": 10.693226048955694,
+      "executed_steps": 22200,
+      "steps_per_sec": 2076.0806793351258,
+      "total_steps": 22200,
+      "rows": 12,
+      "manifest": "20e69a12b2591462795455cbb1f13a01c34b3a0c378b863fbeba635d4ffbe706"
+    },
+    {
+      "event": "first",
+      "utc": "2026-12-27T20:52:55Z",
+      "seconds": 45.08771670097485,
+      "executed_steps": 154200,
+      "steps_per_sec": 3420.000197008557,
+      "total_steps": 154200,
+      "rows": 12,
+      "manifest": "73083692f2eaf0da6fa075f18cd617a23c10c3b4bd1b4135c37b39d7eeb51f9c"
+    },
+    {
+      "event": "second",
+      "utc": "2026-12-27T20:53:33Z",
+      "seconds": 38.34694566298276,
+      "executed_steps": 127800,
+      "steps_per_sec": 3332.7295770356086,
+      "total_steps": 127800,
+      "rows": 12,
+      "manifest": "7f4c2aa1dc245ec9e7b29d97611d2ba8158f7963362848afda4bff70f7f28b2e"
+    },
+    {
+      "workers": 1,
+      "cpus": [
+        3
+      ],
+      "cold_seconds": 10.721933291992173,
+      "warm_seconds": 83.43535352498293,
+      "warm_steps": 282000,
+      "warm_steps_per_sec": 3379.8622296909325,
+      "shard_bytes": 76323,
+      "max_child_rss_kib": 946136,
+      "payload_sha256": "680947dc81a703693fe3c1875ce9c03aaafb232a1b238b9e9186152acb895ebd"
+    }
+  ]
+}
