@@ -1,0 +1,20 @@
+{
+  "budget_seconds": 172800,
+  "jobs": [
+    {
+      "id": "timing",
+      "argv": [
+        ".venv/bin/python",
+        "-m",
+        "liteworld.campaign.timing",
+        "runs/cda/timing",
+        "--workers",
+        "2"
+      ],
+      "timeout_seconds": 1800,
+      "progress": "runs/cda/timing/progress.json",
+      "stall_seconds": 360,
+      "min_per_second": 0.01
+    }
+  ]
+}
