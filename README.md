@@ -12,6 +12,16 @@ Can a 0.30-second correction help a quadruped recover once its original controll
 
 [film]: https://raw.githubusercontent.com/mbrq13/LiteWorld/main/media/comparison.mp4
 
+## Follow-up campaign
+
+The follow-up tests whether a stronger gait has enough recovery headroom to justify training an adapter. It adds a capped-torque MuJoCo comparison, an independent severity sweep, and a paired early-versus-late intervention test. On 32 new sustained-force keys, moving the probe from tick 90 to 82 increased MoE-CTS137 hindsight recovery by **12.5 percentage points** [3.1, 25.0]. This estimates available control authority using future outcomes.
+
+[Follow-up technical report v0](paper/cda_report_v0.pdf) · [Reproduce](docs/cda/REPRODUCE.md) · [Literature matrix](docs/cda/literature.md) · [Research decisions](docs/cda/DECISIONS.md) · [Results and registry](results/cda)
+
+[![Synchronized development replay of MoE-CTS137 and a scheduled extension correction](media/cda_preview.gif)](media/cda_development.mp4)
+
+The development example shows one 0.30 s correction under 60% motor gain loss. Run `python -m liteworld.campaign.demo` for the headless replay and add `--viewer` for interactive MuJoCo. The native RoboGauge scores and the original results below retain their original evaluation settings.
+
 ## Method
 
 At a scheduled probe, the simulator restores the same physical state and actor memory for every candidate. It measures the utility of each maneuver relative to abstaining, with the frozen gait continuing to the endpoint. The predictor sees ten observations and the controller identity. At deployment it can choose a command edit, a joint offset, a feedback maneuver or no action.

@@ -1,0 +1,1 @@
+{"cts": {"both": 9, "early": [0, 0], "early_vs_late": {"hi": 0.21875, "lo": 0.0, "mean": 0.09375, "upper95": 0.1875}, "frozen": 0.59375, "saves": [12, 9]}, "moe": {"both": 5, "early": [0, 1], "early_vs_late": {"hi": 0.25, "lo": 0.03125, "mean": 0.125, "upper95": 0.21875}, "frozen": 0.65625, "saves": [9, 5]}}

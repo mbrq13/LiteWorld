@@ -76,6 +76,22 @@ def timing(timings):
     return lines
 
 
+def early_force(result):
+    effects = result["effects"]
+    d = effects["paired"]["recovery"]["pooled"]
+    risk = effects["paired_vs_risk"]["pooled"]
+    frequency = effects["paired_vs_frequency"]["pooled"]
+    return [
+        r"\subsection{Targeted early-force selection}",
+        "Across three CPU training seeds on disjoint force-only panels, paired success changed "
+        f"recovery versus frozen by {rate(d['mean'])} points [{rate(d['lo'])}, {rate(d['hi'])}]. "
+        f"The difference versus candidate risk was {rate(risk['mean'])} points "
+        f"[{rate(risk['lo'])}, {rate(risk['hi'])}]. Against the frequency control it was "
+        f"{rate(frequency['mean'])} points [{rate(frequency['lo'])}, {rate(frequency['hi'])}]. "
+        "The scope is one scheduled probe on fresh sustained-push validation keys.",
+    ]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("results", type=Path)
@@ -84,10 +100,13 @@ def main():
     gates = data(args.results, "authority_gates")
     timings = data(args.results, "timing")
     pilot = data(args.results, "pilot")
+    early = data(args.results, "early_force")
     if not gates or not timings:
         raise ValueError("The adjudicated authority and timing results are required")
     sections, abstract = headroom(gates)
     sections += timing(timings)
+    if early:
+        sections += early_force(early)
     if pilot:
         verdict = pilot["validation_gate"]
         label = verdict["candidate"]

@@ -1,0 +1,16 @@
+\subsection{Paired authority on capped actors}
+\begin{table}[h]\centering
+\caption{Full-horizon oracle gain in percentage points. Brackets give the paired lower 95\% bound.}
+\begin{tabular}{lrr}\toprule Bank & CTS100 & MoE-CTS137 \\ \midrule
+Existing bank & +24.61 [+19.92] & +20.31 [+15.62] \\
+Shaped feedback added & +26.56 [+21.48] & +22.66 [+17.97] \\
+Long options added & +30.86 [+25.78] & +24.61 [+19.53] \\
+\bottomrule\end{tabular}\end{table}
+\begin{figure*}[t]\centering\includegraphics[width=\textwidth]{figures/cda_authority.pdf}
+\caption{Full-horizon hindsight recovery gains on split 103 with a common, capped actuation interface. Each family includes 64 keys per actor. The longer bank contains the original options and the short proportional additions.}\end{figure*}
+CTS100 achieved 100.0\% nominal recovery and met discrimination on force, actuator, payload.
+MoE-CTS137 achieved 100.0\% nominal recovery and met discrimination on force, actuator, payload.
+The fixed bank was the first to meet the prespecified authority gate.
+\subsection{Timing under sustained force}
+On 32 fresh sustained-force keys, CTS100 had 12 hindsight saves at tick 82 and 9 at tick 90, with 9 shared saves. Moving the probe earlier changed recovery by +9.38 points [+0.00, +21.88].
+On 32 fresh sustained-force keys, MoE-CTS137 had 9 hindsight saves at tick 82 and 5 at tick 90, with 5 shared saves. Moving the probe earlier changed recovery by +12.50 points [+3.12, +25.00].

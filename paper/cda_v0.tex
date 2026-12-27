@@ -1,0 +1,105 @@
+\documentclass[10pt,letterpaper,twocolumn]{article}
+\usepackage[margin=.78in,headheight=13pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,newtxtext,newtxmath,microtype}
+\usepackage{graphicx,booktabs,caption,fancyhdr,balance,cite}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks,allcolors=MidnightBlue,pdfauthor={Mitshell Ramos}]{hyperref}
+\setlength{\columnsep}{.25in}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape LiteWorld\enspace / \enspace Recovery with frozen gaits}
+\fancyhead[R]{\small Technical report\enspace $\cdot$\enspace v0}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\begin{document}
+\twocolumn[{
+\centering
+{\LARGE\bfseries When Can a Short Correction Improve\\[2pt]
+a Frozen Quadruped Gait?\par}
+\vspace{8pt}
+{\large Mitshell Ramos\par}
+\vspace{10pt}
+\begin{minipage}{.943\textwidth}
+\small\textbf{Abstract.}
+A recovery controller can add value only when the frozen gait needs help, a feasible correction changes the outcome, and the robot can identify the right correction from its observations. I separate these questions using paired MuJoCo continuations on two released Unitree Go2 controllers. The prior LiteWorld selector gained 10.65 percentage points on CTS100 and changed recovery by $-0.29$ points on MoE-CTS137, failing the joint criterion. A fresh calibration sweep reveals steep actuator and payload transitions and little sensitivity to the tested friction shifts. An independent capped-torque screen compares the existing correction bank with actuator-responsive corrections and longer support. The study measures hindsight opportunity, isolates timing effects, and tests whether action history and auxiliary response supervision help select corrections. \input{cda_abstract_result}
+\end{minipage}\par\vspace{8pt}
+}]
+\section{Introduction}
+A pretrained gait can often regain balance without an override. A correction can also change the robot's phase or memory long enough to help under one policy and hurt under another. This motivates a sequence of tests. First, measure frozen failure and feasible action authority separately for each gait. Then test prediction and allocation on independent histories. Evaluate sustained tracking after release at the original goal.
+
+The paired rollout design builds on earlier LiteWorld results and recent work auditing frozen command adapters and strong stair policies \cite{li2026audit,wang2026stairs}. A paired label estimates incremental value under a fixed continuation. It does not create action authority or certify stability. This report studies when the resulting research design is informative and identifies which engineering changes justify subsequent training.
+
+\section{Related Work}
+Adaptive gait timing and fault-aware whole-body control train policies that reorganize locomotion under actuator loss \cite{gravina2026timing,zhong2026ftwbc}. Fault-severity-gated residuals preserve a nominal gait and vary correction strength, with severity supplied to the controller \cite{kosta2026sgcpg}. Learned latent adaptation and proprioceptive distribution matching can estimate effects of physical change \cite{li2026embodiment,dao2026matching}. Their evidence motivates comparing supervised physical representation against a behavior history with the same policy interface.
+
+Recent work uses online residuals around frozen policies, measures executed action chunks, and learns a residual from disturbance-matched twins \cite{jayasinghe2026stability,wang2026ecchunk,zheng2026counterfactual}. Here paired branches keep the disturbance fixed and vary the intervention. The gait evaluates its own reached history throughout. The question of whether a short scheduled intervention helps on a stronger gait is empirical. The broader review distinguishes venue records, preprints, repositories and author reports, and includes licensed export checks and baseline reproducibility.
+
+\section{Comparison Design}
+For policy $c$, simulator and recurrent state $z$, and scenario $w$, let $U_c(z,a,w)$ be the utility of correction $a$ executed at the scheduled probe, followed by the original policy. With observed history $h$,
+\[
+A_c(h,a)=\mathbb E[U_c(z,a,w)-U_c(z,0,w)\mid h,c].
+\]
+A direct difference and a difference of exact conditional means have the same optimal ranking. Finite-sample learning, coverage and shrinkage can change that ranking. Hindsight authority uses the maximum realized recovery over a finite bank with no-op included. Its gain is optimistic because it acts on outcomes unavailable at deployment.
+
+\subsection{Protocol and physical constraints}
+Both actors come from the released RoboGauge evaluation suite \cite{wu2026robogauge}. Target angles are recalculated at 50 Hz, with ten 2 ms physics steps per decision. For joint $i$ with nominal target $q_i^*$, optional offset $d_i$, gain factor $g_i$ and torque limit $L_i$, the capped model applies
+\[
+\tau_i=g_i\,\mathrm{clip}\big(20(q_i^*+d_i-q_i)-0.5\dot{q}_i,\,-L_i,L_i\big).
+\]
+Limits are 23.7 Nm for hips and thighs and 45.43 Nm for calves. The policy's next input contains its preceding executed target expressed in policy units. The relief actions use only observations and actor output. Privileged simulation state is restored for data collection and withheld from selectors. Reported results describe the capped model and scheduled simulated perturbations.
+
+Trials share onset (ticks 61--79), forward command (0.50--0.88 m/s), and perturbation direction across the two actors. The authority trial probes at tick 90 and ends at 205. The original bank contains command changes, joint-angle templates and tilt feedback. Three proportional residuals scale nominal torque demand within the available room and a 0.20 rad joint bound. Three longer options extend selected actions to 45 ticks, leaving 70 unassisted ticks. For every action, the original controller and scene continue to the same absolute endpoint. Recovered trials remain upright and average at most 0.35 m/s planar tracking error in the last 25 ticks, with the archived yaw and uprightness limits.
+
+\subsection{Prespecified gates}
+The authority panel uses 64 keys per family and 64 nominal keys, paired across controllers. It requires nominal recovery of at least 90\% on both actors, two families per actor with 20--80\% recovery and at most 10\% early failures, and at least +5 percentage points of full-horizon oracle gain with a positive lower paired bound on each actor. A separate three-fit pilot compares direct advantage, absolute return and risk, using disjoint fitting, selection, margin and validation keys. A final positive claim needs independent improvement on each controller and noninferiority on nominal walking. Reported intervals resample scenario keys within families; seed variation is reported separately.
+
+\section{Historical Replication}
+The archived analysis checks branch indexing, reached histories and aligned outcomes. Frozen ID recovery was 77.34\%, and the historical selector reached 82.52\%, a paired change of 5.18 points [3.94, 6.39]. CTS100 improved by 10.65 [8.22, 13.02] points. MoE-CTS137 changed by $-0.29$ [$-0.87$, 0.29]. The ID result is concentrated in two CTS cells, actuator gain loss and payload. MoE's historical baseline recovered in every actuator and payload key. At higher commanded speeds the pooled gain over frozen control was 4.46 [3.41, 5.44] points. The historical selector abstained on 1,920 nominal decisions. It acted in 9.68\% of eligible ID decisions, compared with 75.39\% for candidate-specific risk, and showed no clear recovery advantage over that arm. The charge per intervention accounts for the estimated utility lead. Shortening the endpoint changed the winning action on 139 of 576 validation histories. Controller identity showed no consistent independent benefit in either the historical or development contrasts.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/cda_calibration.pdf}
+\caption{Calibration with frozen exported actors and the historical uncapped interface. Each point uses 20 paired scenario keys. The shaded region is the prospective discrimination band. Command, onset and bearing were reused across dose levels within each family.}
+\label{fig:cal}
+\end{figure*}
+
+\section{New Simulations}
+\subsection{Calibration and development pilots}
+The 800-trial calibration found recovery of 60\% and 50\% for CTS and MoE at 185 N of sustained force, and recovery at ceiling on both actors throughout the friction sweep. MoE remained at ceiling at 55\% gain loss and fell to zero recovery at 65\% under the uncapped model. The capped independent panel tests common level mixtures for actuator and payload and retains friction. Equal families are weighted in pooled comparisons.
+
+A separate clipped-interface development screen replayed all 128 nominal branches exactly. At legacy perturbation severities, the fixed bank provided three MoE saves and the proportional additions provided no extra MoE saves in this small sample. Under 60\% global motor gain loss, an extension recovered six additional MoE keys at one harm. Figure~\ref{fig:demo} shows one example. On a different development split with 18 paired keys, eight phase-conditioned options added one CTS push rescue and zero MoE rescues beyond the fixed bank. The two banks recovered the same eight of ten MoE baseline failures. These comparisons use hindsight and expose the possible benefit and harm of individual corrections.
+
+In archived development replay, a behavior-conditioned paired success learner beat absolute risk by 1.85 points [0.12, 3.70] in the one-decision pilot, mainly by reducing CTS harms. All 22 MoE rescue opportunities were concentrated in sustained pushes. Explicit controller identity and motor-label or response auxiliary training showed no clear control benefit. These comparisons establish neither closed-loop improvement nor superiority at matched intervention frequency.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/cda_development.png}
+\caption{Synchronized MuJoCo frames at 3.70 s on development key 11000000. A scheduled 0.30 s extension recovers MoE-CTS137 after 60\% motor gain loss in this example. The correction and example are illustrative.}
+\label{fig:demo}
+\end{figure}
+
+\input{cda_outcomes}
+
+The difference between the existing and longest banks was 16 additional
+hindsight successes for CTS and 11 for MoE in 256 perturbed keys per actor.
+Among the long options, an extended proportional boost rescued 17 MoE
+trials at 60\% actuator gain loss that its short counterpart missed, with
+zero losses in that comparison. Under 185 N of force, extending the joint
+extension instead lost 20 MoE successes and added none relative to the same
+brief action. These contrasts motivate duration-dependent selection.
+Increasing duration indiscriminately spends additional effort and can reduce
+recovery. Benchmarks with capped authority and severity mixtures can expose
+MoE headroom that was absent in the historical actuator and payload cells.
+
+\section{Limitations}
+The two checkpoints share embodiment, observation format and parts of their training lineage. Inference on HIM or DreamWaQ exports requires validating the complete sensor, actuator, time-base and recurrent-state contract. Historical native RoboGauge Stress tables apply to the unwrapped exports. The timed intervention and capped fault scenarios are a separate evaluation. State availability, torque estimation and service latency differ on hardware. The experiment addresses a scheduled perturbation window on flat terrain with shared simulated fault models. Physical parameter identifiability, unconstrained online detection and general sim-to-real adaptation remain open.
+
+A larger hindsight bank can only improve the best realized outcome. It can make reliable choice harder. Behavior representation, paired value estimation, and timed control authority should be evaluated independently. The short horizon overlaps assistance for the longest pulses, whereas the full horizon scores all candidates after release. These endpoints are therefore used as diagnostics with different interpretations. Simulation improves reproducibility of paired branches and cannot establish physical safety.
+
+\balance
+\bibliographystyle{plain}
+\bibliography{../docs/cda/references}
+\end{document}
