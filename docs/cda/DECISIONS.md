@@ -127,3 +127,12 @@ recovery effects and a positive lower bound over the selected alternative.
 The small nominal pilots cannot establish final noninferiority. The matched
 frequency caps are a diagnostic; exact allocation matching, residual RL and
 deployment across independently developed bases remain separate comparisons.
+
+## Timing diagnostic lock
+
+The outcome-blind reviewer proposed a 32-key independent sustained force
+diagnostic using the unchanged fixed bank at probes 82 and 90. Adopt this
+as a mechanism test before observing timing outcomes. Use 185 N, keys
+112000000–112000031, endpoint 205, both actors and the same capped stance.
+Report early failures, paired unconditional oracle rescue, and overlap.
+The timing result does not alter the authority or final thresholds.

@@ -33,19 +33,19 @@ def intervene(sim, action, end, probe=PROBE):
     sim.run(end)
 
 
-def collect(controller, family, draws, actions, distribution):
+def collect(controller, family, draws, actions, distribution, probe=PROBE):
     sim = simulator(controller)
     rows = []
     for key, level in draws:
         setup(sim, family, level, key, distribution)
-        sim.run(PROBE)
+        sim.run(probe)
         snapshot = sim.snapshot()
         early = sim.metrics()["fall"] >= 0
         history = sim.history()
         branches = []
         for name in actions if not early else actions[:1]:
             sim.restore(snapshot)
-            intervene(sim, name, SHORT)
+            intervene(sim, name, SHORT, probe)
             short = sim.metrics()["success"]
             sim.run(END)
             branches.append(
@@ -95,6 +95,45 @@ def paired_lower(data, rng, draws=10_000):
         ix = rng.integers(len(group), size=(draws, len(group)))
         sampled.append(group[ix].mean(axis=1))
     return float(np.quantile(np.mean(sampled, axis=0), 0.025))
+
+
+def verify_shards(tasks):
+    """Validate the exact schedule and branch bank before using stored outcomes."""
+    identities = set()
+    for path, (controller, family, draws, actions, _distribution) in tasks.items():
+        trials = read(path)
+        if not isinstance(trials, list) or len(trials) != len(draws):
+            raise ValueError(f"Wrong shard length: {path}")
+        for trial, (key, level) in zip(trials, draws):
+            actual = (trial["controller"], trial["family"], trial["key"], trial["level"])
+            if actual != (controller, family, key, level) or (controller, key) in identities:
+                raise ValueError(f"Wrong or repeated trial: {path}, {key}")
+            identities.add((controller, key))
+            early = trial["early"]
+            if early not in (0, 1):
+                raise ValueError(f"Invalid early flag: {path}, {key}")
+            branches = trial["branches"]
+            expected = actions[:1] if early else actions
+            if tuple(b["action"] for b in branches) != expected:
+                raise ValueError(f"Unexpected branch order or coverage: {path}, {key}")
+            if early != int(0 <= branches[0]["fall"] < PROBE):
+                raise ValueError(f"Early failure and frozen outcome disagree: {path}, {key}")
+            h = np.asarray(trial["history"])
+            if h.shape != (10, 45) or not np.isfinite(h).all():
+                raise ValueError(f"Invalid policy history: {path}, {key}")
+            for b in branches:
+                if not np.isfinite([v for k, v in b.items() if k != "action"]).all():
+                    raise ValueError(f"Nonfinite score: {path}, {key}")
+                if (
+                    b["success"] not in (0, 1)
+                    or b["short_success"] not in (0, 1)
+                    or b["survival"] != int(b["fall"] < 0)
+                    or b["success"] > b["survival"]
+                    or b["steps"] != END * 10
+                    or not 61 <= b["onset"] < 80
+                ):
+                    raise ValueError(f"Invalid endpoint: {path}, {key}")
+        yield from trials
 
 
 def summarize(rows, design):
@@ -217,8 +256,10 @@ def run(design_path, output, workers, distribution="development", *, summarize_g
                     "metrics": {"trials_per_second": (done - initial) / (time.monotonic() - start)},
                 },
             )
+    rows = list(verify_shards(tasks))
+    shard_hashes = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in tasks}
+    persist(output / "verified.json", {"n": len(rows), "design": current, "shards": shard_hashes})
     if summarize_gate:
-        rows = [r for path in tasks for r in read(path)]
         summary, gates = summarize(rows, design)
         table(output / "summary.csv", summary)
         persist(output / "gates.json", gates)

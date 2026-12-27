@@ -303,6 +303,8 @@ def pilots(output, bank):
 
 def run(args):
     gate = read(args.authority / "gates.json")
+    if not read(args.authority / "verified.json"):
+        raise RuntimeError("A complete, verified authority panel is required")
     if not gate or not gate["qualified_libraries"]:
         raise RuntimeError("No library passed independent authority gates")
     raw = args.design.read_bytes()
