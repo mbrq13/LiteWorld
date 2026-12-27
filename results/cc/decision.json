@@ -1,0 +1,30 @@
+{
+  "passed": false,
+  "checks": {
+    "magnitude": true,
+    "sign": true,
+    "both_nonnegative": false,
+    "nominal_success": true,
+    "nominal_error": true
+  },
+  "success": {
+    "mean": 0.051793981481481476,
+    "lo": 0.039351851851851846,
+    "hi": 0.06394675925925926,
+    "upper95": 0.0619212962962963
+  },
+  "controller_gain": [
+    0.10648148148148148,
+    -0.0028935185185185184
+  ],
+  "sham_keys": 160,
+  "harms": 0,
+  "harm_upper": 0.018549134077503762,
+  "sham_error": {
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "upper95": 0.0
+  },
+  "largest_sham_error_increase": 0.0
+}

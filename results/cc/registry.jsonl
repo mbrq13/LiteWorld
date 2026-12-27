@@ -74,3 +74,6 @@
 {"event": "ood1", "utc": "2026-12-26T22:23:31Z", "seconds": 853.4226517420029, "executed_steps": 7401600, "steps_per_sec": 8672.842213517399, "total_steps": 7401600, "rows": 576, "manifest": "8f706aaab67862a5b667098f9f22cd8e1301ea8f56c083466eff938946afd13b"}
 {"event": "ood2", "utc": "2026-12-27T00:10:35Z", "seconds": 6423.593839823996, "executed_steps": 58330050, "steps_per_sec": 9080.594361115182, "total_steps": 58330050, "rows": 5477, "manifest": "6228dd947e46fa6f3889c8391d40a35e1b0525a907815e82b65742ebc4821f39"}
 {"event": "evaluated", "utc": "2026-12-27T00:10:38Z", "split": "ood", "episodes": 576, "unique_second_states": 5477}
+{"event": "sham1", "utc": "2026-12-27T00:22:08Z", "seconds": 690.1327040879987, "executed_steps": 4112000, "steps_per_sec": 5958.274366136516, "total_steps": 4112000, "rows": 320, "manifest": "4c82f228f3ad18fa668ed0c7aaeece34ef9fbc90aefdf291b93dc92604af9922"}
+{"event": "sham2", "utc": "2026-12-27T01:12:16Z", "seconds": 3007.284039225022, "executed_steps": 26167050, "steps_per_sec": 8701.223316020145, "total_steps": 26167050, "rows": 2457, "manifest": "9a29fe590ec548e1e0560601fe0d75b001ab5c2cc523b89af759d8c1c98f85b6"}
+{"event": "evaluated", "utc": "2026-12-27T01:12:17Z", "split": "sham", "episodes": 320, "unique_second_states": 2457}
