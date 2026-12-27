@@ -1,0 +1,83 @@
+{
+  "budget_seconds": 86400,
+  "jobs": [
+    {
+      "id": "crs-train",
+      "after": [],
+      "argv": [
+        ".venv/bin/python",
+        "-m",
+        "liteworld.reset_learning.collect",
+        "train",
+        "runs/crs/diagnostic/train",
+        "--config",
+        "configs/crs_stress.json",
+        "--workers",
+        "3"
+      ],
+      "timeout_seconds": 2400,
+      "progress": "runs/crs/diagnostic/train/progress.json",
+      "min_per_second": 0.05
+    },
+    {
+      "id": "crs-validation",
+      "after": [
+        "crs-train"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "-m",
+        "liteworld.reset_learning.collect",
+        "validation",
+        "runs/crs/diagnostic/validation",
+        "--config",
+        "configs/crs_stress.json",
+        "--workers",
+        "3"
+      ],
+      "timeout_seconds": 2400,
+      "progress": "runs/crs/diagnostic/validation/progress.json",
+      "min_per_second": 0.05
+    },
+    {
+      "id": "crs-nominal",
+      "after": [
+        "crs-validation"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "-m",
+        "liteworld.reset_learning.collect",
+        "nominal",
+        "runs/crs/diagnostic/nominal",
+        "--config",
+        "configs/crs_stress.json",
+        "--workers",
+        "3"
+      ],
+      "timeout_seconds": 2400,
+      "progress": "runs/crs/diagnostic/nominal/progress.json",
+      "min_per_second": 0.05
+    },
+    {
+      "id": "crs-ood",
+      "after": [
+        "crs-nominal"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "-m",
+        "liteworld.reset_learning.collect",
+        "ood",
+        "runs/crs/diagnostic/ood",
+        "--config",
+        "configs/crs_stress.json",
+        "--workers",
+        "3"
+      ],
+      "timeout_seconds": 2400,
+      "progress": "runs/crs/diagnostic/ood/progress.json",
+      "min_per_second": 0.05
+    }
+  ]
+}

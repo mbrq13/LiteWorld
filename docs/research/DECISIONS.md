@@ -40,3 +40,24 @@ contrast tests whether prolonged global boosting was crowding out alternatives
 with lower or phase-specific actuator demand. The full outcome profiles on
 split 221 determine whether the same diagnostic thresholds pass. Separate
 splits 222–228 are registered and their labels remain untouched at this point.
+
+The switched continuation failed too: 8.59% pooled disagreement and 1.56
+points above its strongest fixed duration. Proceed with one small
+acquisition-mechanism diagnostic under the second distribution, whose
+calibration had the largest prespecified disagreement. Use fresh keys in
+split 212 for pool acquisitions, 213 for validation, 214 for nominal and
+215 for OOD. The 211 diagnostic failure still disqualifies the physical
+design from prolonged training and final testing. The experiment addresses
+informative label yield and estimation in a low-headroom setting.
+
+Before starting the diagnostic, compare six acquisition rules and a
+prioritized replay control at 24, 48 and 96 paired-scenario purchases with
+three seeds (11, 29, 47). Prespecify direct ridge estimation as the small
+common predictor. Evaluate chronological release at 15 then 30 against the
+strongest fixed active duration chosen on independent calibration, with
+no-op as a separate baseline. Report realized physical steps and a common
+upper step cap alongside equal scenario counts. Retain clipped inverse
+conditional draw weights as an exploratory training ablation. These are
+not inclusion-probability weights for inference on the whole pool. Fit
+compact nonlinear alternatives as an estimation ablation only if it can be
+done within the small pilot budget. Final keys stay closed.
