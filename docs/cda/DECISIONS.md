@@ -97,3 +97,33 @@ extra MoE rescue from brief torque-shaped feedback. Longer support tests whether
 brief intervention authority was the limiting factor under persistent changes.
 Retain capped nominal, the existing library and the three duration extensions
 in every eligible trial. Keep all scopes, including friction, in the analysis.
+
+## Conditional learning pilot lock
+
+Use the least complex bank passing split 103 in order fixed, shaped, duration.
+If none passes, stop this pilot and diagnose the failed gate. The gate uses only
+frozen outcomes, no-op replay and privileged hindsight branch outcomes.
+
+Pilot split counts are smaller than the eventual confirmatory design. Per
+family, use 48 keys for fitting (104), 32 for selection (105), 24 for margin
+calibration (106) and 32 for validation (107). The last three splits add 32,
+32 and 64 disjoint nominal keys respectively in family index 4. The final
+splits are reserved and the pilot code never opens them. Models use three
+prespecified seeds and 320 CPU updates each. Evaluate a paired success loss,
+absolute success regression, binary failure risk and paired utility. Ablate
+identity channels, previous actions and the joint-response auxiliary loss.
+Include frozen, one globally selected fixed action and the old LiteWorld
+selector using its unchanged weights at the new probe, with the same capped
+base interface and only one decision for all arms.
+
+Calibrate all fitted arms at requested 10%, 30%, and 60% upper intervention
+frequencies on the same perturbation histories, and suppress scores no larger
+than the highest nominal calibration score. Report realized coverage on new
+keys. Use selection recovery, charged utility and lower coverage in that order
+to rank nominal-eligible paired arms and independent baseline alternatives.
+Require zero observed nominal harm and an error upper bound of 0.03 m/s in
+the selection and validation pilots. In validation, require the prespecified
+recovery effects and a positive lower bound over the selected alternative.
+The small nominal pilots cannot establish final noninferiority. The matched
+frequency caps are a diagnostic; exact allocation matching, residual RL and
+deployment across independently developed bases remain separate comparisons.

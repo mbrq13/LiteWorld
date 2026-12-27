@@ -1,0 +1,98 @@
+{
+  "budget_seconds": 172800,
+  "jobs": [
+    {
+      "id": "pilot-train",
+      "after": [],
+      "argv": [
+        ".venv/bin/python",
+        "-m",
+        "liteworld.campaign.pilot",
+        "configs/cda_authority.json",
+        "runs/cda/authority",
+        "runs/cda/pilot",
+        "train"
+      ],
+      "timeout_seconds": 7200,
+      "progress": "runs/cda/pilot/train/progress.json",
+      "min_per_second": 0.05,
+      "stall_seconds": 360
+    },
+    {
+      "id": "pilot-selection",
+      "after": [
+        "pilot-train"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "-m",
+        "liteworld.campaign.pilot",
+        "configs/cda_authority.json",
+        "runs/cda/authority",
+        "runs/cda/pilot",
+        "selection"
+      ],
+      "timeout_seconds": 7200,
+      "progress": "runs/cda/pilot/selection/progress.json",
+      "min_per_second": 0.05,
+      "stall_seconds": 360
+    },
+    {
+      "id": "pilot-margin",
+      "after": [
+        "pilot-selection"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "-m",
+        "liteworld.campaign.pilot",
+        "configs/cda_authority.json",
+        "runs/cda/authority",
+        "runs/cda/pilot",
+        "margin"
+      ],
+      "timeout_seconds": 7200,
+      "progress": "runs/cda/pilot/margin/progress.json",
+      "min_per_second": 0.05,
+      "stall_seconds": 360
+    },
+    {
+      "id": "pilot-validation",
+      "after": [
+        "pilot-margin"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "-m",
+        "liteworld.campaign.pilot",
+        "configs/cda_authority.json",
+        "runs/cda/authority",
+        "runs/cda/pilot",
+        "validation"
+      ],
+      "timeout_seconds": 7200,
+      "progress": "runs/cda/pilot/validation/progress.json",
+      "min_per_second": 0.05,
+      "stall_seconds": 360
+    },
+    {
+      "id": "pilot-fit",
+      "after": [
+        "pilot-validation"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "-m",
+        "liteworld.campaign.pilot",
+        "configs/cda_authority.json",
+        "runs/cda/authority",
+        "runs/cda/pilot",
+        "fit"
+      ],
+      "timeout_seconds": 1800,
+      "progress": "runs/cda/pilot/fit_progress.json",
+      "min_per_second": 0.005,
+      "stall_seconds": 360
+    }
+  ]
+}

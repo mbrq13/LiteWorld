@@ -161,7 +161,7 @@ def summarize(rows, design):
     return result, {"qualified_libraries": qualified, "controllers": gates}
 
 
-def run(design_path, output, workers, distribution="development"):
+def run(design_path, output, workers, distribution="development", *, summarize_gate=True):
     raw = design_path.read_bytes()
     design = json.loads(raw)
     if (design["probe"], design["short_end"], design["full_end"]) != (PROBE, SHORT, END):
@@ -185,7 +185,9 @@ def run(design_path, output, workers, distribution="development"):
         sham = family == "sham"
         count = design["preflight_keys"] if sham else design["keys_per_family"]
         offset = design["preflight_split"] if sham else design["split"]
-        actions = ("noop",) if sham else tuple(design["actions"])
+        actions = (
+            ("noop",) if sham and not design.get("sham_branches") else tuple(design["actions"])
+        )
         for i in range(0, count, 8):
             draws = [
                 (offset * 1_000_000 + index * 10_000 + j, levels[j % len(levels)])
@@ -215,11 +217,12 @@ def run(design_path, output, workers, distribution="development"):
                     "metrics": {"trials_per_second": (done - initial) / (time.monotonic() - start)},
                 },
             )
-    rows = [r for path in tasks for r in read(path)]
-    summary, gates = summarize(rows, design)
-    table(output / "summary.csv", summary)
-    persist(output / "gates.json", gates)
-    print(json.dumps(gates, indent=2))
+    if summarize_gate:
+        rows = [r for path in tasks for r in read(path)]
+        summary, gates = summarize(rows, design)
+        table(output / "summary.csv", summary)
+        persist(output / "gates.json", gates)
+        print(json.dumps(gates, indent=2))
 
 
 def main():

@@ -189,6 +189,12 @@ def gpu_metrics():
         return []
 
 
+def cpu_counters():
+    fields = Path("/proc/stat").read_text().splitlines()[0].split()[1:9]
+    times = list(map(int, fields))
+    return sum(times), times[3] + times[4]
+
+
 def luna(summary):
     command = shutil.which("codex")
     if not command:
@@ -227,8 +233,6 @@ def luna(summary):
         cwd=ROOT,
         timeout=45,
     )
-    if result.returncode != 0:
-        raise RuntimeError(f"Codex exited with status {result.returncode}")
     state = None
     for line in result.stdout.splitlines():
         event = json.loads(line)
@@ -236,7 +240,12 @@ def luna(summary):
         if event.get("type") == "item.completed" and item.get("type") == "agent_message":
             state = item["text"].strip()
         if event.get("type") in ("turn.failed", "error"):
+            message = event.get("message", event.get("error", {}).get("message", ""))
+            if "out of credits" in message.lower() or "usage limit" in message.lower():
+                raise RuntimeError("Codex usage limit")
             raise RuntimeError("Codex turn failed")
+    if result.returncode != 0:
+        raise RuntimeError(f"Codex exited with status {result.returncode}")
     if state not in STATES:
         raise RuntimeError("Codex returned an invalid classification")
     return state
@@ -429,7 +438,7 @@ def launch(state_file, state, directory, plan_path, job, record):
     log(directory / "registry.jsonl", "started", job=job["id"], attempt=record["attempt"])
 
 
-def loop(plan_path, directory, interval, use_luna, orca, recipient):
+def loop(plan_path, directory, interval, use_luna, orca, recipient, campaign_state=None):
     plan, digest = load_plan(plan_path)
     if interval <= 0 or (use_luna and interval != 90):
         raise ValueError("Luna monitoring uses a 90-second interval")
@@ -442,9 +451,12 @@ def loop(plan_path, directory, interval, use_luna, orca, recipient):
             raise RuntimeError("Campaign monitor already running")
         state = read(state_file)
         if state is None:
+            deadline = time.time() + plan["budget_seconds"]
+            if campaign_state:
+                deadline = min(deadline, read(campaign_state)["deadline"])
             state = {
                 "digest": digest,
-                "deadline": time.time() + plan["budget_seconds"],
+                "deadline": deadline,
                 "jobs": {job["id"]: {"state": "waiting", "attempt": 0} for job in plan["jobs"]},
             }
             persist(state_file, state)
@@ -453,6 +465,7 @@ def loop(plan_path, directory, interval, use_luna, orca, recipient):
         if state.get("outcome"):
             return
         next_tick = 0.0
+        last_cpu = cpu_counters()
         advised = {}
         while True:
             now = time.time()
@@ -528,9 +541,16 @@ def loop(plan_path, directory, interval, use_luna, orca, recipient):
                 return
             if time.monotonic() >= next_tick:
                 next_tick = time.monotonic() + interval
+                cpu = cpu_counters()
+                cpu_total = cpu[0] - last_cpu[0]
+                host_cpu = (
+                    round(100 * (1 - (cpu[1] - last_cpu[1]) / cpu_total), 2) if cpu_total else None
+                )
+                last_cpu = cpu
                 summary = {
                     "jobs": rows,
                     "gpu": gpu_metrics(),
+                    "host_cpu_percent": host_cpu,
                     "pending": [
                         {"id": job["id"], "after": job.get("after", [])}
                         for job in plan["jobs"]
@@ -563,7 +583,9 @@ def loop(plan_path, directory, interval, use_luna, orca, recipient):
                         log(
                             registry,
                             "luna_unavailable",
-                            failure=type(err).__name__,
+                            failure=str(err)
+                            if isinstance(err, RuntimeError)
+                            else type(err).__name__,
                             next_check=state["luna_retry"],
                         )
                         persist(state_file, state)
@@ -579,6 +601,7 @@ def main():
     parser.add_argument("--orca")
     parser.add_argument("--recipient")
     parser.add_argument("--probe-luna", action="store_true")
+    parser.add_argument("--campaign-state", type=Path)
     parser.add_argument("--runner")
     parser.add_argument("--attempt", type=int)
     parser.add_argument("--deadline", type=float)
@@ -595,7 +618,15 @@ def main():
     elif args.runner:
         runner(directory, args.plan.resolve(), args.runner, args.attempt, args.deadline)
     else:
-        loop(args.plan.resolve(), directory, args.interval, args.luna, args.orca, args.recipient)
+        loop(
+            args.plan.resolve(),
+            directory,
+            args.interval,
+            args.luna,
+            args.orca,
+            args.recipient,
+            args.campaign_state,
+        )
 
 
 if __name__ == "__main__":
