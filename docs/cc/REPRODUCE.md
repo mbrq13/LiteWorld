@@ -71,7 +71,11 @@ return, fall tick, onset and tilt. `short` supplies the alternative endpoint
 for screening. Do not combine `validation_original` with `validation`.
 The former contains interrupted pre-amendment blocks included for audit.
 The original files remain in place. Stable IDs encode split, family and
-replicate. Controllers sharing a key share physical draws. A `roll` of −1
+replicate. Controllers sharing a key share physical draws. The prefix-only
+`rollin` table stores controller, history, early flag and step count. It
+has no key or outcome column. Its order follows training replicates 80–159
+within each scheduled family, each replicate in CTS then MoE order. The fit
+verifier reconstructs and checks that order. A `roll` of −1
 is a first probe, and a nonnegative value identifies the local first action
 that produced this second state. Each test choices file gives, for each
 method and seed, the first and second local columns and the row index into

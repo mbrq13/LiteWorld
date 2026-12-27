@@ -2,6 +2,26 @@
 
 *LiteWorld · Controller-conditioned counterfactual policy improvement in simulation*
 
+## Abstract
+
+Can a brief correction improve a pretrained quadruped after returning control
+to its original gait? We evaluated two frozen Unitree Go2 controllers on
+matched MuJoCo branches under six independently calibrated disturbance
+families. A one-decision hindsight screen retained command changes, joint
+offsets and feedback maneuvers. A recurrent predictor learned paired utility
+differences. A separate risk estimate and an empirical margin allowed it
+to abstain. Across 576 held-out scenario keys paired over both controllers
+and averaged over three training seeds, sustained recovery rose from
+77.34% to 82.52% (+5.18 percentage points, paired 95% interval 3.94 to
+6.39). Gains differed between CTS100 (+10.65) and MoE-CTS137 (−0.29),
+failing the prespecified joint criterion. The selector left every nominal
+trajectory unchanged. At higher speeds it trailed a risk-only policy by
+2.84 points while intervening far less often. Explicit controller identity
+showed no consistent benefit. Matched replay locates substantial lost
+opportunity in both ranking and abstention, especially for MoE. We
+release the branch data, frozen predictors and evaluation code for
+diagnosing when an available correction becomes a useful decision.
+
 ## 1. Question and prior evidence
 
 A gait can recover on its own. Predicting trouble does not tell us whether a
@@ -374,3 +394,192 @@ changed 706, 725 and 729 respectively. This is evidence of low sensitivity
 to those action channels in the final predictors. It cannot quantify how
 a different normalization would affect recovery. We did not refit after
 test access.
+
+### 3.6 Two-decision comparisons
+
+The ID and faster-command tests contain 576 and 288 independent scenario
+keys respectively. Success includes every trial. Action rate divides actions
+by reachable decisions. For each learned system we average over fits, with
+no voting. The risk policy minimizes predicted failure over the entire bank.
+The selective rules additionally consider estimated utility and can abstain.
+
+| Policy | Success ID | Success faster | Action rate ID | Action rate faster | ID utility gain | ID mean local regret |
+|---|---:|---:|---:|---:|---:|---:|
+| Frozen | 77.34% | 66.49% | 0% | 0% | .0000 | .1829 |
+| Heuristic | 76.65% | 66.49% | 11.86% | 11.67% | −.0142 | .1891 |
+| Candidate risk | 83.13% | 73.78% | 75.39% | 70.82% | .0314 | .1309 |
+| Absolute return, masked ID | 81.02% | 71.41% | 81.02% | 92.19% | .0064 | .1455 |
+| Absolute return, with ID | 80.99% | 71.06% | 80.05% | 91.58% | .0054 | .1471 |
+| Direct paired, masked ID | 82.75% | 73.26% | 91.75% | 92.37% | .0228 | .1359 |
+| Direct paired, with ID | 81.94% | 73.44% | 89.28% | 91.06% | .0139 | .1409 |
+| Static GRU | 82.64% | 72.34% | 83.55% | 90.00% | .0236 | .1368 |
+| **Static GRU, selective** | **82.52%** | **70.95%** | **9.68%** | **9.77%** | **.0563** | **.1265** |
+| Aggregated GRU | 83.19% | 72.28% | 84.22% | 80.50% | .0344 | .1297 |
+| Aggregated GRU, selective | 82.38% | 66.90% | 5.80% | 3.95% | .0591 | .1250 |
+| Greedy hindsight | 95.66% | 93.06% | 11.81% | 17.13% | .2137 | .0000 |
+
+![Paired success contrasts](../../results/cc/effects.png)
+
+The [summary](../../results/cc/summary.csv), [intervals](../../results/cc/intervals.json),
+[seed results](../../results/cc/seed.csv) and [family table](../../results/cc/families.csv)
+retain the disaggregated estimates. Regret uses each method's own reached
+histories. It cannot be subtracted directly across methods to infer an
+end-to-end effect.
+
+On faster commands the primary gain was 4.46 pp [3.41, 5.44], comprising
+8.91 pp on CTS and zero on MoE. The three seed gains were 4.17, 3.99 and
+5.21 pp. The mean ID gain from the first decision alone was 4.86 pp,
+with 0.32 pp added by the second. At higher speed the corresponding gains
+were 0.98 and 3.47 pp. Although the average ID utility increment from
+the second decision was negligible, its effect on success depended on speed.
+
+### 3.7 Survival, tracking and nominal performance
+
+| Condition and policy | Survival | Terminal error (m/s) | Error among survivors | Mean peak tilt (rad) | Work (J) |
+|---|---:|---:|---:|---:|---:|
+| ID frozen | 91.84% | .254 | .220 | .266 | 259.69 |
+| ID selective | 93.61% | .236 | .207 | .259 | 260.50 |
+| Faster frozen | 85.59% | .378 | .282 | .287 | 323.24 |
+| Faster selective | 86.52% | .352 | .260 | .276 | 323.02 |
+| Sham frozen and selective | 100% | .138 | .138 | .052 | 137.93 |
+
+[Failure timing](../../results/cc/timing.csv) shows zero falls before onset
+or before the first decision on all three held-out splits. Conditional and
+unconditional first-probe success therefore coincide. Of 1,152 ID frozen
+episodes, 16 fell between probes, 78 fell from tick 105 onward and 167
+survived but missed the sustained endpoint. The paired ID survival gain
+was 1.77 pp [0.81, 2.75]. Mean raw error fell by 0.018 m/s [0.013, 0.023]
+and work changed by +0.81 J [−0.69, 2.32]. The error measure does not
+certify progress along a fixed world heading.
+
+On 160 sham keys, the primary rule abstained at all 1,920 scheduled
+decisions across controllers and fits. All 320 base episodes succeeded.
+No key was harmed, yielding an exact one-sided upper bound of 1.855%.
+Added error was identically zero. Both [nominal checks](../../results/cc/decision.json)
+passed. Every comparator also achieved 100% sham success. The risk policy
+acted at 85.05% of sham decisions and averaged 154.16 J versus 137.93 J
+for frozen control. These short clean trials cannot exclude rare harm.
+
+### 3.8 What did the predictor learn?
+
+The [matched feedforward contrasts](../../results/cc/contrasts.csv) provide a
+check on attribution. With ID masked, learning paired gains instead of
+absolute returns improved ID success by 1.74 pp [0.67, 2.84] and faster
+success by 1.85 pp [0.64, 3.07]. With ID enabled the corresponding estimates
+were +0.95 [−0.17, 2.05] and +2.37 [1.04, 3.65] pp. Adding explicit ID to
+the paired predictor changed success by −0.81 [−1.50, −0.14] and +0.17
+[−0.93, 1.33] pp. There is no consistent benefit from explicit ID here.
+History can already distinguish gaits. These contrasts do not isolate the
+effect of ID in the recurrent selector. The experiment holds the deployed
+tail fixed and therefore cannot estimate a causal benefit over training
+with a deliberately mismatched tail.
+
+With source-only GRUs the ID change for training on CTS was +9.55 pp on CTS
+and −2.49 [−4.17, −0.81] on MoE. Training on MoE yielded +1.16 pp on MoE
+and +2.31 [−0.69, 5.32] on CTS. At higher speed the cross-controller gains
+were +0.69 and +9.26 pp respectively. These are unfiltered transfers with
+a shared development procedure. They do not establish zero-shot reliability.
+
+Aggregation changed selective success relative to static by −0.14 pp
+[−0.95, 0.69] on ID and −4.05 [−5.03, −3.07] at higher speed. On the
+latter split the unfiltered aggregate and static rules achieved 72.28%
+and 72.34%. The larger divergence appears after risk filtering and
+separate margin calibration. This comparison changes the training states
+for both predictors and the resulting calibration. It does not isolate a
+single cause. [Second-probe records](../../results/cc/shift.csv) stratify
+actions, changes in success and clipping by previous maneuver.
+
+### 3.9 Where opportunities were lost
+
+On ID, 58.05% of primary interventions yielded nonpositive net utility.
+The selector missed 76.59% of reachable positive-utility opportunities.
+The corresponding faster-command rates were 56.89% and 83.91%. These
+figures count the intervention cost. A nonpositive gain need not imply a
+fall. The [prediction audit](../../results/cc/prediction.csv) gives
+candidate errors, realized gains and rankings. Across seeds, mean
+first-probe Kendall's τ-b on ID was .139 for CTS and .102 for MoE.
+At higher speed those values fell to .040 and .048. For CTS the
+candidate failure [Brier score](../../results/cc/risk_bins.csv) increased
+from .093 to .351, indicating substantially poorer probability predictions.
+
+To distinguish missed **successes** from missed utility, we added an
+exploratory decomposition after observing the ID comparisons. Each row
+below counts first-probe histories with frozen failure and at least one
+successful correction. We repeat histories across three fits, assigning
+each to exactly one outcome in the order used by the deployed rule.
+
+| Condition | Available | No positive score | Risk excludes all positive scores | Below or at margin | Chosen but failed | Saved |
+|---|---:|---:|---:|---:|---:|---:|
+| CTS ID | 417 | 59 | 84 | 66 | 31 | 177 |
+| MoE ID | 144 | 23 | 67 | 48 | 2 | 4 |
+| CTS faster | 288 | 14 | 30 | 143 | 80 | 21 |
+| MoE faster | 81 | 15 | 35 | 29 | 1 | 1 |
+
+An opportunity removed by a filter need not have been correctly ranked.
+On MoE ID the raw winner saved 42 outcomes but lost 26 successes.
+The risk-filtered winner saved 19 and lost 17. After the margin, four
+saves and one loss remained. The second decision further reduced net
+MoE success. The [stage counts](../../results/cc/attrition.csv) and
+[matched opportunities](../../results/cc/opportunity.csv) evaluate each
+probe with a nominal tail. These are diagnostics on fixed histories.
+Changing the first action would also change the second history.
+
+An exploratory [paired comparison to risk](../../results/cc/selective_vs_risk.csv)
+found a selective success difference of −0.61 pp [−1.82, 0.58] on ID
+and −2.84 pp [−4.40, −1.27] at higher speed. On ID the selective rule
+gained .0248 utility over risk and used 1.303 fewer actions per episode.
+The prespecified action charge alone contributes .0261 of that difference.
+The utility result depends on how a user values overrides. The ID success
+interval does not establish equivalence.
+
+## 4. Discussion
+
+The intervention library had authority on both controllers. The main
+limitation on MoE was converting that authority into useful choices. The
+raw winner gained −.0069 mean first-probe utility on ID against +.0912
+available with hindsight. Filtering removed many harmful choices along
+with most potential saves. On CTS, benefits concentrated in persistent
+motor and payload changes. Under faster commands, weaker ranking and
+risk predictions coincided with lower capture of first-probe opportunities.
+A favorable pooled estimate therefore depends on which controller and
+disturbance are encountered.
+
+Three interpretations remain open. First, the oracle sees hidden state
+and future outcomes. A finite proprioceptive history may not identify
+persistent dynamics or velocity error well enough to reproduce that
+choice. Second, estimation error and the distorted input scales can
+also explain poor ranking. We lack an information-matched optimal critic
+to separate these explanations. Third, state collection under the pilot
+does not cover the final policy's distribution in the same proportions.
+A single update is weak evidence about repeated policy iteration.
+
+The experiment supports selective improvement on CTS in this simulator.
+It does not support a general improvement claim across the two controllers,
+a safety guarantee, or superiority over risk-only control. The controller
+lineage, short trial length, fixed event timing, inactive motor limits,
+clean sensing and narrow speed shift limit external validity. The locked
+study ends here without further architecture search or residual RL.
+A future test of preprocessing or different thresholds requires fresh
+evaluation scenarios.
+
+## 5. Reproducibility
+
+The [guide](REPRODUCE.md) covers environment setup, offline verification,
+simulation and independent refitting. The [archive](../../results/cc/replay.zip)
+contains matched histories, outcomes and draw identifiers, including the
+separately retained pre-amendment blocks. The [registry](../../results/cc/registry.jsonl)
+records 274,967,550 physics steps across 15 completed internal collection
+stages. This count excludes upstream Stress, interrupted work, verification
+and rendering. Sharing reached histories required 9,389 ID, 5,477 faster
+and 2,457 sham second states for 36 policies including seed variants.
+
+The [learned comparison](../../results/cc/learned.mp4) uses seed 11 and
+the first ID examples of a save, loss, unresolved failure or successful
+abstention where present for each controller. That seed produced no MoE
+saves. [Clip keys and counts](../../results/cc/learned_clips.csv) make
+this selection explicit. The [CTS](../../results/cc/cts_diagnostic.mp4)
+and [MoE](../../results/cc/moe_diagnostic.mp4) validation films use
+hindsight across the full screening bank, including the discarded switch.
+[Diagnostic keys](../../results/cc/diagnostic_clips.csv) identify the first
+save or first eligible trial in each displayed family. These films
+illustrate mechanisms and are not frequency estimates.

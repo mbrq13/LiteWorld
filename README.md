@@ -1,60 +1,49 @@
-# LiteWorld | Learning When and How to Recover
+# LiteWorld | When does a brief correction improve a frozen Go2 controller?
 
-**Can a Go2 learn to intervene while recovery is still physically possible?** We study short feedback maneuvers over a frozen gait in MuJoCo. The experiment separates availability of a rescue action, selection of that action and activation during locomotion.
+[Manuscript](docs/cc/PAPER.md) · [Reproduce the experiment](docs/cc/REPRODUCE.md) · [Watch the comparison](results/cc/learned.mp4) · [Paired data](results/cc/replay.zip) · [Frozen predictors](runs/cc) · [Code](src/liteworld/cc)
 
-[Working paper](docs/skills/PAPER.md) · [Research review](docs/skills/RESEARCH.md) · [Primary protocol](docs/skills/PROTOCOL.md) · [Physical audit](docs/skills/PHYSICS.md) · [Reproduction guide](docs/skills/REPRODUCE.md) · [Study log](docs/skills/STATUS.md)
+**Selective intervention improved CTS100, with no clear improvement on MoE-CTS137.** On 576 held-out scenario keys shared across both controllers, sustained recovery increased from 77.34% to 82.52% (+5.18 percentage points, paired 95% interval 3.94 to 6.39). The [joint criterion](results/cc/decision.json) failed because the mean change on MoE was slightly negative. The selector abstained on all 1,920 decisions in the unperturbed test. All measurements are in simulation.
 
-## What happened
+| Test | Frozen | Selective GRU | Change in percentage points [95% interval] |
+|---|---:|---:|---:|
+| CTS100 | 68.23% | 78.88% | +10.65 [8.22, 13.02] |
+| MoE-CTS137 | 86.46% | 86.17% | −0.29 [−0.87, 0.29] |
+| Faster commands, pooled | 66.49% | 70.95% | +4.46 [3.41, 5.44] |
+| Unperturbed, pooled | 100% | 100% | Zero harms in 160 keys, upper bound 1.855% |
 
-**The predictive intervention did not beat Guard or V2-R.** On 80 new paired courses, the recoverability curriculum selected five times as many usable rescues as uniform sampling at equal simulation cost. It also triggered on every unperturbed course. Against V2-R, the difference in success was −5.42 percentage points (paired 95% interval −12.50 to +0.42). The intervention retained 83.1% of V2-R's effective progress, below the required 95%.
+![Paired changes in sustained recovery](results/cc/effects.png)
 
-| Controller | Goals | Success | Falls | Effective progress |
-|---|---:|---:|---:|---:|
-| Frozen gait | 22/80 | 27.5% | 57.5% | 1.448 m |
-| Guard | 26/80 | 32.5% | 66.3% | 1.333 m |
-| V2-R | 30/80 | 37.5% | 60.0% | 1.640 m |
-| Fixed feedback | 30/80 | 37.5% | 62.5% | 1.538 m |
-| Uniform initialization | 74/240 | 30.8% | 67.5% | 1.328 m |
-| Failure-focused | 77/240 | 32.1% | 65.8% | 1.348 m |
-| Recoverability curriculum | 77/240 | 32.1% | 65.8% | 1.362 m |
+## What the comparisons show
 
-Each learned curriculum repeats the same courses with three independently trained models. [All systems and terrain families](results/skills/summary.csv) · [Paired comparisons](results/skills/paired.csv) · [Timing of failures](results/skills/timing.csv) · [Crossed push test](results/skills/impulse_summary.csv) · [CTS100 transfer](results/skills/transfer_summary.csv) · [RoboGauge subset](docs/skills/EXTERNAL.md)
+- **Authority.** Branching from the same physical state and policy history revealed useful command, joint and feedback corrections. Temporary switching missed the [validation threshold](results/cc/authority.json). The [CTS](results/cc/cts_diagnostic.mp4) and [MoE](results/cc/moe_diagnostic.mp4) films illustrate hindsight choices from the full validation bank.
+- **Selection.** On MoE, 48 first decisions had a successful alternative to nominal failure. Across three fits the conservative rule saved four of 144 repeated opportunities. The [abstention analysis](results/cc/attrition.csv) locates losses in prediction, risk filtering and the margin.
+- **Trade-off.** The selective GRU intervened at 9.68% of eligible decisions at ordinary speeds versus 75.39% for candidate risk. The risk rule recovered more often at higher speed. Gains depended strongly on motor loss and payload on CTS. The experiment does not establish general improvement, hardware safety or an advantage from explicit controller identity.
 
-![Effects relative to other controllers](results/skills/effects.png)
+## Evidence and reproducibility
 
-## Why it matters
-
-- Of 123 historical windows, 67 had already hit a barrier. Only 5 of 33 first clearance failures showed sustained, supported progress within the next 1.5 seconds. [Inspect the replays](results/skills/history.mp4).
-- A first diagnostic search found no unique saves from joint corrections. A second library of command maneuvers found 5/24 sustained saves with one second of lead and none at 100 ms. The subset retained for learning covered four of the five. [Feasibility study](results/skills/feasibility.png).
-- The [student](src/liteworld/skills/learn.py) learns which feedback option and duration to choose and estimates its advantage over continuing. The [supervisor](src/liteworld/skills/run.py) uses sensor history, estimated obstacle geometry and current commands at 10 Hz. The motor controller stays frozen at 50 Hz. Only diagnostic search uses future simulation.
-- An [independent replay](results/skills/shift.csv) replaced the training guide with Guard throughout 2,304 held-out branches. The best action agreed only 29.5% of the time. A successful recovery label depends on what the controller will do next.
-
-[Watch Guard and the predictive policy side by side](results/skills/comparison.mp4). Both scenes were selected before scoring. Telemetry continues after historical termination to show whether the robot regains its footing. All results are simulated.
-
-## Reproduce locally
-
-Use Linux, Python 3.10 and uv. Verify the released evidence on CPU with the locked environment.
+The [release guide](docs/cc/REPRODUCE.md) covers the local CPU replay, pinned Go2 assets and optional independent training. To verify saved decisions in the prepared environment, run from the repository root.
 
 ```bash
-export UV_CACHE_DIR="$PWD/.cache/uv"
-uv venv --python /usr/bin/python3 .venv
 source .venv/bin/activate
-uv pip install -r requirements.lock --extra-index-url https://download.pytorch.org/whl/cu121 --index-strategy unsafe-best-match
-uv pip install --no-deps -e .
-python -m liteworld.skills verify
+export LW_CC_ROOT="$PWD" PYTHONPATH="$PWD/src" OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+sha256sum -c results/cc/replay.sha256
+python scripts/cc_replay.py unpack
+python scripts/cc_verify_fit.py
+python scripts/cc_replay.py verify
 ```
 
-Fetch [pinned Go2 assets](docs/UPSTREAM_LICENSE.txt) and the separate benchmark checkout for simulation. The [data archive](results/skills/data_archive.sha256) can be extracted at the repository root. Skip V3 generation when the archive is present. A fresh fit requires CUDA. The last command runs all study stages in an isolated directory with a 24-hour limit, resuming completed work on subsequent invocations.
+A successful verification reports `Improvement gate passed = False`. That is the observed scientific verdict. The test checks that this verdict can be reproduced.
 
-```bash
-python scripts/fetch.py
-bash scripts/fetch_gauge.sh
-python -m liteworld.cf generate
-bash scripts/refit_skills.sh 24
-```
+| Question | Evidence |
+|---|---|
+| Which controller files and official scores? | [Controller audit](docs/cc/CONTROLLERS.md) · [Full RoboGauge Stress and components](docs/cc/STRESS.md) · [126 cells](results/cc/gauge/stress.csv) |
+| What was specified before testing? | [Protocol](docs/cc/PROTOCOL.md) · [Schedule](docs/cc/SCHEDULE.md) · [Contrasts](docs/cc/CONTRASTS.md) · [Fits](docs/cc/FITS.md) · [Amendment](docs/cc/AMENDMENTS.md) |
+| What are the methods and limitations? | [Literature review](docs/cc/RESEARCH.md) · [Physics](docs/cc/PHYSICS.md) · [Learning](docs/cc/LEARNING.md) · [Statistics](docs/cc/STATS.md) · [Independent review](docs/cc/REVIEW.md) · [Response](docs/cc/RESPONSE.md) |
+| How do methods compare? | [Summary](results/cc/summary.csv) · [Intervals](results/cc/intervals.json) · [Paired contrasts](results/cc/contrasts.csv) · [By family](results/cc/families.csv) · [By seed](results/cc/seed.csv) · [By failure time](results/cc/timing.csv) |
+| Can I audit a decision? | [Deployment](results/cc/deployment.json) · [Fit audit](docs/cc/FIT_AUDIT.md) · [Live replays](results/cc/replay_check.csv) · [Clip selection](results/cc/learned_clips.csv) · [Experiment registry](results/cc/registry.jsonl) |
 
-[Selected models](runs/skills/) · [Matched acquisition costs](results/skills/curricula.csv) · [Independent refits](results/skills/repeat.csv) · [Tests](tests/test_skills.py) · [Resource measurements](results/skills/profile.json)
+The official Stress scores of **0.553935 for CTS100** and **0.673432 for MoE-CTS137** are for the frozen baselines. The scheduled intervention experiment uses a separate endpoint and simulator setup.
 
 ## Earlier studies
 
-[V4 recoverability and acquisition](README_V4.md) · [V3 counterfactual risk](README_V3.md) · [V2 visual prediction](README_V2.md) · [V1 adaptive dynamics](README_V1.md). Each retains its own evaluation contract and evidence.
+[V5 feedback recovery, Guard and V2-R](README_V5.md) · [V4 recoverability and acquisition](README_V4.md) · [V3 counterfactual risk](README_V3.md) · [V2 visual prediction](README_V2.md) · [V1 adaptive dynamics](README_V1.md). Each retains its own evaluation contract and experimental evidence.
