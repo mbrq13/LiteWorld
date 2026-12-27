@@ -124,9 +124,11 @@ to rank nominal-eligible paired arms and independent baseline alternatives.
 Require zero observed nominal harm and an error upper bound of 0.03 m/s in
 the selection and validation pilots. In validation, require the prespecified
 recovery effects and a positive lower bound over the selected alternative.
-The small nominal pilots cannot establish final noninferiority. The matched
-frequency caps are a diagnostic; exact allocation matching, residual RL and
-deployment across independently developed bases remain separate comparisons.
+The small nominal pilots cannot establish final noninferiority. A randomized
+comparator draws from the paired behavior learner's controller-specific action
+frequencies on margin keys within nominal and perturbed strata. This estimates
+allocation gain at prospectively matched frequencies. Residual RL and deployment
+across independently developed bases remain separate comparisons.
 
 ## Timing diagnostic lock
 

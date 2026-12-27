@@ -87,14 +87,33 @@ def legacy_choice(rows, bank, seed):
     )
 
 
-def evaluate(scores, rows, outcomes, threshold):
-    choices = scores.argmax(axis=1)
-    choices = np.where(
+def choose(scores, rows, threshold):
+    return np.where(
         (scores.max(axis=1) > threshold) & ~np.array([r["early"] for r in rows], dtype=bool),
-        choices,
+        scores.argmax(axis=1),
         0,
     )
-    return selected(choices, rows, outcomes)
+
+
+def random_match(margin_choices, margin_rows, rows, seed):
+    """Draw from controller-specific marginal frequencies estimated on margin keys."""
+    rng = np.random.default_rng(seed)
+    draws = np.zeros(len(rows), dtype=int)
+    for controller in CONTROLLERS:
+        for nominal_only in (False, True):
+
+            def eligible(row):
+                return (
+                    row["controller"] == controller
+                    and not row["early"]
+                    and (row["family"] == "sham") == nominal_only
+                )
+
+            population = margin_choices[[eligible(row) for row in margin_rows]]
+            index = [i for i, row in enumerate(rows) if eligible(row)]
+            if population.size:
+                draws[index] = rng.choice(population, size=len(index))
+    return draws
 
 
 def selected(choices, rows, outcomes):
@@ -213,12 +232,17 @@ def pilots(output, bank):
                 label = f"{key}-{coverage:g}"
                 cutoff = threshold(row_data, margin_scores, coverage)
                 margins[f"{label}-{seed}"] = cutoff
+                margin_choices = choose(margin_scores, row_data, cutoff)
                 for split in splits:
                     rows, outcomes, tensor_data = data[split]
                     scores = inferred(model, tensor_data)
-                    records[split].setdefault(label, {})[seed] = evaluate(
-                        scores, rows, outcomes, cutoff
+                    records[split].setdefault(label, {})[seed] = selected(
+                        choose(scores, rows, cutoff), rows, outcomes
                     )
+                    if spec == ("paired", "behavior", None):
+                        records[split].setdefault(f"frequency-{coverage:g}", {})[seed] = selected(
+                            random_match(margin_choices, row_data, rows, seed), rows, outcomes
+                        )
     persist(
         output / "fit_progress.json",
         {"count": len(CONTEXTS) * len(SEEDS), "total": len(CONTEXTS) * len(SEEDS)},
