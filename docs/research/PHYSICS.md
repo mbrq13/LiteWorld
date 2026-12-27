@@ -1,0 +1,64 @@
+# Testing recovery when motor gain returns
+
+**Proposal for development, with one CPU mechanics check.** Ask whether a selector can tell when continuing a bounded correction helps after an unannounced gain change. A simulator checkpoint lets us compare alternative actions from the same past. Restoring motor gain changes the future plant while preserving that past. Releasing the maneuver removes the correction. Keep all three operations independent.
+
+## Why start here
+
+In the [capped authority archive](../../results/cda/authority_replay.zip), filter split 103 to 60% gain loss and take the first branch per actor and key. CTS100 recovered on 0/32 (29 falls) and MoE-CTS137 on 4/32 (28 falls). **22 of the 32 MoE no-ops passed the short score and failed the full one.** At 45% loss the two actors recovered on 31/32 and 32/32. A pooled mixture conceals a sharp transition. Longer boost sometimes helped under persistent loss, but the [history](HISTORY.md) contains no evidence that a rule learned when to release it.
+
+The published [simulator](../../src/liteworld/cc/sim.py) keeps motor loss active until episode reset. Use a reversible change in its gain coefficients as a controlled model of temporary derating. This is a synthetic stress experiment. It does not model the temperature, current limit, speed envelope, delays or fault statistics of a physical Go2.
+
+| Stress | Physical interpretation and limits |
+|---|---|
+| Global motor loss | Change all 12 gains before the first substep at onset. Preserve the nominal vector and restore it exactly at clearance. Do not divide by the derating factor or reset positions, velocities, policy memory or tracking scores. Log the torque jump. A gradual return is a separate robustness check. |
+| Horizontal base force | A world-fixed force through the base center of mass for 30 ticks, then clear it. The historical 185 N for 0.60 s gives 111 N·s of applied impulse. Ground reaction contributes to the resulting momentum. A 48 N·s one-tick impulse is a different test (2,400 N for 20 ms). Neither supplies the learner a direction sensor. |
+| Friction | Change the sliding coefficient of the plane **and** priority-one feet. A 99.5% loss reduces the effective 0.4 coefficient to 0.002, yet the capped panel still had 64/64 and 61/64 successes. This setting gives little discrimination. Inspect actual support and slip before attributing gains to traction. |
+| Payload and support | The 14/18 kg point mass at the base center of mass holds pose, velocity and central inertia fixed. Abrupt removal would require an explicit model of load transfer. Lowering a plane preserves flight dynamics, but raising it into feet can create artificial impulses. Exclude those reversals from the initial experiment. |
+
+## Causal interface and actuation
+
+Use the checked [CTS100 and MoE exports](../cc/CONTROLLERS.md), [campaign setup](../../src/liteworld/campaign/screen.py) and [ClippedSim](../../src/liteworld/campaign/physics.py). Keep independent actor instances. At 50 Hz the chooser reads nine executed frames plus the current pre-choice frame, oldest first. The float32 frame is
+
+| Columns, zero based | Source |
+|---|---|
+| 0–2, 3–5 | Body gyro × 0.25 and world down in body coordinates |
+| 6–8 | Requested forward, lateral and yaw command × (2, 2, 0.25) |
+| 9–20, 21–32 | Joint angles relative to defaults and joint rates × 0.05 |
+| 33–44 | Previous executed normalized position action, including the applied residual |
+
+These are ideal simulator readings. A selector may remember its own actions and their elapsed ticks. Hold access to actor identity fixed across comparisons. Exclude simulator time-to-clear, schedule, key, gain, force vector, contacts, true body translation and velocity, delivered torque, future scores and MoE auxiliary outputs. The external failure mask forces abstention and is never a training feature. A scheduled probe does not show event detection.
+
+Run the actor once per tick. For actor output `a` and joint offset `r` in radians, execute `a_exec = a + 4r` and hold `q_target = q_home + 0.25 a_exec`. Store `a_exec` in the next frame. At **each** of ten 2 ms substeps recompute
+
+```text
+u = 20 (q_target − q) − 0.5 qdot
+tau = gain × clip(u, −limit, limit)
+limit = (23.7, 23.7, 45.43) N·m per leg, hip / thigh / calf
+```
+
+The control range clips before gain. At 60% loss the delivered ceilings are 9.48, 9.48 and 18.172 N·m. Compare actual `qfrc_actuator[6:]` immediately after each step with the formula. The raw `ctrl` can exceed the cap. Avoid interpreting it as delivered effort. Count active substeps at saturation per joint, positive and absolute mechanical work, peak torque and slew before and after clearance. Separate passive post-fall steps.
+
+The existing `boost` uses only the clean frame and current actor output to estimate boundary demand `5a − 20 obs[9:21] − 10 obs[21:33]`. It adds 75% of that demand in the same direction, limited to 4 N·m and available pre-gain room, then divides by 20 to form an offset of at most 0.20 rad. The physical cap remains active throughout. This demand proxy contains no direct measurement of motor gain. The calf-based `stance` weight approximates load without measuring contact. The open-loop `extend` comparison adds (0, −0.10, +0.20) rad per leg.
+
+## Small paired experiment
+
+1. **Lock a new development manifest.** Use fresh keys disjoint from earlier panels and all reserves, especially 109–111. Start with 16 independent disturbed draws, each crossed with both actors, two losses (45%, 60%) and four clearance conditions. Add 16 separate sham draws shared across actors. For each key use the campaign PCG64 draw order, onset uniformly at ticks 61–79, original speed uniform on [0.50, 0.88) m/s, then bearing uniform on [0, 2π). Cross the *same* draw with every condition. No schedule identifier enters the policy.
+2. **Vary only the recovery time.** Apply loss on the half-open interval from onset to tick 100, 115, 130 or the end (persistent). At the start of the clearance tick copy the saved gains before stepping. For sham perform an identity write. Clear gain loss even if a maneuver is still active. All four histories for one actor and loss must agree through the first differing transition under identical actions. At the instant gain returns the frame itself cannot announce the change.
+3. **Branch at tick 90.** Run no-op and two options, `extend` and `boost`, each for 15, 30 or 45 ticks. Release at 105, 120 or 135, returning to the original gait and command. The frozen actor keeps processing its actual observations. Run all seven to 205. Keep the original intervention count at one across extensions. Treat starting a correction, continuing it and ending it as distinct choices. The [existing helper](../../src/liteworld/campaign/authority.py) can set duration, but it does not restore gain. A collector must service the clearance event inside every rollout, including those spanning a probe.
+4. **Isolate the decision to release.** On the same reached history at 105 compare stopping now with 15 more ticks followed by release. Repeat at 120 only along a continuing branch. Record signed differences in full success and tracking, including ties, and counts favoring each action. The longer paths already supply these labels if shared prefixes match exactly. At 105 only clearance at 100 has produced observable response. At 120 the 130 and persistent paths are still identical. Their choices must match given the same policy randomness. This is a direct leakage test and a way to quantify conflicting labels on identical inputs.
+5. **Score unassisted walking.** Use survival through 205 and the original 25-tick window [180, 205). Require mean planar error ≤0.35 m/s against the original target, mean absolute yaw rate ≤0.6 rad/s and minimum upright cosine ≥0.85 throughout that window. A clearance below 0.16 m or upright cosine below 0.5 at any substep is absorbing. Disconnect motors from the following substep, finish passive integration and keep early failures in the denominator. At least 70 unassisted ticks follow the last release. The short score at 145 overlaps long assistance and is diagnostic only.
+6. **Decide whether to scale.** Report frozen, each constant action-duration pair, the best fixed duration selected on separate development data and the finite oracle. Separate transient, persistent and nominal results by actor and loss. If one duration dominates, failures precede the probe, or all choices tie, report that limit before training. Look for replicated reversals in which both release and continuation win on different draws. A policy must then beat a locked constant-duration control on fresh keys. Compare a causal stopping rule to a fixed rule with matched intervention frequency and total assisted ticks. Keep starting choices identical for the release comparison and also score the whole deployed policy. Report false starts, falls, late failures, distance, effort and sham harm. Bootstrap entire keys including all paired conditions and fits. Sixteen keys are a feasibility check only.
+
+For an initial learner, fit the paired difference in success between continuing and releasing on matched sibling branches. Compare a history model with a current-frame model and an elapsed-time rule given the same action history. Each learner must decide at 105 before seeing the response at 120. Any rule reaching 120 acts on its own trajectory. A schedule-aware oracle can diagnose the cost of hidden information but cannot enter the deployable comparison. Randomize onset and clearance offsets on a separate timing-shift panel to expose rules that memorize the clock.
+
+With shared prefixes and no additional reuse, the screen costs at most `2 × (16 × 2 × 4 + 16) × (900 + 7 × 1,150) = 2,577,600` physics steps before replay checks. The [historical scheduling assumption](../cda/compute.md) of 4,000 steps/s gives about 11 minutes of simulation. Reprofile the capped collector with instrumentation before budgeting. Use fresh splits for fitting, selection and assessment. Neither old test data nor this small screen can support a positive deployment claim.
+
+## Restore contract and CPU check
+
+An independent branch starts from an immutable checkpoint for the **same actor and simulator configuration**. Use [Sim.snapshot and Sim.restore](../../src/liteworld/cc/sim.py) and extend the checkpoint, or supply a fixed external schedule on each replay, for anything the original class does not store.
+
+- Preserve MuJoCo integration state, including time, warm start, controls, applied forces and platform pose. Also preserve model mass, friction and gain arrays. Recompute constants on scratch data after mass changes. Restore state, run forward to refresh derived quantities, then restore integration state again. Pin cap flags and ranges, actuator order and passive-failure mode across branches. They are outside the saved parameter tuple.
+- Clone both actors’ mutable five-frame TorchScript histories explicitly. They are absent from `state_dict()`. Copy the previous executed action, nine frames, trial parameters, original command, onset, tick, maneuver, expiry, intervention count, first fall, tail window, tilt and work. Include the clearance schedule, nominal gains and event cursor, plus any new policy memory, delay buffers or random streams. Restore after a mass change and mid-maneuver to catch stale state. Never clear actor memory simply because the plant recovered.
+- Compare uninterrupted and restored no-op, forward and reversed branch order, and segmented versus continuous execution. At a reached second probe, the release branch must equal its corresponding shorter trajectory through the endpoint. Check integration arrays, parameters, actor memories, sensor histories and scores. Assert clock continuity, finite values and exact event boundaries. Investigate any reset or mismatch before accepting a shard.
+
+**Checked locally on CPU at `9862e7a`.** With CUDA hidden, I ran the [sensor and action audit](../../scripts/cda_physics.py) for both actors and exercised a transient in memory on existing diagnostic key `11000999`. Using campaign setup with 60% loss, I saved the nominal gain vector before onset and checkpointed at 90. I replayed `noop, boost:45, boost:45, noop` from that anchor. For each branch I advanced to 115, saved a second checkpoint, copied nominal gains, verified the input history was unchanged and ran to 205. Restoring the second checkpoint and repeating clearance matched the first execution. Both branch orders and direct no-op from reset through 115 and 205 matched exactly under the audit’s `match` checks. Substep torques matched the clipped formula to absolute and relative tolerances of 10⁻¹². This exercised one manual boundary with clean sensing. The full schedule, automated event handling and learned experiment remain proposals.

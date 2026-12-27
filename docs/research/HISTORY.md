@@ -1,0 +1,86 @@
+# What the Go2 experiments established
+
+Audit of LiteWorld through `9862e7a`. **No released result establishes that a learned controller knows when to stop correcting after a hidden fault clears.** V5 learned to choose command options of different lengths on courses. The later capped campaign tested longer corrections with hindsight, then trained its GPU models on brief corrections only. The distinction matters because extra time helped under persistent motor loss and hurt under a push. [Proposed test of restoration](PHYSICS.md)
+
+This record covers simulation. A save converts a matched baseline failure into success. A harm does the reverse. A finite oracle can inspect the outcome of every candidate, including doing nothing. Its gain measures available saves under a particular continuation, bank and deadline. A deployed rule must choose before those outcomes exist. Differences in binary rates below are percentage points (pp), with paired 95% intervals where given. Reusing a scenario for another fit, actor, action or probe does not create a new independent scenario.
+
+## From prediction to intervention
+
+| Phase and evidence | Observed result | Limit on interpretation |
+|---|---|---|
+| [V1](../../README_V1.md) · `8536eb7` · [tracking](../../results/final_summary.csv) and [contrasts](../../results/final_paired.csv) | On 30 in-range trials, one second of context reduced B3’s weighted tracking error from B2’s 0.1666 to 0.1568, Δ −0.0098 [−0.0160, −0.0038]. | Nominal error rose by 0.0021. All three larger-shift intervals included zero. The interface included ideal velocity and clearance. This was a tracking experiment. |
+| [V2](../../README_V2.md) · `20c3f13` · [courses](../../results/v2/final_pooled.csv) and [contrasts](../../results/v2/final_paired.csv) | Six course families × 20 seeds. V2-R reached 101/120 goals against B3’s 78, +19.17 [15.00, 23.33]. Guard reached 103. | Vision and geometry were useful. V2-V and V2-R each had 101 successes and 17 falls. The added risk term showed no aggregate fall reduction. Depth, odometry and the six-second gate task differ from later recovery trials. |
+| [V3](../../README_V3.md) · `7ccc021` · [ranking](../../results/cf/test_choice.csv), [control](../../results/cf/internal_paired.csv) and [cost control](../../results/cf/cost_paired.csv) | Six commands per restored history. Only 64/640 predictive test histories had contrasting binary outcomes. Direct versus ordinary training yielded 287 vs 290 goals across 120 tasks × three fits, −0.83 [−2.50, 0.83]. | Ranking at equal label count favored branching (64.3% vs 57.1%), then reversed at matched simulator cost (49.0% vs 59.1%). Matched-cost control gave +0.28 [−2.22, 2.78]. [Inside Guard](../../results/cf/inside_paired.csv), direct vs ordinary gave +1.67 [−3.33, 6.67] on fresh seeds. |
+| [V4](../../README_V4.md) · `8310077` · [acquisition](../../results/recovery/allocation.csv), [lead time](../../results/recovery/lead_ci.csv) and [control](../../results/recovery/paired.csv) | At 192 sources per arm, active, focused and uniform acquisition found 164, 138 and 62 mixed states but only 65, 69 and 32 saves of failing plans. Active reached 51/180 goals vs V2-R’s 23/60, −10.00 [−21.67, 1.11]. | Removing 67 already-collided windows left 56. Search found one progress-preserving save with 100 ms lead and 40 at one second. These local outcomes used advance knowledge of the incident. A [separate residual](../../results/recovery/residual_paired.csv) tied Guard at 17/60 and increased contacts from two to six. |
+| [V5](../../README_V5.md) · `16faa5f` · [curricula](../../results/skills/curricula.csv), [control](../../results/skills/paired.csv) and [continuations](../../results/skills/shift.csv) | At equal collection cost, viable vs uniform initialization yielded 25 vs five selected saves. On 80 new courses, viable scored 77/240 across fits vs V2-R’s 30/80, −5.42 [−12.50, 0.42], retaining 83.1% of its progress. | Changing the continued controller from guide to Guard preserved the best action on just 29.5% of 288 histories (2,304 branches). The learned method activated even on healthy courses. In the [crossed push check](../../results/skills/impulse_summary.csv), all arms succeeded at every force, including zero. |
+
+The V5 [physical replay](../skills/PHYSICS.md) found a supported return within 1.5 s on only 5/33 first clearance violations, with one still meeting the criterion at the end. Earlier height rebounds had overstated recovery. The [first library](../../results/skills/gate_summary.csv) yielded 2/23 command saves at one second and no unique joint saves. The separate [pulse search](../../results/skills/pulse.csv) found 5/24 at one second and 0/24 at 100 ms. The retained bank covered **four** of the five, per the [correction](../skills/STATUS.md). These command durations belong to the earlier course task.
+
+### V5 GPU pilot with variable-duration commands
+
+The [V5 pilot](../../results/skills/pilot_choice.json) trained on 32 CTS150 course sources and used 32 other sources for validation. The [eight options](../../src/liteworld/skills/pool.py) were hold, brake for four or ten 100 ms ticks, left or right for seven or ten, and catch for seven. [Training](../../src/liteworld/skills/learn.py) selected the epoch by validation loss for each fit and compared mean greedy utility over seeds 131, 317 and 719. Cloning scored **−0.02859** vs value regression −0.05282, random −0.10893 and hold **+0.05182**. The scale rule used the lower of hold and random. Cloning advanced by beating random while trailing hold.
+
+I verified the [pilot source digests](../../results/skills/pilot.csv) against the local data and the [weights](../../results/skills/weights.sha256) against the release. CPU inference on 192 validation histories reproduced all six saved utilities within 10⁻⁶. Over 576 repeated choices, cloning picked hold 180 times and four, seven and ten ticks 49, 230 and 117 times respectively. The value model gave 32, 83, 290 and 171 in that order. This compares option objectives with joint changes in command and duration. It cannot isolate the value of duration or establish a benefit from stopping early.
+
+Transfer remained limited. On a [second CTS checkpoint in V3](../../results/cf/transfer_summary.csv), hybrid, ordinary and Guard reached 11, 12 and 21 goals out of 36. On [CTS100 in V5](../../results/skills/transfer_summary.csv), the student, V2-R and Guard achieved 12, 12 and 13 out of 48. Each transfer used one fit. In the V5 primary study [137/158 student falls](../skills/PAPER.md) occurred before the scheduled push. That study cannot attribute those failures to the push.
+
+## Conservative counterfactual study (CC)
+
+The [study at `8082ab1`](../cc/SCIENTIFIC_REVIEW.md) moved to flat-ground Go2 recovery after a scheduled disturbance. CTS100 and MoE-CTS137 shared exogenous draws. Each kept its own physical state and policy history. The internal model had **inactive motor limits**. [Six stresses](../../results/cc/levels.json) used 48 N·s impulse, 165 N for 0.60 s, 50% friction loss, 15 kg added mass, 50% motor gain loss and a 4 cm floor drop. After numerical resets in failed branches, the [amendment](../cc/AMENDMENTS.md) disconnected torque from the substep following the first fall. Replaying 1,248 branches preserved the primary outcomes.
+
+The [authority screen](../../results/cc/authority.json) on 288 keys retained no-op plus 11 command, joint and feedback maneuvers. Switching missed the five-point gate. The best utility choice changed between ticks 135 and 185 on 139/576 actor trials. The deployed selector used probes 85 and 105, the second on the trajectory actually reached. Each correction lasted 15 ticks. Success required survival and tracking the original command over the last 25 ticks to 185.
+
+| [Held-out replay](../../results/cda/historical_audit.csv) | Frozen → selective | Change in pp | Saves / harms over fits |
+|---|---:|---:|---:|
+| CTS100, 576 keys | 68.23% → 78.88% | +10.65 [8.22, 13.02] | 221 / 37 |
+| MoE-CTS137, same keys | 86.46% → 86.17% | −0.29 [−0.87, 0.29] | 6 / 11 |
+| Equal actor average | 77.34% → 82.52% | +5.18 [3.94, 6.39] | 227 / 48 |
+| Faster commands only, 288 keys | 66.49% → 70.95% | +4.46 [3.41, 5.44] | 85 / 8 |
+
+The [joint gate failed](../../results/cc/decision.json) because the MoE mean was negative. CTS motor loss and payload accounted for 172/179 net gains. MoE already passed every baseline trial in those families. Both actors were at ceiling on friction and support. There were zero actions in 1,920 nominal decisions on 160 keys, giving a 1.855% one-sided upper bound on key-level harm. Against [minimum risk](../../results/cc/selective_vs_risk.csv), selective success changed by −0.61 [−1.82, 0.58] in range and −2.84 [−4.40, −1.27] at higher speed. Charged utility rewards abstention separately.
+
+The later [one-probe replay](../cda/learning.md) on **CC development** histories gave paired behavior vs risk +1.85 [0.12, 3.70]. All 22 MoE opportunities occurred under force. Actor ID, motor labels and response prediction had no clear additional control benefit. The replay reused screened validation states and different intervention rates. Keep it separate from the two-probe test and capped validation.
+
+## Adaptive campaign (CDA)
+
+The [decision log](../cda/DECISIONS.md) records the executed pilot sizes and device change. The larger [protocol](../cda/protocol.md) was a proposal. In particular, the archived pilot includes nominal keys inside splits 105–107 and orders its four families alphabetically. The following panels answer different questions.
+
+1. **Calibration, split 101.** The [uncapped sweep](../../results/cda/calibration.csv) used 20 keys per family reused over five levels and two actors, giving 800 trials. At 185 N, CTS and MoE recovered on 60% and 50%. MoE went from 100% at 55% motor loss to 0% at 65%. Friction stayed at ceiling throughout.
+2. **Small capped diagnostics.** At tick 85 the [11-million-key screen](../cda/physics.md) matched 128 restored no-ops to uninterrupted execution. At legacy levels the fixed bank saved 15 CTS and three MoE failures in 48 trials each. Shaped actions added one and zero. At the extra 60% loss, all eight MoE no-ops passed at 135, then six fell. A [phase-dependent sweep](../cda/alternative.md) on 12 other keys (18 actor trials, split 113) added one CTS and zero MoE saves beyond fixed. These were targeted searches.
+3. **Capped authority, splits 102–103.** Both passed 64/64 sham keys. The [locked panel](../../configs/cda_authority.json) probed at 90 and scored at 205. Each actor had 64 keys per family with no early falls. Frozen successes in force, actuator, payload and friction were 38, 31, 15, 64 for CTS and 45, 36, 49, 61 for MoE. Only the first three families met the discrimination screen. All families stayed in the denominator.
+
+| [Split 103](../../results/cda/authority.csv), 256 perturbed keys per actor | Frozen | Fixed, 12 choices | Add three short shaped choices | Also add three 45-tick choices |
+|---|---:|---:|---:|---:|
+| CTS100 successes | 148 | 211 (+24.61 pp) | 216 (+26.56) | 227 (+30.86) |
+| MoE-CTS137 successes | 191 | 243 (+20.31 pp) | 249 (+22.66) | 254 (+24.61) |
+
+Each cell after frozen is a **hindsight maximum**. The expanded bank added 16 and 11 successes over fixed. Duration alone added **11 and five** beyond all 15 short choices, four CTS and five MoE under 60% motor loss and seven CTS at 18 kg. In [pairwise comparisons](../../results/cda/authority_by_level.csv) of long vs brief versions, MoE boost gained 17 and lost zero at 60% motor loss, while MoE extension gained zero and lost 20 under 185 N. Comparing single actions permits harm. Taking a maximum over a nested bank cannot show it.
+
+### Capped GPU pilot and the duration claim
+
+**The verified CDA CUDA pilot used 12 choices, all active choices lasting 15 ticks.** No separate GPU training run on the capped 18-choice duration bank was identifiable in this revision, the local project run directories or the released bundles. That leaves any such result unverified. The [authority gates](../../results/cda/authority_gates.json) qualified fixed, shaped and duration in order. [Pilot startup](../../src/liteworld/campaign/pilot.py) takes the first. In the [development archive](../../results/cda/development_replay.zip), `pilot/pilot_design.json` hashes the **18-choice authority configuration** but separately records the actual 12-entry `bank`. The four acquisition descriptors and every live branch list agree. The [160-update speed probe](../../results/cda/fit_profile.json) measured runtime only.
+
+The [checkpoint archive](../../results/cda/checkpoints.zip) has 21 pilot metadata records, all CUDA, 320 updates, seven models × seeds 11, 29, 47. CPU simulation supplied fitting, selection, margin and validation splits 104–107 with 48, 32, 24 and 32 keys per family plus 0, 32, 32 and 64 sham keys. Two actor rows each in fitting and validation failed before the probe. Failed validation rows forced abstention and remained in the denominator.
+
+Selection locked `paired-behavior-0.3` against `risk-behavior-0.6`. The suffixes denote requested ceilings. [Validation](../../results/cda/pilot.json) involved 128 perturbed keys, two actors and three fits. Counts below repeat each actor-key across fits. For the last column take the maximum success in that **same validation row** over fixed choices, repeating it for each fit.
+
+| Split 107 successes | Frozen | Paired | Risk | Fixed oracle |
+|---|---:|---:|---:|---:|
+| Motor loss / 192 | 90 | 95 | 107 | 147 |
+| Force / 192 | 117 | 117 | 119 | 159 |
+| Friction / 192 | 192 | 192 | 192 | 192 |
+| Payload / 192 | 105 | 106 | 102 | 159 |
+| Total / 768 | 504 | 510 | 520 | 657 |
+
+Paired acted 77 times, saved 14 and harmed eight. Under force eight saves canceled eight harms. Risk acted 120 times, saved 29 and harmed 13. Paired vs frozen was **+0.78 [−0.65, 2.34]**, CTS +0.26 [−2.08, 2.86], MoE +1.30 [0.00, 2.60]. Risk vs frozen was +2.08 [0.13, 4.17]. Paired vs risk was **−1.30 [−3.52, 0.78]**. Neither superiority nor equivalence follows. The [validation gate failed](../cda/pilot_outcomes_review.md) on magnitude, uncertainty and competition. Zero harmed sham keys out of 64 still allows 4.57% harm at the one-sided 95% bound, above 2%. **Splits 109–111 remain reserved.** There is no final effect estimate.
+
+### Timing, early force and external checks
+
+- [Split 112](../../results/cda/timing_trials.csv) paired 32 keys under 185 N. Fixed-bank hindsight at tick 82 vs 90 saved 12 vs nine CTS cases and nine vs five MoE cases. The differences were +9.38 [0, 21.88] and +12.50 [3.13, 25.00] pp. Only three and four keys differed, with two-sided exact sign-test probabilities 0.25 and 0.125. History, remaining push and time to score all changed. This was an oracle timing comparison.
+- [CPU pilot 115–116](../cda/timing_review.md) used tick 82 only. Each split had 48 force keys balanced over 170/185/200 N and 32 sham keys. Frozen scored 144/288, paired and risk each 143/288 on validation force. Paired vs frozen was −0.35 [−4.51, 3.82] pp. The oracle gained 42.71 pp. Of 123 [repeated rescue opportunities](../../results/cda/early_force_errors.json), paired skipped 106, chose wrongly on six and saved 11, while harming 12 baseline successes. Even a [privileged push-vector diagnostic](../../results/cda/early_force_information.json) showed zero net gain under that estimator and budget.
+- [Continuous residual RL](../../results/cda/residual_rl.json) on the same force validation keys had two saves and two losses, 0.00 [−1.39, 1.39] pp vs frozen. It acted 24/288 times under force and 1/192 on sham. The action space and training budget differed. Zero harmed sham keys out of 32 permits 8.94% harm. [Split 117](../../results/cda/external_preflight.csv) checked compatibility only. HIM21 and DreamWaQ119.5 both passed 32/32 nominal and recovered on 1/16 and 3/16 force trials respectively.
+- **Native RoboGauge** uses separate goals and physics. The [V3 Single subset](../recovery/ROBOGAUGE.md), re-tabulated in V4, gave CTS 15→15 and MoE 17→16 successes out of 18 each. The [V5 level-5 subset](../skills/EXTERNAL.md) gave 9→8 and 9→9 out of nine. [Stress 1.1.9](../cc/STRESS.md) scored the frozen exports only, 0.553935 and 0.673432. There is no wrapper Stress score or hardware result.
+
+## Audit trail
+
+I checked earlier phases against the linked tables and reports, verified the CC and three CDA ZIP digests, and ran the [CC reconstruction](../../scripts/cc_release_audit.py) on CPU. For CDA I checked the SHA-256 entries for 80 authority and 168 pilot shards and the 21 pilot weights. I recomputed the nested maxima from 9,344 authority branches. In the development archive, join each `pilot/{selection,validation}_decisions.csv` row by controller and key to its split’s shard, index `branches` by action, and compare family, success, error, return (CSV utility), energy and progress. All 25,920 selection and 31,104 validation rows matched. This verifies recorded choices against outcomes. For inference replay and interval reconstruction see the [independent review](../cda/pilot_outcomes_review.md). No refitting, GPU execution or reserved-set access was used for this audit.
