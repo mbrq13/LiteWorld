@@ -1,0 +1,114 @@
+{
+  "absolute/cts": {
+    "Decisions": 144,
+    "abstained_on_rescue": 64,
+    "eligible_opportunity": 69,
+    "harmed": 0,
+    "saved": 2,
+    "wrong_action_on_rescue": 3
+  },
+  "absolute/moe": {
+    "Decisions": 144,
+    "abstained_on_rescue": 47,
+    "eligible_opportunity": 54,
+    "harmed": 6,
+    "saved": 2,
+    "wrong_action_on_rescue": 5
+  },
+  "constant/cts": {
+    "Decisions": 144,
+    "abstained_on_rescue": 0,
+    "eligible_opportunity": 69,
+    "harmed": 39,
+    "saved": 27,
+    "wrong_action_on_rescue": 42
+  },
+  "constant/moe": {
+    "Decisions": 144,
+    "abstained_on_rescue": 0,
+    "eligible_opportunity": 54,
+    "harmed": 33,
+    "saved": 30,
+    "wrong_action_on_rescue": 24
+  },
+  "frequency/cts": {
+    "Decisions": 144,
+    "abstained_on_rescue": 52,
+    "eligible_opportunity": 69,
+    "harmed": 4,
+    "saved": 11,
+    "wrong_action_on_rescue": 6
+  },
+  "frequency/moe": {
+    "Decisions": 144,
+    "abstained_on_rescue": 45,
+    "eligible_opportunity": 54,
+    "harmed": 4,
+    "saved": 6,
+    "wrong_action_on_rescue": 3
+  },
+  "frozen/cts": {
+    "Decisions": 144,
+    "abstained_on_rescue": 69,
+    "eligible_opportunity": 69,
+    "harmed": 0,
+    "saved": 0,
+    "wrong_action_on_rescue": 0
+  },
+  "frozen/moe": {
+    "Decisions": 144,
+    "abstained_on_rescue": 54,
+    "eligible_opportunity": 54,
+    "harmed": 0,
+    "saved": 0,
+    "wrong_action_on_rescue": 0
+  },
+  "oracle/cts": {
+    "Decisions": 144,
+    "abstained_on_rescue": 0,
+    "eligible_opportunity": 69,
+    "harmed": 0,
+    "saved": 69,
+    "wrong_action_on_rescue": 0
+  },
+  "oracle/moe": {
+    "Decisions": 144,
+    "abstained_on_rescue": 0,
+    "eligible_opportunity": 54,
+    "harmed": 0,
+    "saved": 54,
+    "wrong_action_on_rescue": 0
+  },
+  "paired/cts": {
+    "Decisions": 144,
+    "abstained_on_rescue": 62,
+    "eligible_opportunity": 69,
+    "harmed": 3,
+    "saved": 5,
+    "wrong_action_on_rescue": 2
+  },
+  "paired/moe": {
+    "Decisions": 144,
+    "abstained_on_rescue": 44,
+    "eligible_opportunity": 54,
+    "harmed": 9,
+    "saved": 6,
+    "wrong_action_on_rescue": 4
+  },
+  "risk/cts": {
+    "Decisions": 144,
+    "abstained_on_rescue": 63,
+    "eligible_opportunity": 69,
+    "harmed": 1,
+    "saved": 4,
+    "wrong_action_on_rescue": 2
+  },
+  "risk/moe": {
+    "Decisions": 144,
+    "abstained_on_rescue": 51,
+    "eligible_opportunity": 54,
+    "harmed": 4,
+    "saved": 0,
+    "wrong_action_on_rescue": 3
+  }
+}

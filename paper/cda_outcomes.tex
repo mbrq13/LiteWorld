@@ -1,16 +1,23 @@
 \subsection{Paired authority on capped actors}
-\begin{table}[h]\centering
+\begin{table}[h]\centering\small\setlength{\tabcolsep}{4pt}
 \caption{Full-horizon oracle gain in percentage points. Brackets give the paired lower 95\% bound.}
 \begin{tabular}{lrr}\toprule Bank & CTS100 & MoE-CTS137 \\ \midrule
 Existing bank & +24.61 [+19.92] & +20.31 [+15.62] \\
-Shaped feedback added & +26.56 [+21.48] & +22.66 [+17.97] \\
-Long options added & +30.86 [+25.78] & +24.61 [+19.53] \\
+Add shaped & +26.56 [+21.48] & +22.66 [+17.97] \\
+Add long & +30.86 [+25.78] & +24.61 [+19.53] \\
 \bottomrule\end{tabular}\end{table}
-\begin{figure*}[t]\centering\includegraphics[width=\textwidth]{figures/cda_authority.pdf}
+\begin{figure*}[t]\centering\includegraphics[width=.93\textwidth]{figures/cda_authority.pdf}
 \caption{Full-horizon hindsight recovery gains on split 103 with a common, capped actuation interface. Each family includes 64 keys per actor. The longer bank contains the original options and the short proportional additions.}\end{figure*}
 CTS100 achieved 100.0\% nominal recovery and met discrimination on force, actuator, payload.
 MoE-CTS137 achieved 100.0\% nominal recovery and met discrimination on force, actuator, payload.
 The fixed bank was the first to meet the prespecified authority gate.
 \subsection{Timing under sustained force}
-On 32 fresh sustained-force keys, CTS100 had 12 hindsight saves at tick 82 and 9 at tick 90, with 9 shared saves. Moving the probe earlier changed recovery by +9.38 points [+0.00, +21.88].
-On 32 fresh sustained-force keys, MoE-CTS137 had 9 hindsight saves at tick 82 and 5 at tick 90, with 5 shared saves. Moving the probe earlier changed recovery by +12.50 points [+3.12, +25.00].
+On 32 fresh sustained-force keys, CTS100 had 12 hindsight saves at tick 82 and 9 at tick 90, with 9 shared saves. Moving the probe earlier changed recovery by +9.38 points [+0.00, +21.88], with 3 discordant keys (exact paired $p=0.25$).
+On 32 fresh sustained-force keys, MoE-CTS137 had 9 hindsight saves at tick 82 and 5 at tick 90, with 5 shared saves. Moving the probe earlier changed recovery by +12.50 points [+3.12, +25.00], with 4 discordant keys (exact paired $p=0.125$).
+\subsection{Targeted early-force selection}
+Across three CPU training seeds on disjoint force-only panels, paired success changed recovery versus frozen by -0.35 points [-4.51, +3.82]. The difference versus candidate risk was +0.00 points [-4.17, +3.47]. Against the frequency control it was -3.47 points [-7.99, +1.04]. The scope is one scheduled probe on fresh sustained-push validation keys.
+A zero-initialized two-axis continuous residual trained by episodic policy gradient changed recovery by +0.00 points [-1.39, +1.39] versus frozen and +0.35 points [-3.82, +4.51] versus paired success on the same force validation keys. The residual uses a different action space and fewer simulated steps. Its 24 force and one nominal interventions were counted across three fits.
+\subsection{Three-fit learning pilot}
+The frozen validation contrast was +0.78 pp [-0.65, +2.34].
+The selected paired model had 10.03\% intervention coverage. The selected candidate-risk control gained +2.08 points [+0.13, +4.17] at 15.62\% coverage. The paired-minus-risk difference was -1.30 points [-3.52, +0.78]. Zero harms on 64 nominal keys gave a one-sided 95\% upper bound of 4.57\% per key.
+The pilot did not meet the prespecified criterion for proceeding to final tests. The final recovery, shift, and nominal reserves remained unopened.

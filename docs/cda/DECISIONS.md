@@ -179,3 +179,24 @@ Test the publisher's pinned HIM21 and DreamWaQ119.5 exports on fresh keys
 the same capped Go2 physics and a candidate-free probe. Record sustained
 baseline recovery and branch replay consistency. The check does not admit
 these exports as final comparators, import weights into Git, or tune on them.
+
+## Campaign adjudication
+
+All three banks passed the authority screen. The prespecified smallest bank
+entered the four-family pilot. Its selected paired model gained 0.78 points
+on validation, with a 95% interval of −0.65 to 2.34. The validation comparison
+against the selection-locked risk baseline was −1.30 points [−3.52, 0.78].
+The paired model failed the effect-size, uncertainty and competitive gates.
+The larger study already included an independent authority iteration, an
+intervention timing intervention, a phase-conditioned alternative, and a
+targeted early-force pilot followed by bounded continuous residual RL.
+
+Close this campaign as a negative competitive result. The useful finding is
+the separation between feasible corrections and reliable deployment choice.
+The early-force decomposition attributes most missed opportunities to
+abstention while also identifying harms from active choices. The privileged
+push-vector ridge diagnostic failed at this budget, leaving both observability
+and estimation as plausible contributing causes. Additional architectures
+would require a new prospective development question and independent splits.
+Final splits 109, 110 and 111 remain unopened. No result establishes
+cross-family learned superiority, real-world safety or nominal noninferiority.

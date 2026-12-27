@@ -1,5 +1,13 @@
 # Asset provenance and third-party notices
 
+The adaptive locomotion follow-up publishes its project-generated selector and
+residual checkpoints with a [checkpoint-specific MIT license](../results/cda/CHECKPOINT_LICENSE.txt).
+Those files contain no pretrained locomotion actor weights, meshes or credentials.
+The optional HIM21 and DreamWaQ119.5 preflight loads publisher checkpoints into
+an ignored cache using the pinned URLs and SHA-256 hashes in the
+[export audit](../results/cc/gauge/exports.json). The original publisher terms
+govern those external files.
+
 LiteWorld v0 does not specify a license for the project's own code, data,
 checkpoints or report. The notices below apply to upstream materials.
 No endorsement by upstream authors or organizations is implied.

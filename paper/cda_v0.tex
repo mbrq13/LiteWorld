@@ -2,7 +2,7 @@
 \usepackage[margin=.78in,headheight=13pt]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,newtxtext,newtxmath,microtype}
-\usepackage{graphicx,booktabs,caption,fancyhdr,balance,cite}
+\usepackage{graphicx,booktabs,caption,fancyhdr,cite}
 \usepackage[dvipsnames]{xcolor}
 \usepackage[colorlinks,allcolors=MidnightBlue,pdfauthor={Mitshell Ramos}]{hyperref}
 \setlength{\columnsep}{.25in}
@@ -83,6 +83,26 @@ In archived development replay, a behavior-conditioned paired success learner be
 
 \input{cda_outcomes}
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.93\textwidth]{figures/cda_learning.pdf}
+\caption{Development validation on distinct scenario distributions. Intervals
+resample paired keys within families and keep controller and seed outcomes together.
+The dashed line marks the prespecified five-point practical effect for the four-family pilot.}
+\end{figure*}
+
+\subsection{Diagnosing missed opportunities}
+In the early-force validation, the fixed-bank oracle gained 42.71 points.
+Across the three fitted selectors there were 123 controller--scenario--seed
+opportunities to rescue a frozen failure. The paired selector abstained on
+106, chose an unsuccessful active pulse on six, and realized 11. It converted
+12 frozen successes under force into failures. This decomposes the observed
+gap into abstention, action choice and harm. An exploratory ridge diagnostic
+adding a privileged push vector to observed response still achieved a zero
+point estimate against frozen control. Under this model and data budget the
+direction alone did not explain enough of the opportunity to support selection.
+The result leaves partial observability and limited estimation open.
+
 The difference between the existing and longest banks was 16 additional
 hindsight successes for CTS and 11 for MoE in 256 perturbed keys per actor.
 Among the long options, an extended proportional boost rescued 17 MoE
@@ -95,11 +115,11 @@ recovery. Benchmarks with capped authority and severity mixtures can expose
 MoE headroom that was absent in the historical actuator and payload cells.
 
 \section{Limitations}
-The two checkpoints share embodiment, observation format and parts of their training lineage. Inference on HIM or DreamWaQ exports requires validating the complete sensor, actuator, time-base and recurrent-state contract. Historical native RoboGauge Stress tables apply to the unwrapped exports. The timed intervention and capped fault scenarios are a separate evaluation. State availability, torque estimation and service latency differ on hardware. The experiment addresses a scheduled perturbation window on flat terrain with shared simulated fault models. Physical parameter identifiability, unconstrained online detection and general sim-to-real adaptation remain open.
+The two primary checkpoints share embodiment, observation format and parts of their training lineage. A compatibility preflight with pinned HIM21 and DreamWaQ119.5 exports recovered on all 32 nominal keys per actor and on one and three of 16 sustained-force keys respectively. It verifies limited simulator compatibility and provides no evidence of transfer of a learned selector. Historical native RoboGauge Stress tables apply to the unwrapped primary exports. The timed intervention and capped fault scenarios are a separate evaluation. State availability, torque estimation and service latency differ on hardware. Physical parameter identifiability, unconstrained online detection, repeated interventions and general sim-to-real adaptation remain open.
 
 A larger hindsight bank can only improve the best realized outcome. It can make reliable choice harder. Behavior representation, paired value estimation, and timed control authority should be evaluated independently. The short horizon overlaps assistance for the longest pulses, whereas the full horizon scores all candidates after release. These endpoints are therefore used as diagnostics with different interpretations. Simulation improves reproducibility of paired branches and cannot establish physical safety.
 
-\balance
+\small
 \bibliographystyle{plain}
 \bibliography{../docs/cda/references}
 \end{document}

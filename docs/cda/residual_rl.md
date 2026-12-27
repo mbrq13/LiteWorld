@@ -1,11 +1,18 @@
 # Continuous residual baseline for the capped early-force pilot
 
-**Status — synthetic checks only.** No training, physics rollout, validation
-or GPU job was launched for this implementation. The proposed comparison uses
+**Status — completed CPU pilot.** The comparison uses
 the scoped single-decision [early-force design](../../src/liteworld/campaign/early_force.py)
 from `558b7e2`. It does not authorize the separate four-family pilot or a
 final evaluation. There is no split 103 input, final split option or access
 to saved branch rewards in [the script](../../scripts/cda_residual_rl.py).
+
+Three fits used 1,548,160 training and 366,950 validation physics steps.
+Pooled recovery changed by 0.00 points [−1.39, 1.39] versus frozen and
+0.35 points [−3.82, 4.51] versus the scoped paired learner. Force coverage
+was 24/288 decisions and nominal coverage was 1/192. There were no
+nominal harms on 32 independent keys. The 8.94% one-sided upper bound
+cannot establish the 2% nominal margin. The paired comparison verified
+frozen outcomes and pre-action histories.
 
 ## What the policy learns
 
@@ -127,7 +134,7 @@ ruff check scripts/cda_residual_rl.py
 ruff format --check scripts/cda_residual_rl.py
 ```
 
-The following **future queue job** requires the integrated campaign modules
+The following queue job requires the integrated campaign modules
 and pinned RoboGauge assets. Reserve one CPU worker for up to 45 minutes.
 At an assumed 2,000 physics steps/s the rollout ceiling takes about 21
 minutes, excluding overhead. Actual runtime remains unmeasured.

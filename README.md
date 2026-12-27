@@ -14,9 +14,11 @@ Can a 0.30-second correction help a quadruped recover once its original controll
 
 ## Follow-up campaign
 
-The follow-up tests whether a stronger gait has enough recovery headroom to justify training an adapter. It adds a capped-torque MuJoCo comparison, an independent severity sweep, and a paired early-versus-late intervention test. On 32 new sustained-force keys, moving the probe from tick 90 to 82 increased MoE-CTS137 hindsight recovery by **12.5 percentage points** [3.1, 25.0]. This estimates available control authority using future outcomes.
+The follow-up found substantial hindsight recovery opportunity under capped actuation, but the learned selector did not meet the competitive validation gate. Across 128 independent perturbation keys and three fits, the selected paired learner improved on frozen control by **0.78 percentage points** [−0.65, 2.34] and trailed the selected candidate-risk control by **1.30 points** [−3.52, 0.78]. The final test sets remain reserved.
 
-[Follow-up technical report v0](paper/cda_report_v0.pdf) · [Reproduce](docs/cda/REPRODUCE.md) · [Literature matrix](docs/cda/literature.md) · [Research decisions](docs/cda/DECISIONS.md) · [Results and registry](results/cda)
+In a separate 32-key sustained-force experiment, moving the probe from tick 90 to 82 increased MoE-CTS137 hindsight recovery by **12.5 points** [3.1, 25.0], with only four discordant keys. The oracle uses future outcomes. The early-force learned selector and continuous residual baseline produced no clear recovery gain.
+
+[Follow-up technical report v0](paper/cda_report_v0.pdf) · [Reproduce](docs/cda/REPRODUCE.md) · [Literature matrix](docs/cda/literature.md) · [Research decisions](docs/cda/DECISIONS.md) · [Results and registry](results/cda) · [Checkpoints](results/cda/checkpoints.zip)
 
 [![Synchronized development replay of MoE-CTS137 and a scheduled extension correction](media/cda_preview.gif)](media/cda_development.mp4)
 

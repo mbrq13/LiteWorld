@@ -2,9 +2,12 @@
 
 import argparse
 import hashlib
+import io
+import json
 import re
 import subprocess
 from pathlib import PurePosixPath
+from zipfile import ZipFile
 
 BASE = "a0d3fdb"
 HISTORICAL = "8082ab1"
@@ -18,6 +21,34 @@ SECRET = re.compile(
 
 def git(*args):
     return subprocess.run(["git", *args], capture_output=True, check=True).stdout
+
+
+def check_archive(path, content):
+    with ZipFile(io.BytesIO(content)) as archive:
+        files = archive.namelist()
+        if len(files) != len(set(files)):
+            raise ValueError(f"Archive contains duplicate names: {path}")
+        if path.endswith("authority_replay.zip"):
+            metadata = json.loads(archive.read("verified.json"))
+            hashes = metadata["shards"]
+            marker = "verified.json"
+        else:
+            marker = "sha256.json"
+            hashes = json.loads(archive.read(marker))
+        if set(files) != {*hashes, marker}:
+            raise ValueError(f"Archive inventory mismatch: {path}")
+        for name, expected in hashes.items():
+            p = PurePosixPath(name)
+            if p.is_absolute() or ".." in p.parts or "\\" in name:
+                raise ValueError(f"Invalid archive path: {name}")
+            payload = archive.read(name)
+            if hashlib.sha256(payload).hexdigest() != expected:
+                raise ValueError(f"Archive entry digest mismatch: {name}")
+            if p.suffix in (".json", ".csv", ".txt"):
+                if SECRET.search(payload) or b"/home/mbrq/" in payload:
+                    raise ValueError(f"Private data in archive text: {name}")
+            elif not path.endswith("checkpoints.zip") or p.suffix not in (".pt", ".npz"):
+                raise ValueError(f"Unexpected archive member: {name}")
 
 
 def main():
@@ -42,10 +73,14 @@ def main():
         if p.suffix not in BINARY_EXTENSIONS and (b"\0" in content or SECRET.search(content)):
             raise ValueError(f"Unexpected binary or possible secret: {path}")
         checked += 1
-    reference = git("show", f"{target}:results/cda/authority_replay.sha256")
-    expected, name = reference.decode().split()
-    if hashlib.sha256(git("show", f"{target}:{name}")).hexdigest() != expected:
-        raise ValueError("Authority archive digest mismatch")
+    for checksum in ("authority_replay.sha256", "development.sha256"):
+        reference = git("show", f"{target}:results/cda/{checksum}")
+        for line in reference.decode().splitlines():
+            expected, name = line.split()
+            blob = git("show", f"{target}:{name}")
+            if hashlib.sha256(blob).hexdigest() != expected:
+                raise ValueError(f"Archive digest mismatch: {name}")
+            check_archive(name, blob)
     print(f"Verified both historical ancestors and audited {checked} release paths.")
 
 

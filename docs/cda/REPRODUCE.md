@@ -50,6 +50,28 @@ clock matched. The pilot queue is conditional on the verified authority
 gate. The historical first-probe development ablation is reproducible
 from the archived training and validation data.
 
+## Replay bundles and campaign checkpoints
+
+The [release tables](../../results/cda) distinguish authority, validation,
+early-force and residual-RL results. The bundles include scenario shards,
+seed outcomes, and only the correction models fit in this campaign.
+The checkpoints include a scoped [MIT notice](../../results/cda/CHECKPOINT_LICENSE.txt)
+and per-file hashes. Unpack into a fresh ignored path before reproducing
+the independent comparisons.
+
+```bash
+sha256sum -c results/cda/authority_replay.sha256 results/cda/development.sha256
+unzip -n results/cda/development_replay.zip -d .cache/cda/replay
+python scripts/cda_residual_compare.py .cache/cda/replay
+python scripts/cda_error_audit.py .cache/cda/replay/early-force
+python scripts/cda_force_information.py .cache/cda/replay/early-force .cache/cda/force-information.json
+```
+
+The [continuous residual specification](residual_rl.md) gives the
+on-policy collection budget. The final evaluator requires a successful
+independent pilot and a frozen evaluation manifest. This release preserves
+the reserved split descriptors and reports no final test results.
+
 ```bash
 .venv/bin/python scripts/cda_learning.py > runs/cda/historical-development-ablation.json
 .venv/bin/python scripts/cda_registry.py runs/cda
