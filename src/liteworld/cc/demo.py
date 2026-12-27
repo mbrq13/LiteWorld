@@ -26,7 +26,8 @@ PROBES = (85, 105)
 END = 185
 MEDIA = Path("media")
 FRAMES = Path("paper/frames")
-INK, BASE, BLUE, ORANGE = "#182635", "#485766", "#0072B2", "#B64A00"
+INK, RUST = "#161616", "#922F0E"
+FPS, INTRO_SECONDS, CASE_SECONDS, OUTRO_SECONDS = 25, 4, 11, 7
 
 
 def verify(key, actions, sims):
@@ -103,74 +104,166 @@ def views(renderer, cam, sims):
     return pair
 
 
+def film_camera(model, cam):
+    """Fixed tracking geometry and downward illumination for the split screen."""
+    cam.azimuth, cam.elevation, cam.distance = 114, -12, 1.34
+    model.mat_texrepeat[model.material("groundplane").id, :] = 2
+    start = model.tex_adr[model.texture("groundplane").id]
+    model.tex_data[:start] = 236
+    grid = model.tex_data[start:].reshape(-1, 3)
+    grid[:] = np.where(grid[:, :1] > 215, [146, 150, 154], [124, 129, 132])
+    model.vis.rgba.haze[:] = [0.925, 0.925, 0.925, 1]
+    model.light_dir[0] = [0, 0, -1]
+    model.light_diffuse[:] = 0.57
+    model.light_specular[:] = 0.08
+    model.vis.headlight.ambient[:] = 0.41
+    model.vis.headlight.diffuse[:] = 0.29
+    model.vis.quality.shadowsize = 2048
+    model.vis.map.shadowclip = 1.6
+    model.vis.map.shadowscale = 1
+
+
+def tracking_view(renderer, cam, sim):
+    x, y = sim.data.qpos[:2]
+    cam.lookat[:] = [x - 0.05, y, 0.254]
+    renderer.update_scene(sim.data, camera=cam)
+    # Keep the directional light's shadow map centered as the base advances.
+    renderer.scene.lights[1].pos[:] = [x, y, 1.5]
+    renderer.scene.flags[mj.mjtRndFlag.mjRND_SHADOW] = 1
+    return Image.fromarray(renderer.render())
+
+
 @lru_cache(None)
-def font(size, bold):
+def font(size, bold, serif):
     from matplotlib import get_data_path
 
-    name = "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"
+    if serif:
+        name = "STIXGeneralBol.ttf" if bold else "STIXGeneral.ttf"
+    else:
+        name = "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"
     return ImageFont.truetype(str(Path(get_data_path()) / "fonts/ttf" / name), size)
 
 
-def frame(key, t, actions, target, sims, pair):
-    image = Image.new("RGB", (1920, 1080), "white")
+def title(draw, x, y, label, size, *, bold=False, serif=False, color="white", width=1810):
+    face = font(size, bold, serif)
+    if draw.textlength(label, font=face) > width:
+        raise ValueError(f"Caption exceeds the available width: {label}")
+    draw.text((x, y), label, font=face, fill=color, anchor="mm")
+
+
+def opening():
+    image = Image.new("RGB", (1920, 1080), "black")
     draw = ImageDraw.Draw(image)
+    title(draw, 960, 290, "LiteWorld", 124, bold=True, serif=True)
+    title(draw, 960, 450, "Conservative Counterfactual Policy Improvement", 74, serif=True)
+    title(draw, 960, 536, "for Quadrupedal Locomotion", 74, serif=True)
+    title(draw, 960, 710, "Mitshell Ramos", 54, serif=True)
+    title(draw, 960, 926, "Unitree Go2 in MuJoCo    ·    Half-speed playback", 39)
+    return image
 
-    def text(x, y, label, size=31, color=INK, bold=False, end=False):
-        draw.text((x, y), label, font=font(size, bold), fill=color, anchor="rm" if end else "lm")
 
+def closing():
+    """Use all main-test keys and fits for context, independent of clip selection."""
+    with (OUT / "summary.csv").open() as f:
+        scores = {
+            (r["controller"], r["method"]): float(r["success"])
+            for r in csv.DictReader(f)
+            if r["split"] == "id"
+        }
+    image = Image.new("RGB", (1920, 1080), "black")
+    draw = ImageDraw.Draw(image)
+    title(draw, 960, 196, "Recovery across six disturbances", 87, serif=True, bold=True)
+    title(draw, 960, 310, "Main simulation test, averaged over three training seeds", 45)
+    for x, label in zip((560, 1010, 1430), ("Controller", "Original", "With LiteWorld")):
+        title(draw, x, 500, label, 54, serif=True, bold=True)
+    draw.line((334, 556, 1630, 556), fill="white", width=2)
+    for y, controller, name in [(632, "cts", "CTS100"), (743, "moe", "MoE-CTS137")]:
+        title(draw, 560, y, name, 49)
+        for x, method in [(1010, "frozen"), (1430, "static-conservative")]:
+            title(draw, x, y, f"{scores[controller, method]:.2%}", 49)
+    title(draw, 960, 923, "Recovery improved on CTS100. No clear gain was found on MoE-CTS137.", 44)
+    return image
+
+
+def captions(key, t, target, sims):
+    """Narrate the four verified examples. Times refer to the physical clock."""
     nominal = key == 9060000
-    onset = sims[0].metrics()["onset"]
-    title = "Nominal walking" if nominal else "50% motor gain loss"
-    text(40, 60, title, 49, bold=True)
-    text(1880, 60, f"Go2    /    Target  {target:.2f} m/s    /    Key  {key}", 32, BASE, end=True)
-    for i, (name, color) in enumerate([("CTS100", BASE), ("CTS100 + LiteWorld", BLUE)]):
-        x = 40 + 940 * i
-        status, paint = "Walking", BASE
+    if t < PROBES[0]:
+        setup = f"Both robots start with a forward command of {target:.2f} m/s."
+        onset = sims[0].metrics()["onset"] / 50
+        if nominal:
+            return "Nominal walking", setup
+        return f"At {onset:.2f} s, all twelve motor gains drop by half.", setup
+    if t < END:
+        return {
+            7040003: (
+                "LiteWorld commands a crouch for 0.30 s.",
+                "The joint offsets end at 2.00 s. Motor gain stays low.",
+            ),
+            7040000: (
+                "LiteWorld adds a 0.65 m/s command to the left.",
+                "After 0.30 s, the original forward command returns.",
+            ),
+            9060000: (
+                "LiteWorld makes no correction.",
+                "The two robots follow identical trajectories.",
+            ),
+            7040012: (
+                "LiteWorld selects an extension, then a crouch.",
+                "The second correction starts at 2.10 s.",
+            ),
+        }[key]
+    if key == 7040003:
+        return (
+            "The baseline drops below the 0.16 m height limit.",
+            "The robot on the right stays above it and tracks the command.",
+        )
+    if key == 7040000:
+        return (
+            "Only the robot on the right meets the tracking limit.",
+            "The limit is 0.35 m/s mean planar velocity error over the final 0.50 s.",
+        )
+    if nominal:
+        return (
+            "Both robots track the command.",
+            "LiteWorld abstains at both decision times, 1.70 s and 2.10 s.",
+        )
+    return (
+        "The robot on the right falls during the crouch.",
+        "CTS100 alone tracks the command.",
+    )
+
+
+def frame(key, t, actions, target, sims, pair):
+    image = Image.new("RGB", (1920, 1080), "black")
+    draw = ImageDraw.Draw(image)
+    for i, name in enumerate(("CTS100", "CTS100 + LiteWorld")):
+        image.paste(pair[i], (960 * i, 0))
+        x = 480 + 960 * i
+        title(draw, x, 82, name, 57, bold=True, color=INK, width=735)
         m = sims[i].metrics()
-        if not nominal and t >= onset:
-            status = "Reduced gain"
-        if i:
+        if t == END:
+            if key == 7040003:
+                height = sims[i].data.qpos[2] - sims[i].data.mocap_pos[0, 2]
+                result = f"Base height   {height:.3f} m"
+            elif key == 7040012:
+                result = "Success" if m["success"] else "Fall"
+            else:
+                result = f"Mean error   {m['error']:.3f} m/s"
+            title(draw, x, 164, result, 45, color=INK)
+        elif m["fall"] >= 0:
+            title(draw, x, 164, "Fall", 45, bold=True, color=RUST)
+        elif i:
             for tick, action in actions.items():
                 if action and tick <= t < tick + 15:
-                    status, paint = ACTIONS[action].capitalize(), ORANGE
-        if t == END:
-            status = "Success" if m["success"] else "Tracking miss"
-        if m["fall"] >= 0:
-            status, paint = "Fall", INK
-        draw.line((x, 119, x + 900, 119), width=5, fill=color)
-        text(x, 168, name, 38, color, True)
-        text(x + 900, 168, status, 32, paint, True, True)
-        image.paste(pair[i], (x, 211))
-        text(x, 850, f"Base height   {sims[i].data.qpos[2]:.2f} m", 31)
-        if t >= 25:
-            text(x + 900, 850, f"Planar error (0.5 s)   {m['error']:.2f} m/s", 31, end=True)
-
-    def at(tick):
-        return round(40 + 1840 * tick / END)
-
-    draw.line((40, 922, 1880, 922), width=7, fill="#D5DDE4")
-    draw.line((40, 922, at(t), 922), width=7, fill=BASE)
-    if not nominal:
-        draw.line((at(onset), 901, at(onset), 943), width=4, fill=INK)
-    for tick in PROBES:
-        if actions.get(tick):
-            stop = min(t, tick + 15)
-            if sims[1].metrics()["fall"] >= 0:
-                stop = min(stop, sims[1].metrics()["fall"] + 1)
-            draw.line((at(tick), 922, at(stop), 922), width=13, fill=ORANGE)
-        draw.line((at(tick), 901, at(tick), 943), width=4, fill=BLUE)
-    draw.ellipse((at(t) - 12, 910, at(t) + 12, 934), fill=INK)
-    text(40, 1002, f"{t / 50:.2f} s", 37, bold=True)
-    text(273, 1002, "0.5× speed", 30, BASE)
-    if not nominal:
-        text(570, 1002, f"{onset / 50:.2f} s   loss", 31)
-    for x, tick in zip((961, 1440), PROBES):
-        name = "probe"
-        if tick in actions:
-            name = ACTIONS[actions[tick]] if actions[tick] else "abstain"
-        text(
-            x, 1002, f"{tick / 50:.2f} s   {name}", 31, ORANGE if actions.get(tick) else BLUE, True
-        )
+                    label = {"crouch": "Crouch", "extend": "Extend", "left": "Move left"}
+                    title(draw, x, 164, label[ACTIONS[action]], 45, bold=True, color=RUST)
+    draw.line((960, 218, 960, 911), width=3, fill="white")
+    title(draw, 960, 74, f"{t / 50:.2f} s", 41, color=INK)
+    title(draw, 960, 133, "0.5× speed", 33, color=INK)
+    headline, detail = captions(key, t, target, sims)
+    title(draw, 960, 963, headline, 48, bold=True)
+    title(draw, 960, 1031, detail, 41)
     return image
 
 
@@ -201,7 +294,7 @@ def movie(sims, selector, cam, interactive):
         "-video_size",
         "1920x1080",
         "-framerate",
-        "25",
+        str(FPS),
         "-i",
         "-",
     ]
@@ -237,15 +330,22 @@ def movie(sims, selector, cam, interactive):
             "+faststart",
             str(tmp),
         ]
-    with mj.Renderer(sims[0].model, width=900, height=580) as renderer:
+    film_camera(sims[0].model, cam)
+    with mj.Renderer(sims[0].model, width=960, height=912) as renderer:
         with subprocess.Popen(cmd, stdin=subprocess.PIPE) as pipe:
             try:
+                intro = opening().tobytes()
+                for _ in range(INTRO_SECONDS * FPS):
+                    pipe.stdin.write(intro)
                 for key in CASES:
                     for t, actions, target in trial(key, sims, selector):
-                        pair = views(renderer, cam, sims)
+                        pair = [tracking_view(renderer, cam, sim) for sim in sims]
                         data = frame(key, t, actions, target, sims, pair).tobytes()
-                        for _ in range(40 if t == END else 1):
+                        for _ in range(CASE_SECONDS * FPS - END if t == END else 1):
                             pipe.stdin.write(data)
+                outro = closing().tobytes()
+                for _ in range(OUTRO_SECONDS * FPS):
+                    pipe.stdin.write(outro)
                 pipe.stdin.close()
             except BrokenPipeError:
                 if interactive and pipe.wait() == 0:
@@ -266,8 +366,10 @@ def movie(sims, selector, cam, interactive):
                 "-y",
                 "-loglevel",
                 "error",
+                "-ss",
+                str(INTRO_SECONDS),
                 "-t",
-                "9",
+                str(CASE_SECONDS),
                 "-i",
                 str(path),
                 "-filter_complex",

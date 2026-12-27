@@ -1,13 +1,15 @@
 # Matched Go2 demonstration
 
-[Watch the full comparison](../../media/comparison.mp4) · [Preview](../../media/preview.gif) · [Source](../../src/liteworld/cc/demo.py) · [Physics and scoring](PHYSICS.md)
+[Watch the full comparison](https://raw.githubusercontent.com/mbrq13/LiteWorld/main/media/comparison.mp4) · [Preview](../../media/preview.gif) · [Source](../../src/liteworld/cc/demo.py) · [Physics and scoring](PHYSICS.md)
 
 The left and right panels run two copies of the frozen CTS100 export. The
 right panel also runs the static LiteWorld selector trained with seed 11.
 Both copies start from the same pose, joint state, command, memory and
-perturbation draw. Each solves its own MuJoCo dynamics. A single camera
-tracks the horizontal midpoint of the two bases with fixed height,
-distance, orientation and illumination.
+perturbation draw. Each solves its own MuJoCo dynamics. In the film each camera
+follows its own base horizontally with identical offset, height, angle,
+distance and illumination. The floor moves relative to each robot.
+Screen position alone does not measure distance traveled. The report
+stills retain the shared camera centered between the two bases.
 
 ## Run from a checkout
 
@@ -59,20 +61,30 @@ MUJOCO_GL=egl python -m liteworld.cc.demo --export
 
 ## Interpreting the film
 
-Each segment shows 3.70 s of simulated time at half speed, then holds the
-final frame for 1.60 s. The MP4 uses one frame per 20 ms control tick
-at 25 frames/s. The preview samples the first segment at a lower frame
-rate. Blue ticks on the time axis mark the two probes. Orange spans show
-active intervention ticks up to failure or expiry. Black marks the onset
-of a persistent 50% gain loss on all twelve actuators in the three
-disturbed cases. The nominal trial has no change in dynamics.
+The 55 s film opens with the study title and author. In each comparison
+the clock shows seconds since reset. The two views advance together,
+one frame per 20 ms control tick at 25 frames/s. Playback therefore
+takes 7.40 s for 3.70 s of motion. Each final frame holds for 3.60 s.
+The preview samples the first comparison without the opening title.
 
-| Video time | Key | Loss onset | Choice at 1.70 s | Choice at 2.10 s | Frozen → augmented |
+The first caption gives the forward command and any disturbance.
+All twelve motor gains remain halved after the stated onset. During a
+correction, its name appears in rust under the right controller label.
+The label disappears on expiry or failure. CTS100 continues to run
+during command edits and joint offsets. The nominal trial has no gain loss.
+
+| Film time | Key | Loss onset | Choice at 1.70 s | Choice at 2.10 s | Frozen → augmented |
 |---|---:|---:|---|---|---|
-| 0–9 s | 7040003 | 1.58 s | crouch | abstain | fall → success |
-| 9–18 s | 7040000 | 1.52 s | left | abstain | tracking miss → success |
-| 18–27 s | 9060000 | — | abstain | abstain | success → success |
-| 27–36 s | 7040012 | 1.54 s | extend | crouch | success → fall |
+| 0:04–0:15 | 7040003 | 1.58 s | crouch | abstain | fall → success |
+| 0:15–0:26 | 7040000 | 1.52 s | left | abstain | tracking miss → success |
+| 0:26–0:37 | 9060000 | — | abstain | abstain | success → success |
+| 0:37–0:48 | 7040012 | 1.54 s | extend | crouch | success → fall |
+
+The closing table (0:48–0:55) reads the main simulation test from
+[summary.csv](../../results/cc/summary.csv). It covers all six disturbance
+families and averages the augmented controller over three training seeds.
+Only CTS100 and seed 11 appear in the four clips. The MoE-CTS137
+comparison in the table shows no clear improvement.
 
 Cases were chosen after evaluation to illustrate distinct outcomes. In
 archive order these are the first actuator save from a fall, first
@@ -83,11 +95,13 @@ and 46 unchanged binary outcomes. The four examples do not estimate
 performance. See [all results by family](../../results/cc/families.csv)
 for the pooled estimates.
 
-The readout uses height above the plane and the trailing 0.5 s mean
-body-frame planar velocity error relative to the original command.
-The latter appears only after a full window. A fall includes clearance
-below 0.16 m, even if the robot never rolls over. The simulator sets
-motor commands to zero after failure. Subsequent passive motion cannot
-restore success. In the last clip the second intervention is interrupted
-by failure during tick 113. Final success also requires the yaw-rate and
-upright criteria in the [scoring contract](PHYSICS.md).
+In the first trial the last frame shows base height above the plane.
+A fall includes clearance below 0.16 m, even if the robot never rolls
+over. The next two trials report mean body-frame planar velocity error
+relative to the original command over the last 0.50 s. The 0.35 m/s
+threshold applies to that mean. Final success also requires survival
+and the yaw-rate and upright criteria in the [scoring contract](PHYSICS.md).
+
+In the last trial the second intervention ends early when the robot
+fails during tick 113. The simulator sets motor commands to zero after
+failure. Subsequent passive motion cannot restore success.

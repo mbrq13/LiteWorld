@@ -4,11 +4,13 @@
 
 Can a 0.30-second correction help a quadruped recover once its original controller takes over again? LiteWorld tests this question with two frozen Unitree Go2 controllers in MuJoCo. Recovery improved on **CTS100**. The experiment found **no clear improvement on MoE-CTS137**, so the prespecified cross-controller criterion failed.
 
-[Technical report v0 (PDF)](paper/liteworld_report_v0.pdf) · [Comparison video (MP4)](https://github.com/mbrq13/LiteWorld/releases/download/v0.1.0/comparison.mp4) · [Reproduce](docs/cc/INSTALL.md) · [Scientific review](docs/cc/SCIENTIFIC_REVIEW.md)
+[Technical report v0 (PDF)](paper/liteworld_report_v0.pdf) · [Comparison video (55 s, MP4)][film] · [Reproduce](docs/cc/INSTALL.md) · [Scientific review](docs/cc/SCIENTIFIC_REVIEW.md)
 
-[![Synchronized MuJoCo simulation of CTS100 alone and with LiteWorld under a 50% loss of motor gain](media/preview.gif)](media/comparison.mp4)
+[![Synchronized MuJoCo simulation of CTS100 alone and with LiteWorld under a 50% loss of motor gain](media/preview.gif)][film]
 
-*Same CTS100 controller, initial state and actuator degradation. At 1.70 s LiteWorld selects a short crouch. The baseline crosses the 0.16 m clearance threshold near the end of the trial. The [full comparison](media/comparison.mp4) shows two recoveries, nominal walking and a harmful intervention, all at half speed. [Case selection and measurements](docs/cc/DEMO.md).*
+*Both robots lose half their motor gain at 1.58 s. On the right, LiteWorld commands a 0.30 s crouch. The robot on the left drops below the 0.16 m height limit. The [full comparison][film] also shows a tracking recovery, nominal walking and a case where the intervention causes a fall. All four MuJoCo trials play at half speed. [Case selection and measurements](docs/cc/DEMO.md).*
+
+[film]: https://raw.githubusercontent.com/mbrq13/LiteWorld/main/media/comparison.mp4
 
 ## Method
 

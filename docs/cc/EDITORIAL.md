@@ -24,4 +24,15 @@ The [IEEE preparation guide](https://proceedingsoftheieee.ieee.org/resources/gui
 - The comparison uses dashed slate for frozen control and solid blue for LiteWorld. Orange marks the intervention. The effect plot instead distinguishes controllers, explicitly labeled by circles and squares. Black diamonds give the pooled contrast.
 - A white background, common text size, thin reference lines, visible zero and capped intervals keep both direction and uncertainty readable. The effects panels have independent labeled horizontal scales so the large actuator contrast does not compress the pooled findings.
 - Plots and diagrams retain vector text. Embedded raster panels are unretouched MuJoCo views with matching camera geometry and aspect-preserving crops. No external illustration, generative image model or synthetic data series enters a figure.
-- [Figure sources and commands](../../paper/README.md) bind each panel to its inputs. The video identifies the verification key and timing. Examples were selected by outcome after evaluation, so the quantitative estimates use the entire scheduled sample.
+- [Figure sources and commands](../../paper/README.md) bind each panel to its inputs. The [film guide](DEMO.md) identifies the verification key and timing for each clip. Examples were selected by outcome after evaluation, so the quantitative estimates use the entire scheduled sample.
+
+## Supplementary video
+
+The [PA-LOCO film](https://qrz-lab.github.io/PA-LOCO/) separates its title
+from the experiments. [RoboGauge](https://robogauge.github.io/complete/)
+uses adjacent views to compare the same task. The short [RMA comparisons](https://ashish-kmr.github.io/rma-legged-robots/)
+leave the feet and terrain unobstructed. In LiteWorld the controller
+names stay above the motion and a two-line caption below it explains
+the command, correction and measured outcome in sequence. The closing
+table separates the full test from the four examples. All footage
+comes from the [live simulation](../../src/liteworld/cc/demo.py).

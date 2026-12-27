@@ -27,4 +27,4 @@ base actors or robot assets.
 [MuJoCo](https://github.com/google-deepmind/mujoco),
 [PyTorch](https://github.com/pytorch/pytorch), [Matplotlib](https://github.com/matplotlib/matplotlib)
 and [FFmpeg](https://ffmpeg.org/) are installed separately. The demonstration
-uses DejaVu Sans from the installed Matplotlib distribution.
+uses STIX General and DejaVu Sans from the installed Matplotlib distribution.
