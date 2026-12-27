@@ -138,3 +138,18 @@ as a mechanism test before observing timing outcomes. Use 185 N, keys
 112000000–112000031, endpoint 205, both actors and the same capped stance.
 Report early failures, paired unconditional oracle rescue, and overlap.
 The timing result does not alter the authority or final thresholds.
+
+## Targeted early-force follow-up
+
+Split 112 produced four extra MoE hindsight saves at tick 82 versus tick
+90 on 32 force keys. The fixed bank and nominal continuation were the same.
+Before fitting, test whether the earlier headroom is learnable on a new,
+force-only development distribution. Use equal mixtures of 170, 185 and
+200 N and common paired draws. Keys 115000000–115000047 supply the training
+set. Keys 116000000–116000047 supply validation. Separate sham keys use the
+same prefixes plus 10000. Compare paired success to candidate risk, frozen
+control, and the action with best mean training recovery. Calibrate zero
+nominal correction on training sham separately from perturbed training.
+Report fit seeds 11, 29, 47 with one scheduled decision at tick 82 and the
+original tick-205 endpoint. This tests a scoped hypothesis. It cannot
+substitute for the four-family architecture gate or a final test.

@@ -1,0 +1,30 @@
+{
+  "budget_seconds": 172800,
+  "jobs": [
+    {
+      "id": "early-force",
+      "argv": [
+        ".venv/bin/python",
+        "-m",
+        "liteworld.campaign.early_force",
+        "runs/cda/early-force",
+        "--workers",
+        "2"
+      ],
+      "timeout_seconds": 3600,
+      "progress": "runs/cda/early-force/progress.json",
+      "checkpoint": "runs/cda/early-force/progress.json",
+      "resume_argv": [
+        ".venv/bin/python",
+        "-m",
+        "liteworld.campaign.early_force",
+        "runs/cda/early-force",
+        "--workers",
+        "2"
+      ],
+      "retries": 1,
+      "stall_seconds": 420,
+      "min_per_second": 0.005
+    }
+  ]
+}
