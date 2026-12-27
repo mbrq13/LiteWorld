@@ -71,3 +71,6 @@
 {"event":"worker_done","run":"run_0fab708448ce","dispatch":"ctx_e4ad65861548","commit":"f8934c9","runtime":"gpt-6.3-astra ultra","evidence":"2381 seed records verified, 126 Stress cells","cts":0.5539349206349206,"moe":0.6734317460317462,"archive":"gauge/experiments/stress01/logs.sha256"}
 {"event": "id2", "utc": "2026-12-26T22:09:14Z", "seconds": 11328.960838211002, "executed_steps": 99992850, "steps_per_sec": 8826.303791494987, "total_steps": 99992850, "rows": 9389, "manifest": "0101b0d550b11f77b445f7799232fa8cfc0d06c92f706951186168ae679386ea"}
 {"event": "evaluated", "utc": "2026-12-26T22:09:18Z", "split": "id", "episodes": 1152, "unique_second_states": 9389}
+{"event": "ood1", "utc": "2026-12-26T22:23:31Z", "seconds": 853.4226517420029, "executed_steps": 7401600, "steps_per_sec": 8672.842213517399, "total_steps": 7401600, "rows": 576, "manifest": "8f706aaab67862a5b667098f9f22cd8e1301ea8f56c083466eff938946afd13b"}
+{"event": "ood2", "utc": "2026-12-27T00:10:35Z", "seconds": 6423.593839823996, "executed_steps": 58330050, "steps_per_sec": 9080.594361115182, "total_steps": 58330050, "rows": 5477, "manifest": "6228dd947e46fa6f3889c8391d40a35e1b0525a907815e82b65742ebc4821f39"}
+{"event": "evaluated", "utc": "2026-12-27T00:10:38Z", "split": "ood", "episodes": 576, "unique_second_states": 5477}
