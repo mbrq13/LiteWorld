@@ -60,7 +60,7 @@ and per-file hashes. Unpack into a fresh ignored path before reproducing
 the independent comparisons.
 
 ```bash
-sha256sum -c results/cda/authority_replay.sha256 results/cda/development.sha256
+sha256sum -c results/cda/authority_replay.sha256 results/cda/development.sha256 results/cda/report.sha256
 unzip -n results/cda/development_replay.zip -d .cache/cda/replay
 python scripts/cda_residual_compare.py .cache/cda/replay
 python scripts/cda_error_audit.py .cache/cda/replay/early-force
@@ -71,6 +71,19 @@ The [continuous residual specification](residual_rl.md) gives the
 on-policy collection budget. The final evaluator requires a successful
 independent pilot and a frozen evaluation manifest. This release preserves
 the reserved split descriptors and reports no final test results.
+
+The 21 four-family fits retain per-fit training, learner and weight digests.
+The earlier nine early-force weights predate those manifests. The checkpoint
+archive records their file digests, and the [independent replay](timing_review.md)
+reproduced their released validation choices from the recorded evidence.
+
+The independent scientific review reconstructed the [failed learning gate](pilot_outcomes_review.md).
+The final independent engineering check at `4197980` verified both historical
+ancestors, all three archive checksums and 363 allowed ZIP entries. It rebuilt
+the report with identical extracted text and rendered pages, replayed 60,384
+discrete decisions and 480 residual actions, and independently confirmed the
+final lock was refused. The [earlier engineering review](engineering_review.md)
+records gaps found at `002b097` before the acquisition and retry fixes.
 
 ```bash
 .venv/bin/python scripts/cda_learning.py > runs/cda/historical-development-ablation.json
