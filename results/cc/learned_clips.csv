@@ -1,0 +1,8 @@
+controller,key,kind,group,available,first,second,frozen,learned
+cts,7000015,impulse,save,72,left,noop,0.0,1.0
+cts,7030013,payload,harm,10,noop,left,1.0,0.0
+cts,7000004,impulse,miss,111,noop,noop,0.0,0.0
+cts,7000000,impulse,abstain,351,noop,noop,1.0,1.0
+moe,7010010,force,harm,2,noop,stop,1.0,0.0
+moe,7000000,impulse,miss,78,noop,noop,0.0,0.0
+moe,7000001,impulse,abstain,494,noop,noop,1.0,1.0

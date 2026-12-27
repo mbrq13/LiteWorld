@@ -197,8 +197,16 @@ def load_data(name):
     for p in sorted(root.glob("*.npz")):
         with np.load(p) as d:
             blocks.append(dict(d))
+    # Acquisition histories carry controller order but no scenario key or outcomes.
+    required = {"c", "x", "early", "steps"}
+    if name != "rollin":
+        required.add("key")
+    if not blocks or not required.issubset(blocks[0]):
+        raise ValueError("Missing replay fields")
+    if any(b.keys() != blocks[0].keys() for b in blocks):
+        raise ValueError("Inconsistent replay fields")
     d = {k: np.concatenate([b[k] for b in blocks]) for k in blocks[0]}
-    if len(d["key"]) != n:
+    if any(len(column) != n for column in d.values()):
         raise ValueError("Incomplete replay")
     return d
 
