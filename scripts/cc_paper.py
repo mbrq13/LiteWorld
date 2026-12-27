@@ -7,6 +7,7 @@ from zipfile import ZipFile
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
+from cc_forest import archived, render
 from cc_release_audit import ROOT, audit, load
 
 PAPER = Path(__file__).resolve().parents[1] / "paper"
@@ -68,47 +69,7 @@ def scale_axis(ax, limits, ticks, title):
 
 
 def effects():
-    rows = {(r["split"], r["controller"], r["kind"]): r for r in audit()}
-    fig = plt.figure(figsize=(7, 2.45))
-    left, right = [fig.add_axes([x, 0.22, w, 0.61]) for x, w in [(0.14, 0.27), (0.655, 0.33)]]
-    fig.text(0.01, 0.925, "a   Recovery by speed and controller", weight="bold", size=9)
-    fig.text(0.513, 0.925, "b   Main test by disturbance", weight="bold", size=9)
-    scale_axis(left, (-2, 14), [0, 4, 8, 12], "Paired change (pp)")
-    scale_axis(right, (-8, 60), [0, 15, 30, 45, 60], "Paired change (pp)")
-    for ax in (left, right):
-        ax.set_ylim(-0.55, 5.55)
-    left.axhline(2.5, lw=0.5, color="#bcc6cc")
-    labels = []
-    for i, split in enumerate(("id", "ood")):
-        for j, c in enumerate(("both", "cts", "moe")):
-            row = rows[split, c, "all"]
-            y = 5 - i * 3 - j
-            interval(left, row, y, [INK, BLUE, ORANGE][j], ["D", "o", "s"][j], 100)
-            labels.append([["Main", "Faster"][i], "CTS100", "MoE-CTS137"][j])
-            value = row["mean"] * 100
-            left.text(
-                14.2,
-                y,
-                f"{value:+.2f}" if value else "0.00",
-                va="center",
-                size=8,
-                color=[INK, BLUE, ORANGE][j],
-            )
-    left.set_yticks(range(5, -1, -1), labels)
-    for i in (0, 3):
-        left.get_yticklabels()[i].set_weight("bold")
-    kinds = ["actuator", "payload", "force", "impulse", "friction", "support"]
-    for j, (c, color, marker) in enumerate([("cts", BLUE, "o"), ("moe", ORANGE, "s")]):
-        for i, k in enumerate(kinds):
-            interval(
-                right, rows["id", c, k], 5 - i + (0.14 if j == 0 else -0.14), color, marker, 100
-            )
-        right.plot([], [], marker, color=color, label=["CTS100", "MoE-CTS137"][j], ms=4)
-    right.set_yticks(
-        range(5, -1, -1), ["Motor gain", "Payload", "Force", "Impulse", "Friction", "Floor drop"]
-    )
-    right.legend(frameon=False, loc="lower right", handletextpad=0.25)
-    save(fig, "effects", True)
+    render(*archived(audit()))
 
 
 def horizon():

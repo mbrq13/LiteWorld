@@ -30,3 +30,9 @@ MPLBACKEND=Agg python scripts/cc_paper.py
 | [4. Effects](figures/effects.pdf) | [Independent reconstruction](../scripts/cc_release_audit.py) of paired binary changes and intervals from the replay archive and split choices. |
 
 The [plot script](../scripts/cc_paper.py) uses Matplotlib with embedded TrueType fonts. Frame crops preserve the pixel aspect ratio. The plotted trace connects consecutive measured control boundaries without smoothing. The fall detector runs ten times faster. The live renderer depends on the graphics driver, and PDF metadata can vary with build time.
+
+## Standalone forest plot
+
+Run `python scripts/cc_forest.py` from the repository root for Figure 4 only. The [standalone script](../scripts/cc_forest.py) stores editable rows in percentage points, ordered as mean, lower bound and upper bound. Its estimates are rounded to eight decimal places. The full figure workflow checks every entry against the independently resampled archive and renders from unrounded numbers.
+
+The vector PDF is 7.16 × 2.45 inches and embeds STIX TrueType fonts. The [white-background PNG](figures/effects.png) is 4,296 × 1,470 pixels at 600 dpi. The paper includes the PDF at native width. Markers, vertical offsets and line weights distinguish coincident estimates even without color.

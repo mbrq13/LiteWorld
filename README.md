@@ -20,7 +20,7 @@ A correction must clear both a risk filter and a calibrated gain margin. The sec
 
 ## Internal recovery benchmark
 
-Success requires survival and sustained tracking of the original command during the final 0.50 s. Each key fixes the command, disturbance onset and bearing for both controllers. We averaged over three fitted seeds within key and bootstrapped whole keys within disturbance family.
+Success requires survival and sustained tracking of the original command during the final 0.50 s. Each key fixes the command, disturbance onset and bearing for both controllers. The analysis averages three fitted seeds within key and resamples whole keys within each disturbance family.
 
 | Evaluation | Keys | Frozen | LiteWorld | Change in percentage points [95% interval] |
 |---|---:|---:|---:|---:|
@@ -31,6 +31,8 @@ Success requires survival and sustained tracking of the original command during 
 | Unperturbed, pooled | 160 | 100% | 100% | 0 observed |
 
 ![Paired recovery changes by speed, controller and disturbance, with key-bootstrap intervals](paper/figures/effects.png)
+
+[Vector figure](paper/figures/effects.pdf) · [600 dpi preview](paper/figures/effects.png) · [Standalone plotting script](scripts/cc_forest.py)
 
 The pooled estimate exceeded five points but the [joint criterion](results/cc/decision.json) also required nonnegative mean change on each controller. Motor degradation and payload on CTS100 accounted for 172 of the 179 net additional successes across repeated fits. Trials with reduced friction or a floor drop were already at ceiling. Intervals condition on the trained models.
 
@@ -103,7 +105,7 @@ Independent technical report, version 0. This work has not undergone peer review
 
 ```bibtex
 @misc{liteworld2026,
-  author = {{mbrq13}},
+  author = {Mitshell Ramos},
   title = {{LiteWorld}: Conservative Counterfactual Policy Improvement for Quadrupedal Locomotion},
   year = {2026},
   howpublished = {Independent technical report, version 0},
