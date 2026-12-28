@@ -16,6 +16,10 @@ os.environ["OMP_NUM_THREADS"] = "1"
 
 
 def main():
+    if sys.argv[1:2] == ["gpu-rl"]:
+        from liteworld.gpu_rl.cli import main as gpu_main
+        del sys.argv[1]
+        return gpu_main()
     p = argparse.ArgumentParser(prog="liteworld")
     p.add_argument(
         "command",

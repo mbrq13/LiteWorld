@@ -1,0 +1,8 @@
+{
+ "budget_hours": 23,
+ "steps": 10000000,
+ "extend_to": 30000000,
+ "jobs": ["uniform","diverse","sgs"],
+ "prefix": "go2v1",
+ "seed": 20261227
+}

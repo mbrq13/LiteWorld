@@ -1,5 +1,13 @@
 # LiteWorld
 
+## GPU residual locomotion · development
+
+A Go2 takes 12 joint corrections from PPO at 50 Hz while MuJoCo Warp advances 512 independent worlds at a 2 ms timestep. The GTX 1650 ran 5,809 control transitions/s in the rollout benchmark. In a 25-case native MuJoCo check, CTS100 and the 163,840-transition pilot each recovered in 23 cases. The longer comparison is underway.
+
+[Watch the synchronized replay](media/go2-pilot.mp4) · [Results and limitations](docs/gpu_rl/EXPERIMENTS.md) · [Run locally](docs/gpu_rl/REPRODUCE.md) · [Campaign status](docs/gpu_rl/STATUS.md)
+
+## Earlier experiments
+
 **Conservative Counterfactual Policy Improvement for Quadrupedal Locomotion**
 
 Can a 0.30-second correction help a quadruped recover once its original controller takes over again? LiteWorld tests this question with two frozen Unitree Go2 controllers in MuJoCo. Recovery improved on **CTS100**. The experiment found **no clear improvement on MoE-CTS137**, so the prespecified cross-controller criterion failed.
