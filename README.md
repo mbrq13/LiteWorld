@@ -2,9 +2,11 @@
 
 ## GPU residual locomotion · development
 
-A Go2 takes 12 joint corrections from PPO at 50 Hz while MuJoCo Warp advances 512 independent worlds at a 2 ms timestep. The GTX 1650 ran 5,809 control transitions/s in the rollout benchmark. In a 25-case native MuJoCo check, CTS100 and the 163,840-transition pilot each recovered in 23 cases. The longer comparison is underway.
+A Go2 takes 12 joint corrections from PPO at 50 Hz while MuJoCo Warp advances 512 independent worlds at a 2 ms timestep. The GTX 1650 ran 5,809 control transitions/s in the rollout benchmark. The campaign collected **50,036,736 transitions** across three reset strategies.
 
-[Watch the synchronized replay](media/go2-pilot.mp4) · [Results and limitations](docs/gpu_rl/EXPERIMENTS.md) · [Run locally](docs/gpu_rl/REPRODUCE.md) · [Campaign status](docs/gpu_rl/STATUS.md)
+In 25 matched native MuJoCo cases, the validation-selected SGS checkpoint recovered in **24/25** versus **23/25** for frozen CTS100. Mean tracking error was 0.212 versus 0.265 m/s. This single-seed comparison is exploratory.
+
+[Watch the synchronized replay](media/go2-go2v1-sgs.mp4) · [Results and limitations](docs/gpu_rl/EXPERIMENTS.md) · [Run locally](docs/gpu_rl/REPRODUCE.md) · [Campaign status](docs/gpu_rl/STATUS.md)
 
 ## Earlier experiments
 
